@@ -1,130 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XL6TXYDCLD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
-</script>
 
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>Currency to Words Converter — 65+ World Currencies</title>
-<meta name="description" content="Convert any currency amount into words, spelled out in full including cents. Supports US Dollars, Euros, Pounds, Rupees, and 60+ more world currencies.">
-<link rel="canonical" href="https://myloanmath.com/currency-to-words.html">
-<meta property="og:title" content="Currency to Words Converter — 65+ World Currencies">
-<meta property="og:description" content="Convert any currency amount into words, spelled out in full including cents. Supports US Dollars, Euros, Pounds, Rupees, and 60+ more world currencies.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://myloanmath.com/currency-to-words.html">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta property="og:image" content="https://myloanmath.com/assets/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
-<link rel="preconnect" href="https://pagead2.googlesyndication.com">
-<link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Currency to Words Converter", "applicationCategory": "UtilitiesApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How many currencies are supported?", "acceptedAnswer": {"@type": "Answer", "text": "65+ world currencies, each with the correct major and minor unit names \u2014 Pence for GBP, Fils for AED, Kopecks for RUB, Paise for INR, and so on."}}, {"@type": "Question", "name": "Can I use this for legal documents and contracts?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 this is exactly the format legal and contract writing calls for: the subunit spelled out in full (\"and Fifty Cents\") rather than shown as a fraction, so the amount reads unambiguously in formal writing."}}, {"@type": "Question", "name": "What does the /100 after the amount mean?", "acceptedAnswer": {"@type": "Answer", "text": "It expresses the cents as a fraction of a whole unit. Sixty-three cents is written as 63/100, and a round amount is written as 00/100 or no/100 so the line cannot be added to."}}, {"@type": "Question", "name": "If the written amount and the figures disagree, which one is legally binding?", "acceptedAnswer": {"@type": "Answer", "text": "For cheques and other negotiable instruments in the United States, the Uniform Commercial Code makes the written words govern. That is the reason both forms are required in the first place."}}]}</script>
+<title>Currency to Words Converter &mdash; MyLoanMath</title>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Everyday Math", "item": "https://myloanmath.com/everyday-math-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Currency to Words", "item": "https://myloanmath.com/currency-to-words.html"}]}</script>
+<link rel="canonical" href="https://myloanmath.com/currency-to-words.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
 </head>
 <body>
-<a href="#main-heading" class="skip-link">Skip to content</a>
-<nav class="topnav" aria-label="Main">
-  <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
-    <rect width="64" height="64" rx="14" fill="#1F5C43"/>
-    <text x="32" y="45" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#F2EFE4" text-anchor="middle">M</text>
-  </svg> myloanmath</a>
-  <details class="nav-disclosure">
-    <summary aria-label="Browse all calculators">Menu</summary>
-    <div class="links">
-      <a class="nav-home" href="index.html">Home</a>
-      <div class="nav-group"><span class="nav-group-title">Loans &amp; mortgages</span>
-        <a href="financial-calculators.html">All Financial Calculators</a>
-        <a href="loan-calculator.html">Loan Calculator</a>
-        <a href="auto-loan-calculator.html">Auto Loan Calculator</a>
-        <a href="mortgage-calculator.html">Mortgage Calculator</a>
-        <a href="loan-comparison-calculator.html">Loan Comparison</a>
-        <a href="amortization-calculator.html">Amortization Schedule</a>
-        <a href="interest-rate-calculator.html">Interest Rate Calculator</a>
-        <a href="extra-payment-calculator.html">Extra Payment</a>
-        <a href="refinance-calculator.html">Refinance Break-Even</a>
-        <a href="rent-vs-buy-calculator.html">Rent vs. Buy</a>
-        <a href="debt-payoff-calculator.html">Debt Payoff</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Income &amp; tax</span>
-        <a href="salary-calculator.html">Salary Calculator</a>
-        <a href="tax-calculator.html">Tax Calculator (US)</a>
-        <a href="canada-tax-calculator.html">Tax Calculator (Canada)</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Saving &amp; growth</span>
-        <a href="compound-interest-calculator.html">Compound Interest</a>
-        <a href="savings-goal-calculator.html">Savings Goal</a>
-        <a href="401k-calculator.html">401(k) Calculator</a>
-        <a href="investment-calculator.html">Investment Calculator</a>
-        <a href="retirement-calculator.html">Retirement Calculator</a>
-        <a href="inflation-calculator.html">Inflation Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Everyday math</span>
-        <a href="percentage-calculator.html">Percentage Calculator</a>
-        <a href="discount-calculator.html">Discount Calculator</a>
-        <a href="everyday-math-calculators.html">All Everyday Math</a>
-        <a href="tip-calculator.html">Tip Calculator</a>
-        <a href="sales-tax-calculator.html">Sales Tax Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Number to words</span>
-        <a href="numbers-to-words.html">Numbers to Words</a>
-        <a href="words-to-numbers.html">Words to Numbers</a>
-        <a href="currency-to-words.html">Currency to Words</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Unit converters</span>
-        <a href="unit-converters.html">All Unit Converters</a>
-        <a href="kg-to-lbs-converter.html">kg to lbs</a>
-        <a href="cm-to-inches-converter.html">cm to Inches</a>
-        <a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a>
-        <a href="miles-to-km-converter.html">Miles to km</a>
-        <a href="liters-to-gallons-converter.html">Liters to Gallons</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Reference</span>
-        <a href="blog.html">Blog</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="financial-calendar.html">Financial Calendar</a>
-        <a href="which-calculator-do-i-need.html">Which Calculator?</a>
-        <a href="methodology.html">Methodology</a>
-        <a href="changelog.html">Corrections</a>
-        <a href="all-calculators.html">All Calculators A&ndash;Z</a>
-        <a href="embed-calculator.html">Embed a Calculator</a>
-        <a href="contact.html">Contact</a>
-      </div>
-    </div>
-  </details>
-  <form class="nav-search" action="index.html" method="get" role="search">
-    <label class="visually-hidden" for="navSearch">Search calculators</label>
-    <input type="search" id="navSearch" name="q" placeholder="Search calculators..." autocomplete="off">
-    <button type="submit" aria-label="Search">Go</button>
-  </form>
-</nav>
+
 <div class="wrap">
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
-<nav class="crumbs" aria-label="Breadcrumb">
-  <a href="index.html">Home</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <a href="everyday-math-calculators.html">Everyday Math</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <span aria-current="page">Currency to Words</span>
-</nav>
-<header class="page-head">
-  <div class="eyebrow">// myloanmath</div>
-  <h1 id="main-heading">Currency to Words Converter</h1>
-  <p class="sub">Spell out a currency amount in full, cents included — for contracts, invoices, and legal documents. Supports 65+ world currencies.</p>
-</header>
-
 
 <div class="card">
   <div class="row">
@@ -152,76 +61,12 @@
   <p class="note" id="currencyNote"></p>
 </div>
 
-
-<div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
-
-
-<section class="content">
-  <h2>Currency to words, done correctly per currency</h2>
-  <p>Not every currency splits into 100 cents — Japanese Yen has no minor unit at all, and Kuwaiti and Bahraini Dinars split into 1,000 (not 100). This currency to words converter handles each of the 65+ supported currencies with its correct subunit name and decimal precision, not a one-size-fits-all "dollars and cents" template.</p>
-  <p>This distinction matters more than it might seem for anyone working across borders — international invoices, cross-border contracts, or documentation for a multinational business. Getting a currency's subunit wrong isn't just a cosmetic mistake; it can make a formal document look unprofessional or, worse, genuinely ambiguous about the amount involved. A British Pound splits into Pence, not Cents. A Saudi Riyal splits into Halalas. A Russian Ruble splits into Kopecks. Each of these has its own correct name, and this tool uses the right one automatically based on which currency you select, rather than defaulting to "cents" for everything.</p>
-  <p>The decimal precision differs too, and this is where most simple currency converters get it wrong. Most currencies use two decimal places, matching the familiar dollars-and-cents pattern. But Kuwaiti Dinars, Bahraini Dinars, Iraqi Dinars, Jordanian Dinars, Omani Rials, and Tunisian Dinars all use three decimal places — meaning their smallest unit is a thousandth of the main currency, not a hundredth. And currencies like the Japanese Yen, Korean Won, Vietnamese Dong, and Chilean Peso have no minor unit in everyday use at all, so amounts round to whole units with no fractional cents shown.</p>
-  <p>This tool spells out the subunit in full — "and Fifty Cents," "and Twenty Pence" — which is the right format for contracts, legal writing, and formal correspondence where the full written-out amount needs to be unambiguous. That's different from the banking-standard fraction format ("50/100") used specifically on physical cheques, since cheques and formal documents follow different writing conventions on purpose.</p>
-</section>
-
-
-
-<section class="content">
-<h2>How the amount line on a cheque should be written</h2>
-<p>Write the whole units in words, then the fractional part as a number over one hundred: <em>Four hundred twenty-seven and 63/100</em>. For a round amount the fraction is still written, as <em>and 00/100</em> or <em>and no/100</em>, because a blank space is an invitation to add something. Begin hard against the left edge and draw a horizontal line through whatever space remains after the last word, for the same reason.</p>
-<p>Capitalisation is a matter of house style rather than law. Many organisations capitalise the first word only; others capitalise each word, which is what this converter produces so the boundaries between words stay obvious on a handwritten line.</p>
-
-<h2>Why both the words and the figures are required</h2>
-<p>Requiring an amount twice, in two different notations, is a fraud control that predates typed documents. Digits are trivially alterable &mdash; a 1 becomes a 7, a 3 becomes an 8, a decimal point moves &mdash; whereas altering <em>four hundred</em> into <em>seven hundred</em> without the change being obvious is very difficult.</p>
-<p>The rule that follows from this is worth knowing. Under the Uniform Commercial Code, which governs negotiable instruments across the United States, <strong>the written words govern when they conflict with the figures</strong>. A cheque reading "$4,270.00" in the box and "Four hundred twenty-seven and 63/100" on the line is a cheque for $427.63. Similar principles apply to contracts in most jurisdictions, for the same reason. If you are checking documents and find a mismatch, it is the figure that needs correcting, not the words.</p>
-
-<h2>Conventions differ by currency and country</h2>
-<p>The dollars-and-hundredths pattern is not universal. British cheques conventionally read as pounds with pence expressed either in words or as a fraction, and the word "only" is often appended after the amount to close the line &mdash; a convention also widespread across South Asia, where <em>Rupees One Lakh Only</em> is the standard form. Currencies without a fractional subunit, or with subunits divided other than into hundredths, do not use the over-100 fraction at all.</p>
-<p>Grouping differs as well. The Indian numbering system groups the first three digits and then in twos, so 1,00,000 is one lakh and 1,00,00,000 is one crore, and an amount written for an Indian bank uses those words rather than hundreds of thousands and tens of millions.</p>
-
-<h2>Where else spelled-out amounts are required</h2>
-<p>Beyond cheques, written amounts appear on promissory notes, loan agreements, settlement documents, invoices in jurisdictions that require it for tax purposes, letters of credit, and most notarised instruments. The requirement is consistently strongest where a document creates an obligation to pay, and weakest where it merely records one.</p>
-</section>
-
-<section class="content"><h2>Frequently asked questions</h2><div class="faq-item"><h3>How many currencies are supported?</h3><p>65+ world currencies, each with the correct major and minor unit names — Pence for GBP, Fils for AED, Kopecks for RUB, Paise for INR, and so on.</p></div>
-<div class="faq-item"><h3>Can I use this for legal documents and contracts?</h3><p>Yes — this is exactly the format legal and contract writing calls for: the subunit spelled out in full ("and Fifty Cents") rather than shown as a fraction, so the amount reads unambiguously in formal writing.</p></div>
-
-<div class="faq-item"><h3>What does the /100 after the amount mean?</h3><p>It expresses the cents as a fraction of a whole unit. Sixty-three cents is written as 63/100, and a round amount is written as 00/100 or no/100 so the line cannot be added to.</p></div>
-<div class="faq-item"><h3>If the written amount and the figures disagree, which one is legally binding?</h3><p>For cheques and other negotiable instruments in the United States, the Uniform Commercial Code makes the written words govern. That is the reason both forms are required in the first place.</p></div>
-</section>
-
-<p class="note" style="text-align:center; margin-top:22px;"><a href="embed-calculator.html">Get this calculator for your website</a> &mdash; free, one line of HTML, no sign-up.</p>
-<div class="related">
-  <p class="label">Related tools</p>
-  <div class="related-list">
-      <a href="numbers-to-words.html">Numbers to Words</a>
-      <a href="words-to-numbers.html">Words to Numbers</a>
-  </div>
 </div>
 
-<div class="calc-strip">
-  <p class="label"><a href="everyday-math-calculators.html" style="color:inherit;">Everyday math</a></p>
-  <div class="calc-strip-links"><a href="percentage-calculator.html">Percentage</a><a href="discount-calculator.html">Discount</a><a href="sales-tax-calculator.html">Sales Tax</a><a href="tip-calculator.html">Tip</a><a href="numbers-to-words.html">Numbers to Words</a><a href="words-to-numbers.html">Words to Numbers</a><a href="currency-to-words.html" aria-current="page">Currency to Words</a></div>
-</div>
-</div>
-<footer class="site-footer">
-  <div>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
-    <a href="about.html">About</a>
-  </div>
-  <div style="margin-top:10px;">
-    <a href="contact.html">Contact</a>
-    <a href="privacy-policy.html">Privacy Policy</a>
-    <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
-  </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
-</footer>
-<script src="numberToWords.js"></script>
-<script src="finance.js"></script>
-<script src="tooltips.js"></script>
-<script src="recentTools.js"></script>
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../tooltips.js"></script>
+<script src="../recentTools.js"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("currency-to-words.html", "Currency to Words");</script>
 
 <script>
@@ -278,6 +123,30 @@
 document.addEventListener('click', function(e){
   if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
 });
+</script>
+<div class="embed-bar">
+  <a href="../currency-to-words.html" target="_blank" rel="noopener">Currency to Words Converter</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
 </script>
 </body>
 </html>

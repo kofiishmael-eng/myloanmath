@@ -1,129 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XL6TXYDCLD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
-</script>
 
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>IRS Tax Calculator — 2026 Federal Income Tax Estimator</title>
-<meta name="description" content="Estimate your 2026 federal income tax using current IRS tax brackets, standard deductions, and now state tax too. Free US federal tax calculator.">
-<link rel="canonical" href="https://myloanmath.com/tax-calculator.html">
-<meta property="og:title" content="IRS Tax Calculator — 2026 Federal Income Tax Estimator">
-<meta property="og:description" content="Estimate your 2026 federal income tax using current IRS tax brackets, standard deductions, and now state tax too. Free US federal tax calculator.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://myloanmath.com/tax-calculator.html">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta property="og:image" content="https://myloanmath.com/assets/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
-<link rel="preconnect" href="https://pagead2.googlesyndication.com">
-<link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Federal Income Tax Calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What tax year do these brackets apply to?", "acceptedAnswer": {"@type": "Answer", "text": "Tax year 2026 \u2014 the brackets and standard deductions the IRS set under Revenue Procedure 2025-32, which apply to income earned during 2026 and reported on returns filed in 2027."}}, {"@type": "Question", "name": "Does this include state tax?", "acceptedAnswer": {"@type": "Answer", "text": "No \u2014 this calculator covers federal income tax only. State income tax rules and rates vary by state and aren't included here."}}, {"@type": "Question", "name": "Why is my effective tax rate lower than my tax bracket?", "acceptedAnswer": {"@type": "Answer", "text": "Because federal tax brackets are marginal \u2014 only the income within each bracket's range is taxed at that bracket's rate, not your entire income. Your effective rate blends all the brackets your income passed through, which is always lower than your top (marginal) rate."}}, {"@type": "Question", "name": "Does this calculator account for itemized deductions?", "acceptedAnswer": {"@type": "Answer", "text": "No, it assumes the standard deduction, which is what the large majority of filers use. If you plan to itemize, use the \"additional deductions\" field to approximate the difference, or consult a tax professional for an accurate calculation."}}]}</script>
+<title>Federal Income Tax Calculator (2026) &mdash; MyLoanMath</title>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Tax Calculator (US - IRS)", "item": "https://myloanmath.com/tax-calculator.html"}]}</script>
+<link rel="canonical" href="https://myloanmath.com/tax-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
 </head>
 <body>
-<a href="#main-heading" class="skip-link">Skip to content</a>
-<nav class="topnav" aria-label="Main">
-  <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
-    <rect width="64" height="64" rx="14" fill="#1F5C43"/>
-    <text x="32" y="45" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#F2EFE4" text-anchor="middle">M</text>
-  </svg> myloanmath</a>
-  <details class="nav-disclosure">
-    <summary aria-label="Browse all calculators">Menu</summary>
-    <div class="links">
-      <a class="nav-home" href="index.html">Home</a>
-      <div class="nav-group"><span class="nav-group-title">Loans &amp; mortgages</span>
-        <a href="financial-calculators.html">All Financial Calculators</a>
-        <a href="loan-calculator.html">Loan Calculator</a>
-        <a href="auto-loan-calculator.html">Auto Loan Calculator</a>
-        <a href="mortgage-calculator.html">Mortgage Calculator</a>
-        <a href="loan-comparison-calculator.html">Loan Comparison</a>
-        <a href="amortization-calculator.html">Amortization Schedule</a>
-        <a href="interest-rate-calculator.html">Interest Rate Calculator</a>
-        <a href="extra-payment-calculator.html">Extra Payment</a>
-        <a href="refinance-calculator.html">Refinance Break-Even</a>
-        <a href="rent-vs-buy-calculator.html">Rent vs. Buy</a>
-        <a href="debt-payoff-calculator.html">Debt Payoff</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Income &amp; tax</span>
-        <a href="salary-calculator.html">Salary Calculator</a>
-        <a href="tax-calculator.html">Tax Calculator (US)</a>
-        <a href="canada-tax-calculator.html">Tax Calculator (Canada)</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Saving &amp; growth</span>
-        <a href="compound-interest-calculator.html">Compound Interest</a>
-        <a href="savings-goal-calculator.html">Savings Goal</a>
-        <a href="401k-calculator.html">401(k) Calculator</a>
-        <a href="investment-calculator.html">Investment Calculator</a>
-        <a href="retirement-calculator.html">Retirement Calculator</a>
-        <a href="inflation-calculator.html">Inflation Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Everyday math</span>
-        <a href="percentage-calculator.html">Percentage Calculator</a>
-        <a href="discount-calculator.html">Discount Calculator</a>
-        <a href="everyday-math-calculators.html">All Everyday Math</a>
-        <a href="tip-calculator.html">Tip Calculator</a>
-        <a href="sales-tax-calculator.html">Sales Tax Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Number to words</span>
-        <a href="numbers-to-words.html">Numbers to Words</a>
-        <a href="words-to-numbers.html">Words to Numbers</a>
-        <a href="currency-to-words.html">Currency to Words</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Unit converters</span>
-        <a href="unit-converters.html">All Unit Converters</a>
-        <a href="kg-to-lbs-converter.html">kg to lbs</a>
-        <a href="cm-to-inches-converter.html">cm to Inches</a>
-        <a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a>
-        <a href="miles-to-km-converter.html">Miles to km</a>
-        <a href="liters-to-gallons-converter.html">Liters to Gallons</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Reference</span>
-        <a href="blog.html">Blog</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="financial-calendar.html">Financial Calendar</a>
-        <a href="which-calculator-do-i-need.html">Which Calculator?</a>
-        <a href="methodology.html">Methodology</a>
-        <a href="changelog.html">Corrections</a>
-        <a href="all-calculators.html">All Calculators A&ndash;Z</a>
-        <a href="embed-calculator.html">Embed a Calculator</a>
-        <a href="contact.html">Contact</a>
-      </div>
-    </div>
-  </details>
-  <form class="nav-search" action="index.html" method="get" role="search">
-    <label class="visually-hidden" for="navSearch">Search calculators</label>
-    <input type="search" id="navSearch" name="q" placeholder="Search calculators..." autocomplete="off">
-    <button type="submit" aria-label="Search">Go</button>
-  </form>
-</nav>
+
 <div class="wrap">
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
-<nav class="crumbs" aria-label="Breadcrumb">
-  <a href="index.html">Home</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <a href="financial-calculators.html">Financial Calculators</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <span aria-current="page">Tax Calculator (US - IRS)</span>
-</nav>
-<header class="page-head">
-  <div class="eyebrow">// myloanmath</div>
-  <h1 id="main-heading">Federal Income Tax Calculator (2026)</h1>
-  <p class="sub">Estimate your federal income tax using current IRS tax brackets and standard deductions for tax year 2026.</p>
-</header>
 
 <div class="tax-year-badge">
   <span class="dot"></span>
@@ -194,93 +104,19 @@
   </div>
   <div id="toolChart"></div>
 
-
   <div class="actions"><button class="action" id="taxBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="taxCopyBtn" type="button">Copy result</button><button class="action" id="taxShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
   <div class="schedule-wrap" id="taxBreakdownWrap" style="display:none;"><table class="schedule-table" id="taxBreakdownTable"></table></div>
   <p class="note">Federal income tax only — does not include state tax, FICA/Social Security, Medicare, or tax credits. Assumes the standard deduction (not itemized). Figures use IRS tax year 2026 brackets (Revenue Procedure 2025-32). For your actual filing, consult a CPA or tax professional — this is an estimate, not tax advice.</p>
 </div>
 
-
-<div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
-
-
-<section class="content">
-  <h2>How federal income tax brackets actually work</h2>
-  <p>Federal income tax is marginal, not flat — this is the single most misunderstood part of how US taxes work. Being "in the 22% bracket" doesn't mean 22% of your entire income goes to tax. It means only the portion of your income that falls within that bracket's range is taxed at 22%; the income below it was already taxed at the lower rates (10%, then 12%) that apply to those lower ranges first. Every dollar moves up through the brackets in sequence, each taxed at the rate for its own slice, not the whole amount taxed at whatever rate the top dollar happens to reach.</p>
-  <p>This is why your effective tax rate — total tax divided by total income — is always lower than your marginal rate, often substantially so. A single filer with $85,000 of gross income in 2026, after the $16,100 standard deduction, has $68,900 of taxable income. That income touches the 10%, 12%, and 22% brackets, but works out to $9,870 in total tax — an effective rate of about 11.6%, well below the 22% marginal rate that applies to their last dollar earned. This calculator shows both numbers, plus a full bracket-by-bracket breakdown, so you can see exactly which dollars were taxed at which rate.</p>
-  <p>The standard deduction is the amount subtracted from gross income before any tax brackets apply at all — for 2026, that's $16,100 for single filers, $32,200 for married couples filing jointly, and $24,150 for head of household. Nearly all filers use the standard deduction rather than itemizing, since itemizing only makes sense if your specific deductible expenses (mortgage interest, large charitable donations, certain medical costs) exceed that standard amount.</p>
-  <p>This calculator covers federal income tax only. It does not include state income tax (which varies enormously by state, from 0% to over 13%), FICA payroll tax (Social Security and Medicare, which are calculated separately from income tax), or tax credits, which can reduce your final bill further. Treat this as a starting-point estimate for federal tax specifically, not a complete picture of total tax liability.</p>
-  <p><strong>Official resource:</strong> the <a href="https://www.irs.gov/filing/federal-income-tax-rates-and-brackets" target="_blank" rel="noopener">IRS's own federal tax rates and brackets page</a> is the authoritative source these figures are verified against.</p>
-</section>
-
-
-<section class="content"><h2>What people get wrong</h2>
-<p><strong>Thinking a higher bracket taxes all your income.</strong> A bracket applies only to the income inside it. Moving into a higher one never reduces your take-home pay, and the fear that it might is the most persistent misunderstanding in personal tax.</p>
-<p><strong>Confusing the marginal rate with the effective rate.</strong> The marginal rate is what the next dollar is taxed at; the effective rate is the share of total income actually paid, and it is always lower. Both are shown above because they answer different questions.</p>
-<p><strong>Assuming itemizing beats the standard deduction.</strong> Since the standard deduction rose, most filers do better taking it, and many homeowners find their mortgage interest produces no tax benefit at all. Our <a href="blog-standard-deduction-vs-itemizing.html">guide to that choice</a> works through it.</p>
-<p><strong>Forgetting FICA.</strong> Social Security and Medicare are withheld separately from income tax and are not affected by deductions. Leaving them out understates what actually comes off a paycheck.</p>
-<h2>Frequently asked questions</h2><div class="faq-item"><h3>What tax year do these brackets apply to?</h3><p>Tax year 2026 — the brackets and standard deductions the IRS set under Revenue Procedure 2025-32, which apply to income earned during 2026 and reported on returns filed in 2027.</p></div>
-<div class="faq-item"><h3>Does this include state tax?</h3><p>No — this calculator covers federal income tax only. State income tax rules and rates vary by state and aren't included here.</p></div>
-<div class="faq-item"><h3>Why is my effective tax rate lower than my tax bracket?</h3><p>Because federal tax brackets are marginal — only the income within each bracket's range is taxed at that bracket's rate, not your entire income. Your effective rate blends all the brackets your income passed through, which is always lower than your top (marginal) rate.</p></div>
-<div class="faq-item"><h3>Does this calculator account for itemized deductions?</h3><p>No, it assumes the standard deduction, which is what the large majority of filers use. If you plan to itemize, use the "additional deductions" field to approximate the difference, or consult a tax professional for an accurate calculation.</p></div>
-</section>
-
-<p class="note" style="text-align:center; margin-top:22px;"><a href="embed-calculator.html">Get this calculator for your website</a> &mdash; free, one line of HTML, no sign-up.</p>
-<div class="related">
-  <p class="label">Related reading</p>
-  <div class="related-list">
-    <a href="blog-standard-deduction-vs-itemizing.html">Standard Deduction vs. Itemizing: A Real Example</a>
-      <a href="blog-marginal-vs-effective-tax-rate.html">Marginal vs. Effective Tax Rate: What's the Real Difference?</a>
-  </div>
 </div>
 
-<div class="related">
-  <p class="label">Related tools</p>
-  <div class="related-list">
-    <a href="percentage-calculator.html">Percentage Calculator</a>
-      <a href="loan-calculator.html">Loan Calculator</a>
-      <a href="auto-loan-calculator.html">Auto Loan Calculator</a>
-      <a href="debt-payoff-calculator.html">Debt Payoff Calculator</a>
-      <a href="loan-comparison-calculator.html">Loan Comparison</a>
-      <a href="discount-calculator.html">Discount Calculator</a>
-      <a href="salary-calculator.html">Salary Calculator</a>
-      <a href="savings-goal-calculator.html">Savings Goal Calculator</a>
-      <a href="401k-calculator.html">401(k) Calculator</a>
-      <a href="tip-calculator.html">Tip Calculator</a>
-      <a href="compound-interest-calculator.html">Compound Interest Calculator</a>
-      <a href="canada-tax-calculator.html">Tax Calculator (Canada - CRA)</a>
-      <a href="blog.html">Blog</a>
-      <a href="glossary.html">Glossary</a>
-      <a href="which-calculator-do-i-need.html">Which Calculator?</a>
-      <a href="methodology.html">Methodology</a>
-  </div>
-</div>
-
-<div class="calc-strip">
-  <p class="label"><a href="financial-calculators.html" style="color:inherit;">Financial calculators</a></p>
-  <div class="calc-strip-links"><a href="mortgage-calculator.html">Mortgage</a><a href="loan-calculator.html">Loan</a><a href="auto-loan-calculator.html">Auto Loan</a><a href="amortization-calculator.html">Amortization</a><a href="refinance-calculator.html">Refinance</a><a href="extra-payment-calculator.html">Extra Payment</a><a href="loan-comparison-calculator.html">Loan Comparison</a><a href="interest-rate-calculator.html">Interest Rate</a><a href="debt-payoff-calculator.html">Debt Payoff</a><a href="rent-vs-buy-calculator.html">Rent vs. Buy</a><a href="retirement-calculator.html">Retirement</a><a href="401k-calculator.html">401(k)</a><a href="investment-calculator.html">Investment</a><a href="compound-interest-calculator.html">Compound Interest</a><a href="savings-goal-calculator.html">Savings Goal</a><a href="inflation-calculator.html">Inflation</a><a href="salary-calculator.html">Salary</a><a href="tax-calculator.html" aria-current="page">Income Tax (US)</a><a href="canada-tax-calculator.html">Income Tax (Canada)</a></div>
-</div>
-</div>
-<footer class="site-footer">
-  <div>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
-    <a href="about.html">About</a>
-  </div>
-  <div style="margin-top:10px;">
-    <a href="contact.html">Contact</a>
-    <a href="privacy-policy.html">Privacy Policy</a>
-    <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
-  </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
-</footer>
-<script src="numberToWords.js"></script>
-<script src="finance.js"></script>
-<script src="charts.js"></script>
-<script src="recentTools.js"></script>
-<script src="shareState.js"></script>
-<script src="tooltips.js"></script>
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("tax-calculator.html", "Tax Calculator (US - IRS)");</script>
 
 <script>
@@ -493,6 +329,30 @@ document.addEventListener('click', function(e){
     .forEach(function(id){var e=document.getElementById(id); if(!e) return;
       e.addEventListener('input',draw); e.addEventListener('change',draw);});
   draw();
+})();
+</script>
+<div class="embed-bar">
+  <a href="../tax-calculator.html" target="_blank" rel="noopener">Federal Income Tax Calculator (2026)</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
 })();
 </script>
 </body>

@@ -1,130 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XL6TXYDCLD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
-</script>
 
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>Loan Calculator — Free Monthly Payment Calculator</title>
-<meta name="description" content="Calculate your monthly loan payment, total interest, and total cost instantly. Free loan calculator with yearly amortization breakdown.">
-<link rel="canonical" href="https://myloanmath.com/loan-calculator.html">
-<meta property="og:title" content="Loan Calculator — Free Monthly Payment Calculator">
-<meta property="og:description" content="Calculate your monthly loan payment, total interest, and total cost instantly. Free loan calculator with yearly amortization breakdown.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://myloanmath.com/loan-calculator.html">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta property="og:image" content="https://myloanmath.com/assets/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
-<link rel="preconnect" href="https://pagead2.googlesyndication.com">
-<link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Loan Calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How is my monthly loan payment calculated?", "acceptedAnswer": {"@type": "Answer", "text": "Using the standard fixed-rate amortization formula, based on your loan amount, annual interest rate, and term. The same math banks and lenders use."}}, {"@type": "Question", "name": "Why does the yearly breakdown show more interest in early years?", "acceptedAnswer": {"@type": "Answer", "text": "Amortized loans front-load interest \u2014 in the first year you owe interest on nearly the full balance, so more of each payment goes to interest. As the balance shrinks, more of each payment goes to principal."}}, {"@type": "Question", "name": "Does this work for 0% interest loans?", "acceptedAnswer": {"@type": "Answer", "text": "Yes \u2014 it's handled as a special case, since the general loan formula is mathematically undefined at exactly 0% interest."}}]}</script>
+<title>Loan Calculator &mdash; MyLoanMath</title>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Loan Calculator", "item": "https://myloanmath.com/loan-calculator.html"}]}</script>
+<link rel="canonical" href="https://myloanmath.com/loan-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
 </head>
 <body>
-<a href="#main-heading" class="skip-link">Skip to content</a>
-<nav class="topnav" aria-label="Main">
-  <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
-    <rect width="64" height="64" rx="14" fill="#1F5C43"/>
-    <text x="32" y="45" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#F2EFE4" text-anchor="middle">M</text>
-  </svg> myloanmath</a>
-  <details class="nav-disclosure">
-    <summary aria-label="Browse all calculators">Menu</summary>
-    <div class="links">
-      <a class="nav-home" href="index.html">Home</a>
-      <div class="nav-group"><span class="nav-group-title">Loans &amp; mortgages</span>
-        <a href="financial-calculators.html">All Financial Calculators</a>
-        <a href="loan-calculator.html">Loan Calculator</a>
-        <a href="auto-loan-calculator.html">Auto Loan Calculator</a>
-        <a href="mortgage-calculator.html">Mortgage Calculator</a>
-        <a href="loan-comparison-calculator.html">Loan Comparison</a>
-        <a href="amortization-calculator.html">Amortization Schedule</a>
-        <a href="interest-rate-calculator.html">Interest Rate Calculator</a>
-        <a href="extra-payment-calculator.html">Extra Payment</a>
-        <a href="refinance-calculator.html">Refinance Break-Even</a>
-        <a href="rent-vs-buy-calculator.html">Rent vs. Buy</a>
-        <a href="debt-payoff-calculator.html">Debt Payoff</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Income &amp; tax</span>
-        <a href="salary-calculator.html">Salary Calculator</a>
-        <a href="tax-calculator.html">Tax Calculator (US)</a>
-        <a href="canada-tax-calculator.html">Tax Calculator (Canada)</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Saving &amp; growth</span>
-        <a href="compound-interest-calculator.html">Compound Interest</a>
-        <a href="savings-goal-calculator.html">Savings Goal</a>
-        <a href="401k-calculator.html">401(k) Calculator</a>
-        <a href="investment-calculator.html">Investment Calculator</a>
-        <a href="retirement-calculator.html">Retirement Calculator</a>
-        <a href="inflation-calculator.html">Inflation Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Everyday math</span>
-        <a href="percentage-calculator.html">Percentage Calculator</a>
-        <a href="discount-calculator.html">Discount Calculator</a>
-        <a href="everyday-math-calculators.html">All Everyday Math</a>
-        <a href="tip-calculator.html">Tip Calculator</a>
-        <a href="sales-tax-calculator.html">Sales Tax Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Number to words</span>
-        <a href="numbers-to-words.html">Numbers to Words</a>
-        <a href="words-to-numbers.html">Words to Numbers</a>
-        <a href="currency-to-words.html">Currency to Words</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Unit converters</span>
-        <a href="unit-converters.html">All Unit Converters</a>
-        <a href="kg-to-lbs-converter.html">kg to lbs</a>
-        <a href="cm-to-inches-converter.html">cm to Inches</a>
-        <a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a>
-        <a href="miles-to-km-converter.html">Miles to km</a>
-        <a href="liters-to-gallons-converter.html">Liters to Gallons</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Reference</span>
-        <a href="blog.html">Blog</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="financial-calendar.html">Financial Calendar</a>
-        <a href="which-calculator-do-i-need.html">Which Calculator?</a>
-        <a href="methodology.html">Methodology</a>
-        <a href="changelog.html">Corrections</a>
-        <a href="all-calculators.html">All Calculators A&ndash;Z</a>
-        <a href="embed-calculator.html">Embed a Calculator</a>
-        <a href="contact.html">Contact</a>
-      </div>
-    </div>
-  </details>
-  <form class="nav-search" action="index.html" method="get" role="search">
-    <label class="visually-hidden" for="navSearch">Search calculators</label>
-    <input type="search" id="navSearch" name="q" placeholder="Search calculators..." autocomplete="off">
-    <button type="submit" aria-label="Search">Go</button>
-  </form>
-</nav>
+
 <div class="wrap">
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
-<nav class="crumbs" aria-label="Breadcrumb">
-  <a href="index.html">Home</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <a href="financial-calculators.html">Financial Calculators</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <span aria-current="page">Loan Calculator</span>
-</nav>
-<header class="page-head">
-  <div class="eyebrow">// myloanmath</div>
-  <h1 id="main-heading">Loan Calculator</h1>
-  <p class="sub">Find your monthly payment, total interest, and total cost for any fixed-rate loan.</p>
-</header>
-
 
 <div class="card">
   <div class="row">
@@ -148,99 +57,19 @@
   <p class="note">Uses the standard amortization formula. The final year's numbers may differ by a few cents from a pure formula calculation because real lenders round each monthly payment, and this calculator does too.</p>
 </div>
 
-
-<div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
-
-
-<section class="content">
-  <h2>How this loan payment calculator works</h2>
-  <p>This loan calculator uses the standard amortization formula lenders use to compute a fixed monthly payment: M = P × r(1+r)^n / ((1+r)^n − 1), where P is the loan amount, r is the monthly interest rate, and n is the number of payments. It correctly handles 0% interest loans as a special case, since the standard formula breaks down mathematically at exactly zero interest.</p>
-  <p>Amortized loans — the kind this calculator handles, and the kind almost every personal loan, auto loan, and mortgage uses — work differently than most people intuitively expect. The monthly payment stays exactly the same for the entire term, but the *mix* of that payment shifts dramatically over time. In the early months, most of each payment goes toward interest, with only a small slice reducing the actual balance owed. As the loan progresses, that ratio flips: more of each payment chips away at principal, less goes to interest, because interest is calculated on the remaining balance, which keeps shrinking. This is exactly why paying off a loan early saves more money than people expect — every extra dollar in the early years is avoiding a lot of future interest, not just a little.</p>
-  <p>Loan term length creates a real trade-off worth understanding, not just a preference. A longer term lowers the monthly payment, which is often necessary to qualify for or afford a loan at all — but it also means paying substantially more in total interest over the life of the loan, since interest keeps accruing on the outstanding balance for longer. A shorter term does the opposite: higher monthly payments, but meaningfully less paid in total interest. Neither is universally "better" — it depends on what monthly payment is actually sustainable versus what minimizes total cost.</p>
-  <p>The "Show yearly breakdown" button reveals exactly this shifting mix year by year — how much of that year's payments went to principal versus interest, and what balance remains. It's worth checking, since it makes the front-loaded interest pattern concrete rather than abstract.</p>
-  <p><strong>Official resource:</strong> the <a href="https://www.consumerfinance.gov/know-before-you-owe/" target="_blank" rel="noopener">Consumer Financial Protection Bureau's Know Before You Owe initiative</a> covers shopping for loan offers and understanding disclosure documents in more depth than any single calculator can.</p>
-</section>
-
 <div class="tip-box">
   <span class="tip-icon">💡</span>
   <div><span class="tip-label">Pro tip</span><p>Making extra payments toward your principal — even small, occasional ones — can meaningfully cut your total interest paid, since it shrinks the balance that future interest is calculated on.</p></div>
 </div>
 
-<section class="content">
-  <h2>Common loan types this calculator works for</h2>
-  <p>The amortization math on this page applies to any fixed-rate installment loan — the loan type just changes the typical rate, term, and what a lender looks at.</p>
-  <p><strong>Personal loans</strong> are usually unsecured (no collateral), used for anything from debt consolidation to major purchases, typically running 2-7 years with rates that vary widely based on credit profile. <strong>Auto loans</strong> are secured by the vehicle itself, generally 3-7 years, with the car serving as collateral until the loan is paid off. <strong>Mortgages</strong> are the largest and longest-term version of this same math — see our dedicated <a href="mortgage-calculator.html">mortgage calculator</a> for the fuller picture including property tax, insurance, and PMI. <strong>Business loans</strong> and <strong>loans against property</strong> (using real estate as collateral for a non-mortgage loan) follow the same amortization pattern, generally with rates and terms set by the lender's assessment of business or property risk.</p>
-
-  <h2>What lenders typically evaluate</h2>
-  <p>Approval and the interest rate you're offered usually come down to a handful of factors: <strong>credit score</strong> (higher scores generally unlock lower rates), <strong>debt-to-income ratio</strong> (your total monthly debt payments divided by gross monthly income — lenders typically want this well under 40-45%), <strong>income stability</strong> (steady employment history matters more than income size alone), and, for secured loans, the <strong>value of the collateral</strong> relative to the loan amount.</p>
-
-  <h2>Documents lenders commonly ask for</h2>
-  <p>Requirements vary by lender and loan type, but most applications ask for some combination of: government-issued photo ID, proof of income (recent pay stubs, W-2s, or two years of tax returns if self-employed), 2-3 months of bank statements, and — for secured loans — documentation of the collateral (vehicle title, property deed, or purchase agreement). Having these ready before applying speeds up approval meaningfully.</p>
-</section>
-
-
-
-<section class="content"><h2>What people get wrong</h2>
-<p><strong>Comparing loans on the monthly payment.</strong> A longer term always produces a smaller payment and usually a larger total cost. Two offers can only be compared fairly on total repaid, which is why our <a href="loan-comparison-calculator.html">loan comparison tool</a> leads with that figure rather than the payment.</p>
-<p><strong>Confusing the interest rate with the APR.</strong> The rate covers the cost of borrowing the money; the APR folds in most lender fees as well. Two loans at the same rate can carry very different APRs, and a lender advertising an unusually low rate is sometimes recovering it in fees that only surface in the APR.</p>
-<p><strong>Assuming extra payments reduce the monthly bill.</strong> They do not. On a standard amortized loan the required payment is fixed; extra money goes against principal and shortens the loan instead. Some servicers also treat unallocated extra payments as paying next month ahead, which changes nothing at all unless you mark them principal-only.</p>
-<h2>Frequently asked questions</h2><div class="faq-item"><h3>How is my monthly loan payment calculated?</h3><p>Using the standard fixed-rate amortization formula, based on your loan amount, annual interest rate, and term. The same math banks and lenders use.</p></div>
-<div class="faq-item"><h3>Why does the yearly breakdown show more interest in early years?</h3><p>Amortized loans front-load interest — in the first year you owe interest on nearly the full balance, so more of each payment goes to interest. As the balance shrinks, more of each payment goes to principal.</p></div>
-<div class="faq-item"><h3>Does this work for 0% interest loans?</h3><p>Yes — it's handled as a special case, since the general loan formula is mathematically undefined at exactly 0% interest.</p></div>
-</section>
-
-<div class="related">
-  <p class="label">Related reading</p>
-  <div class="related-list">
-    <a href="blog-how-to-read-amortization-schedule.html">How to Read Your Loan Amortization Schedule</a>
-    <a href="blog-fixed-vs-floating-interest-rates.html">Fixed vs. Floating Interest Rates: Which Should You Choose?</a>
-    <a href="blog-apr-vs-interest-rate.html">APR vs. Interest Rate: What's the Real Difference?</a>
-  </div>
 </div>
 
-
-<p class="note" style="text-align:center; margin-top:22px;"><a href="embed-calculator.html">Get this calculator for your website</a> &mdash; free, one line of HTML, no sign-up.</p>
-<p class="note" style="text-align:center; margin-top:26px;">Calculations last verified 2026-08-02 against the sources listed in our <a href="methodology.html">methodology</a>. Every correction we have made is public in the <a href="changelog.html">corrections log</a>.</p>
-<div class="related">
-  <p class="label">Related tools</p>
-  <div class="related-list">
-    <a href="mortgage-calculator.html">Mortgage Calculator</a>
-      <a href="percentage-calculator.html">Percentage Calculator</a>
-      <a href="compound-interest-calculator.html">Compound Interest Calculator</a>
-      <a href="tax-calculator.html">Tax Calculator (US - IRS)</a>
-      <a href="canada-tax-calculator.html">Tax Calculator (Canada - CRA)</a>
-      <a href="blog.html">Blog</a>
-      <a href="glossary.html">Glossary</a>
-      <a href="which-calculator-do-i-need.html">Which Calculator?</a>
-      <a href="methodology.html">Methodology</a>
-  </div>
-</div>
-
-<div class="calc-strip">
-  <p class="label"><a href="financial-calculators.html" style="color:inherit;">Financial calculators</a></p>
-  <div class="calc-strip-links"><a href="mortgage-calculator.html">Mortgage</a><a href="loan-calculator.html" aria-current="page">Loan</a><a href="auto-loan-calculator.html">Auto Loan</a><a href="amortization-calculator.html">Amortization</a><a href="refinance-calculator.html">Refinance</a><a href="extra-payment-calculator.html">Extra Payment</a><a href="loan-comparison-calculator.html">Loan Comparison</a><a href="interest-rate-calculator.html">Interest Rate</a><a href="debt-payoff-calculator.html">Debt Payoff</a><a href="rent-vs-buy-calculator.html">Rent vs. Buy</a><a href="retirement-calculator.html">Retirement</a><a href="401k-calculator.html">401(k)</a><a href="investment-calculator.html">Investment</a><a href="compound-interest-calculator.html">Compound Interest</a><a href="savings-goal-calculator.html">Savings Goal</a><a href="inflation-calculator.html">Inflation</a><a href="salary-calculator.html">Salary</a><a href="tax-calculator.html">Income Tax (US)</a><a href="canada-tax-calculator.html">Income Tax (Canada)</a></div>
-</div>
-</div>
-<footer class="site-footer">
-  <div>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
-    <a href="about.html">About</a>
-  </div>
-  <div style="margin-top:10px;">
-    <a href="contact.html">Contact</a>
-    <a href="privacy-policy.html">Privacy Policy</a>
-    <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
-  </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
-</footer>
-<script src="numberToWords.js"></script>
-<script src="finance.js"></script>
-<script src="export.js"></script>
-<script src="recentTools.js"></script>
-<script src="shareState.js"></script>
-<script src="tooltips.js"></script>
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("loan-calculator.html", "Loan Calculator");</script>
 
 <script>
@@ -305,7 +134,7 @@
       var barH = (yr.remainingBalance / maxVal) * plotH;
       var x = padL + i * (barW + gap) + gap / 2;
       var y = padT + plotH - barH;
-      svg += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" fill="var(--accent)" opacity="0.85"><title>Year ' + yr.year + ': ' + fmtMoney(yr.remainingBalance) + ' remaining</title></rect>';
+      svg += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" fill="var(--accent)" opacity="0.85"><title>Loan Calculator &mdash; MyLoanMath</title></rect>';
       if (n <= 15 || i % Math.ceil(n / 15) === 0) {
         svg += '<text x="' + (x + barW / 2) + '" y="' + (h - padB + 14) + '" text-anchor="middle" font-size="9" fill="var(--ink-soft)">' + yr.year + '</text>';
       }
@@ -395,6 +224,30 @@ document.addEventListener('click', function(e){
     return { rows: rows, meta: ['Loan schedule - myloanmath.com','Amount: '+p,'Rate: '+r+'%',
       'Term: '+months+' months','Monthly payment: '+s.monthlyPayment,'Total interest: '+s.totalInterest]};
   });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../loan-calculator.html" target="_blank" rel="noopener">Loan Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
 })();
 </script>
 </body>

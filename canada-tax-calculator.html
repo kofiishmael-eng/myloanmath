@@ -1,129 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XL6TXYDCLD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
-</script>
 
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>Canada Income Tax Calculator 2026 (CRA) | MyLoanMath</title>
-<meta name="description" content="Estimate your 2026 Canadian federal income tax using current CRA tax brackets and the Basic Personal Amount. Free CRA tax calculator.">
-<link rel="canonical" href="https://myloanmath.com/canada-tax-calculator.html">
-<meta property="og:title" content="Canada Tax Calculator (CRA) — 2026 Federal Income Tax Estimator">
-<meta property="og:description" content="Estimate your 2026 Canadian federal income tax using current CRA tax brackets and the Basic Personal Amount. Free CRA tax calculator.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://myloanmath.com/canada-tax-calculator.html">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta property="og:image" content="https://myloanmath.com/assets/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
-<link rel="preconnect" href="https://pagead2.googlesyndication.com">
-<link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Canada Federal Income Tax Calculator (CRA)", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why is the Basic Personal Amount a credit and not a deduction?", "acceptedAnswer": {"@type": "Answer", "text": "That's how the CRA structures it \u2014 the BPA is multiplied by the lowest federal tax rate (14%) to produce a credit amount, which is then subtracted directly from your tax bill, rather than being subtracted from your income before tax is calculated."}}, {"@type": "Question", "name": "Does this include provincial tax?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for all 13 provinces and territories. 12 use official 2026 CRA-published bracket rates (not yet including each one's own basic-personal-amount-equivalent credit or the Ontario/PEI surtax). Quebec uses figures sourced directly from Revenu Qu\u00e9bec and the Quebec Ministry of Finance, including Quebec's own Basic Personal Amount credit."}}, {"@type": "Question", "name": "Why did my Basic Personal Amount show as less than $16,452?", "acceptedAnswer": {"@type": "Answer", "text": "The BPA phases out for higher earners \u2014 between $181,440 and $258,482 of taxable income, it gradually shrinks from $16,452 down to a minimum of $14,829. Above $258,482, the minimum amount applies."}}, {"@type": "Question", "name": "What income counts toward the tax brackets?", "acceptedAnswer": {"@type": "Answer", "text": "Taxable income \u2014 your gross income minus any deductions you're claiming, such as RRSP contributions. Enter those in the \"additional deductions\" field."}}]}</script>
+<title>Canada Federal Income Tax Calculator (CRA, 2026) &mdash; MyLoanMath</title>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Tax Calculator (Canada - CRA)", "item": "https://myloanmath.com/canada-tax-calculator.html"}]}</script>
+<link rel="canonical" href="https://myloanmath.com/canada-tax-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
 </head>
 <body>
-<a href="#main-heading" class="skip-link">Skip to content</a>
-<nav class="topnav" aria-label="Main">
-  <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
-    <rect width="64" height="64" rx="14" fill="#1F5C43"/>
-    <text x="32" y="45" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#F2EFE4" text-anchor="middle">M</text>
-  </svg> myloanmath</a>
-  <details class="nav-disclosure">
-    <summary aria-label="Browse all calculators">Menu</summary>
-    <div class="links">
-      <a class="nav-home" href="index.html">Home</a>
-      <div class="nav-group"><span class="nav-group-title">Loans &amp; mortgages</span>
-        <a href="financial-calculators.html">All Financial Calculators</a>
-        <a href="loan-calculator.html">Loan Calculator</a>
-        <a href="auto-loan-calculator.html">Auto Loan Calculator</a>
-        <a href="mortgage-calculator.html">Mortgage Calculator</a>
-        <a href="loan-comparison-calculator.html">Loan Comparison</a>
-        <a href="amortization-calculator.html">Amortization Schedule</a>
-        <a href="interest-rate-calculator.html">Interest Rate Calculator</a>
-        <a href="extra-payment-calculator.html">Extra Payment</a>
-        <a href="refinance-calculator.html">Refinance Break-Even</a>
-        <a href="rent-vs-buy-calculator.html">Rent vs. Buy</a>
-        <a href="debt-payoff-calculator.html">Debt Payoff</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Income &amp; tax</span>
-        <a href="salary-calculator.html">Salary Calculator</a>
-        <a href="tax-calculator.html">Tax Calculator (US)</a>
-        <a href="canada-tax-calculator.html">Tax Calculator (Canada)</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Saving &amp; growth</span>
-        <a href="compound-interest-calculator.html">Compound Interest</a>
-        <a href="savings-goal-calculator.html">Savings Goal</a>
-        <a href="401k-calculator.html">401(k) Calculator</a>
-        <a href="investment-calculator.html">Investment Calculator</a>
-        <a href="retirement-calculator.html">Retirement Calculator</a>
-        <a href="inflation-calculator.html">Inflation Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Everyday math</span>
-        <a href="percentage-calculator.html">Percentage Calculator</a>
-        <a href="discount-calculator.html">Discount Calculator</a>
-        <a href="everyday-math-calculators.html">All Everyday Math</a>
-        <a href="tip-calculator.html">Tip Calculator</a>
-        <a href="sales-tax-calculator.html">Sales Tax Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Number to words</span>
-        <a href="numbers-to-words.html">Numbers to Words</a>
-        <a href="words-to-numbers.html">Words to Numbers</a>
-        <a href="currency-to-words.html">Currency to Words</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Unit converters</span>
-        <a href="unit-converters.html">All Unit Converters</a>
-        <a href="kg-to-lbs-converter.html">kg to lbs</a>
-        <a href="cm-to-inches-converter.html">cm to Inches</a>
-        <a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a>
-        <a href="miles-to-km-converter.html">Miles to km</a>
-        <a href="liters-to-gallons-converter.html">Liters to Gallons</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Reference</span>
-        <a href="blog.html">Blog</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="financial-calendar.html">Financial Calendar</a>
-        <a href="which-calculator-do-i-need.html">Which Calculator?</a>
-        <a href="methodology.html">Methodology</a>
-        <a href="changelog.html">Corrections</a>
-        <a href="all-calculators.html">All Calculators A&ndash;Z</a>
-        <a href="embed-calculator.html">Embed a Calculator</a>
-        <a href="contact.html">Contact</a>
-      </div>
-    </div>
-  </details>
-  <form class="nav-search" action="index.html" method="get" role="search">
-    <label class="visually-hidden" for="navSearch">Search calculators</label>
-    <input type="search" id="navSearch" name="q" placeholder="Search calculators..." autocomplete="off">
-    <button type="submit" aria-label="Search">Go</button>
-  </form>
-</nav>
+
 <div class="wrap">
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
-<nav class="crumbs" aria-label="Breadcrumb">
-  <a href="index.html">Home</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <a href="financial-calculators.html">Financial Calculators</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <span aria-current="page">Tax Calculator (Canada - CRA)</span>
-</nav>
-<header class="page-head">
-  <div class="eyebrow">// myloanmath</div>
-  <h1 id="main-heading">Canada Federal Income Tax Calculator (CRA, 2026)</h1>
-  <p class="sub">Estimate your Canadian federal income tax using current CRA tax brackets and the Basic Personal Amount for tax year 2026.</p>
-</header>
 
 <div class="tax-year-badge">
   <span class="dot"></span>
@@ -187,80 +97,20 @@
   </div>
   <div id="toolChart"></div>
 
-
   <div class="actions"><button class="action" id="craBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="craCopyBtn" type="button">Copy result</button><button class="action" id="craShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
   <div class="schedule-wrap" id="craBreakdownWrap" style="display:none;"><table class="schedule-table" id="craBreakdownTable"></table></div>
   <p class="note" id="craPhaseOutNote"></p>
   <p class="note">Federal tax only — does not include provincial/territorial tax (which stacks on top and varies by province), CPP, or EI. Figures use 2026 CRA federal brackets and Basic Personal Amount. For your actual filing, consult a CPA or tax professional — this is an estimate, not tax advice.</p>
 </div>
 
-
-<div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
-
-
-<section class="content">
-  <h2>How Canadian federal tax actually works: credit, not deduction</h2>
-  <p>Canada's federal tax system works differently from the US system in one important way: the Basic Personal Amount (BPA) — $16,452 for 2026 — is applied as a non-refundable <strong>tax credit</strong>, not a deduction from income. That distinction matters. A deduction reduces the income that gets taxed in the first place. A credit is calculated separately (BPA × the lowest tax rate, 14%) and then subtracted directly from the tax you'd otherwise owe. The practical result: anyone earning $16,452 or less in 2026 owes no federal income tax at all, since the credit exactly cancels out the tax on that amount.</p>
-  <p>Canada's federal brackets for 2026 use five progressive rates: 14% on the first $58,523 of taxable income, 20.5% up to $117,045, 26% up to $181,440, 29% up to $258,482, and 33% above that. Like any progressive system, these are marginal — only the income within each band is taxed at that band's rate, not your whole income at your top rate.</p>
-  <p>There's a genuine wrinkle worth understanding if your income falls between $181,440 and $258,482: the Basic Personal Amount itself starts shrinking in that range, phasing down from its full $16,452 value toward a minimum of $14,829. Because the credit gets smaller as income rises through that band, each additional dollar earned there effectively faces a slightly higher true tax rate than the stated 29% bracket rate — the extra bite comes from the shrinking credit, not a separate published rate. This calculator accounts for that automatically and flags it when it applies to your numbers.</p>
-  <p>This tool now includes provincial and territorial tax for all 13 of Canada's jurisdictions. 12 use official 2026 bracket rates published by the Canada Revenue Agency; Quebec — administered separately by Revenu Québec on its own tax base — uses figures sourced directly from Revenu Québec's own rates page and the Quebec Ministry of Finance's official 2026 indexation parameters, including Quebec's own Basic Personal Amount credit. Two honest limitations remain for the other 12 provinces: these estimates don't yet account for each one's own basic-personal-amount-equivalent credit or low-income tax reduction (meaning the real amount owed is likely somewhat lower, especially at lower incomes), and Ontario and Prince Edward Island both apply an additional provincial surtax on top of these brackets for higher earners, which isn't included yet.</p>
-  <p><strong>Official resource:</strong> the <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" target="_blank" rel="noopener">CRA's own current tax rates and income brackets page</a> is the authoritative source these figures are verified against.</p>
-</section>
-
-
-<section class="content"><h2>What people get wrong</h2>
-<p><strong>Thinking a higher bracket taxes everything.</strong> As in most systems, a Canadian bracket applies only to the income within it. Earning more never leaves you with less after federal tax.</p>
-<p><strong>Overlooking the provincial layer.</strong> Provincial tax is charged on top of federal tax and rates vary considerably between provinces. A federal-only figure understates the bill everywhere in the country.</p>
-<p><strong>Forgetting CPP and EI.</strong> These are withheld separately from income tax, both are capped once earnings pass a threshold, and leaving them out overstates take-home pay.</p>
-<p><strong>Treating the basic personal amount as a deduction.</strong> It works as a non-refundable credit rather than reducing taxable income directly, which is why the arithmetic does not behave like a deduction of the same size.</p>
-<h2>Frequently asked questions</h2><div class="faq-item"><h3>Why is the Basic Personal Amount a credit and not a deduction?</h3><p>That's how the CRA structures it — the BPA is multiplied by the lowest federal tax rate (14%) to produce a credit amount, which is then subtracted directly from your tax bill, rather than being subtracted from your income before tax is calculated.</p></div>
-<div class="faq-item"><h3>Does this include provincial tax?</h3><p>Yes, for all 13 provinces and territories. 12 use official 2026 CRA-published bracket rates (not yet including each one's own basic-personal-amount-equivalent credit or the Ontario/PEI surtax). Quebec uses figures sourced directly from Revenu Québec and the Quebec Ministry of Finance, including Quebec's own Basic Personal Amount credit.</p></div>
-<div class="faq-item"><h3>Why did my Basic Personal Amount show as less than $16,452?</h3><p>The BPA phases out for higher earners — between $181,440 and $258,482 of taxable income, it gradually shrinks from $16,452 down to a minimum of $14,829. Above $258,482, the minimum amount applies.</p></div>
-<div class="faq-item"><h3>What income counts toward the tax brackets?</h3><p>Taxable income — your gross income minus any deductions you're claiming, such as RRSP contributions. Enter those in the "additional deductions" field.</p></div>
-</section>
-
-<p class="note" style="text-align:center; margin-top:22px;"><a href="embed-calculator.html">Get this calculator for your website</a> &mdash; free, one line of HTML, no sign-up.</p>
-<div class="related">
-  <p class="label">Related reading</p>
-  <div class="related-list">
-    <a href="blog-marginal-vs-effective-tax-rate.html">Marginal vs. Effective Tax Rate: What's the Real Difference?</a>
-  </div>
 </div>
 
-<div class="related">
-  <p class="label">Related tools</p>
-  <div class="related-list">
-    <a href="tax-calculator.html">Tax Calculator (US - IRS)</a>
-      <a href="percentage-calculator.html">Percentage Calculator</a>
-      <a href="compound-interest-calculator.html">Compound Interest Calculator</a>
-  </div>
-</div>
-
-<div class="calc-strip">
-  <p class="label"><a href="financial-calculators.html" style="color:inherit;">Financial calculators</a></p>
-  <div class="calc-strip-links"><a href="mortgage-calculator.html">Mortgage</a><a href="loan-calculator.html">Loan</a><a href="auto-loan-calculator.html">Auto Loan</a><a href="amortization-calculator.html">Amortization</a><a href="refinance-calculator.html">Refinance</a><a href="extra-payment-calculator.html">Extra Payment</a><a href="loan-comparison-calculator.html">Loan Comparison</a><a href="interest-rate-calculator.html">Interest Rate</a><a href="debt-payoff-calculator.html">Debt Payoff</a><a href="rent-vs-buy-calculator.html">Rent vs. Buy</a><a href="retirement-calculator.html">Retirement</a><a href="401k-calculator.html">401(k)</a><a href="investment-calculator.html">Investment</a><a href="compound-interest-calculator.html">Compound Interest</a><a href="savings-goal-calculator.html">Savings Goal</a><a href="inflation-calculator.html">Inflation</a><a href="salary-calculator.html">Salary</a><a href="tax-calculator.html">Income Tax (US)</a><a href="canada-tax-calculator.html" aria-current="page">Income Tax (Canada)</a></div>
-</div>
-</div>
-<footer class="site-footer">
-  <div>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
-    <a href="about.html">About</a>
-  </div>
-  <div style="margin-top:10px;">
-    <a href="contact.html">Contact</a>
-    <a href="privacy-policy.html">Privacy Policy</a>
-    <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
-  </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
-</footer>
-<script src="numberToWords.js"></script>
-<script src="finance.js"></script>
-<script src="charts.js"></script>
-<script src="recentTools.js"></script>
-<script src="shareState.js"></script>
-<script src="tooltips.js"></script>
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("canada-tax-calculator.html", "Tax Calculator (Canada - CRA)");</script>
 
 <script>
@@ -483,6 +333,30 @@ document.addEventListener('click', function(e){
     .forEach(function(id){var e=document.getElementById(id); if(!e) return;
       e.addEventListener('input',draw); e.addEventListener('change',draw);});
   draw();
+})();
+</script>
+<div class="embed-bar">
+  <a href="../canada-tax-calculator.html" target="_blank" rel="noopener">Canada Federal Income Tax Calculator (CRA, 2026)</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
 })();
 </script>
 </body>

@@ -1,33 +1,19 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XL6TXYDCLD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
-</script>
 
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>Rent vs. Buy Calculator — With the Assumptions Shown</title>
-<meta name="description" content="Compare renting against buying on net worth, with every assumption exposed — and see the exact home appreciation rate at which the answer flips.">
+<title>Rent vs. Buy Calculator &mdash; MyLoanMath</title>
+
 <link rel="canonical" href="https://myloanmath.com/rent-vs-buy-calculator.html">
-<meta property="og:title" content="Rent vs. Buy Calculator — With the Assumptions Shown">
-<meta property="og:description" content="Compare renting against buying on net worth, with every assumption exposed — and see the exact home appreciation rate at which the answer flips.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://myloanmath.com/rent-vs-buy-calculator.html">
-<meta property="og:image" content="https://myloanmath.com/assets/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
-<link rel="preconnect" href="https://pagead2.googlesyndication.com">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
 <style>
   .verdict{border-radius:8px; padding:20px 22px; margin-bottom:6px; color:#fff;}
   .verdict.buy{background:var(--accent);}
@@ -49,120 +35,25 @@
   .assump-note{font-size:12.5px; color:var(--brass); background:var(--brass-soft); border-radius:5px; padding:9px 12px; margin-bottom:14px; line-height:1.6;}
   @media (max-width:560px){ .sens{font-size:10px;} .sens th,.sens td{padding:5px 2px;} .verdict .big{font-size:23px;} }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Is it better to rent or buy?", "acceptedAnswer": {"@type": "Answer", "text": "There is no general answer. It depends on how fast homes appreciate where you are, what your money would earn if invested instead, how long you stay, and the gap between rent and ownership costs. Change home appreciation by two percentage points and the answer often reverses, which is why this calculator reports the appreciation rate at which the two come out level rather than declaring a winner."}}, {"@type": "Question", "name": "Why does how long I stay matter so much?", "acceptedAnswer": {"@type": "Answer", "text": "Buying carries large one-off costs at both ends \u2014 typically around 2% to buy and 6% to sell. Those costs are spread over however long you own, so a short stay can leave you worse off even if the home appreciates well. The longer you stay, the more thinly those costs are spread."}}, {"@type": "Question", "name": "Does this include the mortgage interest deduction?", "acceptedAnswer": {"@type": "Answer", "text": "No. Since the standard deduction rose, most filers no longer itemize, so including it by default would overstate the case for buying for the majority of people. If you do itemize, buying will look somewhat better than shown here."}}]}</script>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Rent vs. Buy Calculator", "item": "https://myloanmath.com/rent-vs-buy-calculator.html"}]}</script>
-<script type="application/ld+json">{
-  "@context": "https://schema.org",
-  "@type": "WebApplication",
-  "name": "Rent vs. Buy Calculator",
-  "url": "https://myloanmath.com/rent-vs-buy-calculator.html",
-  "description": "Compare renting against buying on net worth, with every assumption exposed \u2014 and see the exact home appreciation rate at which the answer flips.",
-  "applicationCategory": "FinanceApplication",
-  "operatingSystem": "Any",
-  "browserRequirements": "Requires JavaScript",
-  "offers": {
-    "@type": "Offer",
-    "price": "0",
-    "priceCurrency": "USD"
-  },
-  "publisher": {
-    "@type": "Organization",
-    "name": "MyLoanMath",
-    "url": "https://myloanmath.com/"
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
   }
-}</script>
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
 </head>
 <body>
-<a href="#main-heading" class="skip-link">Skip to content</a>
-<nav class="topnav" aria-label="Main">
-  <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
-    <rect width="64" height="64" rx="14" fill="#1F5C43"/>
-    <text x="32" y="45" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#F2EFE4" text-anchor="middle">M</text>
-  </svg> myloanmath</a>
-  <details class="nav-disclosure">
-    <summary aria-label="Browse all calculators">Menu</summary>
-    <div class="links">
-      <a class="nav-home" href="index.html">Home</a>
-      <div class="nav-group"><span class="nav-group-title">Loans &amp; mortgages</span>
-        <a href="financial-calculators.html">All Financial Calculators</a>
-        <a href="loan-calculator.html">Loan Calculator</a>
-        <a href="auto-loan-calculator.html">Auto Loan Calculator</a>
-        <a href="mortgage-calculator.html">Mortgage Calculator</a>
-        <a href="loan-comparison-calculator.html">Loan Comparison</a>
-        <a href="amortization-calculator.html">Amortization Schedule</a>
-        <a href="interest-rate-calculator.html">Interest Rate Calculator</a>
-        <a href="extra-payment-calculator.html">Extra Payment</a>
-        <a href="refinance-calculator.html">Refinance Break-Even</a>
-        <a href="rent-vs-buy-calculator.html">Rent vs. Buy</a>
-        <a href="debt-payoff-calculator.html">Debt Payoff</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Income &amp; tax</span>
-        <a href="salary-calculator.html">Salary Calculator</a>
-        <a href="tax-calculator.html">Tax Calculator (US)</a>
-        <a href="canada-tax-calculator.html">Tax Calculator (Canada)</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Saving &amp; growth</span>
-        <a href="compound-interest-calculator.html">Compound Interest</a>
-        <a href="savings-goal-calculator.html">Savings Goal</a>
-        <a href="401k-calculator.html">401(k) Calculator</a>
-        <a href="investment-calculator.html">Investment Calculator</a>
-        <a href="retirement-calculator.html">Retirement Calculator</a>
-        <a href="inflation-calculator.html">Inflation Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Everyday math</span>
-        <a href="percentage-calculator.html">Percentage Calculator</a>
-        <a href="discount-calculator.html">Discount Calculator</a>
-        <a href="everyday-math-calculators.html">All Everyday Math</a>
-        <a href="tip-calculator.html">Tip Calculator</a>
-        <a href="sales-tax-calculator.html">Sales Tax Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Number to words</span>
-        <a href="numbers-to-words.html">Numbers to Words</a>
-        <a href="words-to-numbers.html">Words to Numbers</a>
-        <a href="currency-to-words.html">Currency to Words</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Unit converters</span>
-        <a href="unit-converters.html">All Unit Converters</a>
-        <a href="kg-to-lbs-converter.html">kg to lbs</a>
-        <a href="cm-to-inches-converter.html">cm to Inches</a>
-        <a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a>
-        <a href="miles-to-km-converter.html">Miles to km</a>
-        <a href="liters-to-gallons-converter.html">Liters to Gallons</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Reference</span>
-        <a href="blog.html">Blog</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="financial-calendar.html">Financial Calendar</a>
-        <a href="which-calculator-do-i-need.html">Which Calculator?</a>
-        <a href="methodology.html">Methodology</a>
-        <a href="changelog.html">Corrections</a>
-        <a href="all-calculators.html">All Calculators A&ndash;Z</a>
-        <a href="embed-calculator.html">Embed a Calculator</a>
-        <a href="contact.html">Contact</a>
-      </div>
-    </div>
-  </details>
-  <form class="nav-search" action="index.html" method="get" role="search">
-    <label class="visually-hidden" for="navSearch">Search calculators</label>
-    <input type="search" id="navSearch" name="q" placeholder="Search calculators..." autocomplete="off">
-    <button type="submit" aria-label="Search">Go</button>
-  </form>
-</nav>
+
 <div class="wrap">
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
-<nav class="crumbs" aria-label="Breadcrumb">
-  <a href="index.html">Home</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <a href="financial-calculators.html">Financial Calculators</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <span aria-current="page">Rent vs. Buy Calculator</span>
-</nav>
-<header class="page-head">
-  <div class="eyebrow">// myloanmath</div>
-  <h1 id="main-heading">Rent vs. Buy Calculator</h1>
-  <p class="sub">Compares the two on net worth after however long you stay &mdash; with every assumption on screen, because this is the one calculation where the assumptions decide the answer.</p>
-</header>
 
 <div class="card">
   <div class="result-label" style="color:var(--accent);">Your situation</div>
@@ -227,70 +118,14 @@
   </table>
 </div>
 
-<div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
-
-<section class="content">
-<h2>Why this calculator refuses to just tell you</h2>
-<p>Every other tool on this site has one right answer. Give it a balance, a rate and a term and the monthly payment is a fact you can check against a lender's letter. Rent versus buy is not like that. It depends on how fast homes appreciate where you live, what your money would have earned invested instead, how long you actually stay, and how rents move &mdash; four things nobody knows in advance.</p>
-<p>The consequence is that the answer is unstable in a way most rent-versus-buy calculators hide. In the default scenario on this page, shifting home appreciation from 3% to 5% a year moves the result by roughly $70,000 and reverses which option wins. A calculator that quietly assumes 5% and shows you a confident green tick is not computing anything &mdash; it is making an argument. That is why the assumptions here sit on screen, and why the headline number is the appreciation rate at which the two come out level rather than a verdict.</p>
-
-<h2>How the comparison is built</h2>
-<p>Both paths are compared on net worth at the end of the period. The buyer's position is the home's value minus selling costs minus whatever mortgage remains. The renter's is the value of a portfolio funded with the money the buyer sank into the down payment and closing costs, invested from day one.</p>
-<p>The important detail is that whoever spends less each month invests the difference. Buying usually costs more monthly, so the renter typically invests the gap &mdash; but when renting is dearer, the buyer invests instead. Models that only ever let the renter invest are tilted toward buying without saying so, and the reverse is equally true. This one runs the comparison symmetrically, which you can verify: set every rate to zero, buy the home outright, and the buyer ends ahead by exactly the rent they avoided, no more.</p>
-
-<h2>What isn't modelled</h2>
-<p>The mortgage interest deduction is excluded. Since the standard deduction rose, most filers no longer itemize, so applying it by default would overstate the case for buying for the majority of people &mdash; if you do itemize, buying looks somewhat better than shown. Also excluded: capital gains treatment on the home sale or the portfolio, the cost and disruption of moving, the risk that a home does not sell quickly, and anything unpriceable &mdash; security of tenure, the freedom to leave, whether you want to be the person who fixes the boiler.</p>
-<p>Property tax and maintenance are charged against the home's current value rather than its purchase price, so they rise as the home appreciates. PMI applies while the loan exceeds 80% of the original purchase price and stops automatically after that.</p>
-
-<h2>What people get wrong</h2>
-<p><strong>Treating rent as money wasted and a mortgage as money saved.</strong> A large share of an early mortgage payment is interest, which builds no equity either. Property tax, insurance and maintenance build none at all.</p>
-<p><strong>Ignoring the round trip.</strong> Buying costs roughly two percent and selling roughly six. That eight percent has to be recovered from appreciation before ownership breaks even, which is why a short stay can lose money even in a rising market.</p>
-<p><strong>Forgetting what the deposit would have earned.</strong> Money used as a down payment is money not invested. That opportunity cost is real and is why this tool invests the difference on the renting side rather than ignoring it.</p>
-<p><strong>Trusting a single appreciation assumption.</strong> Shifting it by two points can reverse the answer entirely. The figure worth attending to is the rate at which the two options come out level, not the verdict.</p>
-<h2>Frequently asked questions</h2>
-<div class="faq-item"><h3>Is it better to rent or buy?</h3><p>There is no general answer. Change home appreciation by two percentage points and the answer often reverses. That is why this page reports the rate at which the two come out level &mdash; a claim you can judge against what you know about your own market.</p></div>
-<div class="faq-item"><h3>Why does how long I stay matter so much?</h3><p>Buying carries large one-off costs at both ends &mdash; around 2% to buy and 6% to sell by default here. Those are spread over however long you own, so a short stay can leave you worse off even when the home appreciates well.</p></div>
-<div class="faq-item"><h3>Does this include the mortgage interest deduction?</h3><p>No, for the reason given above. If you itemize, buying will come out somewhat better than the figures here suggest.</p></div>
-</section>
-
-<div class="related">
-  <p class="label">Related tools</p>
-  <div class="related-list">
-    <a href="mortgage-calculator.html">Mortgage Calculator</a>
-      <a href="extra-payment-calculator.html">Extra Payment Calculator</a>
-      <a href="refinance-calculator.html">Refinance Calculator</a>
-      <a href="blog-buying-a-house-walkthrough.html">Buying a House: A Walkthrough</a>
-  </div>
 </div>
 
-<p class="note" style="text-align:center; margin-top:22px;"><a href="embed-calculator.html">Get this calculator for your website</a> &mdash; free, one line of HTML, no sign-up.</p>
-<p class="note" style="text-align:center; margin-top:26px;">Calculations last verified 2026-08-02 against the sources listed in our <a href="methodology.html">methodology</a>. Every correction we have made is public in the <a href="changelog.html">corrections log</a>.</p>
-
-<div class="calc-strip">
-  <p class="label"><a href="financial-calculators.html" style="color:inherit;">Financial calculators</a></p>
-  <div class="calc-strip-links"><a href="mortgage-calculator.html">Mortgage</a><a href="loan-calculator.html">Loan</a><a href="auto-loan-calculator.html">Auto Loan</a><a href="amortization-calculator.html">Amortization</a><a href="refinance-calculator.html">Refinance</a><a href="extra-payment-calculator.html">Extra Payment</a><a href="loan-comparison-calculator.html">Loan Comparison</a><a href="interest-rate-calculator.html">Interest Rate</a><a href="debt-payoff-calculator.html">Debt Payoff</a><a href="rent-vs-buy-calculator.html" aria-current="page">Rent vs. Buy</a><a href="retirement-calculator.html">Retirement</a><a href="401k-calculator.html">401(k)</a><a href="investment-calculator.html">Investment</a><a href="compound-interest-calculator.html">Compound Interest</a><a href="savings-goal-calculator.html">Savings Goal</a><a href="inflation-calculator.html">Inflation</a><a href="salary-calculator.html">Salary</a><a href="tax-calculator.html">Income Tax (US)</a><a href="canada-tax-calculator.html">Income Tax (Canada)</a></div>
-</div>
-</div>
-<footer class="site-footer">
-  <div>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
-    <a href="about.html">About</a>
-  </div>
-  <div style="margin-top:10px;">
-    <a href="contact.html">Contact</a>
-    <a href="privacy-policy.html">Privacy Policy</a>
-    <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
-  </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
-</footer>
-<script src="numberToWords.js"></script>
-<script src="finance.js"></script>
-<script src="export.js"></script>
-<script src="recentTools.js"></script>
-<script src="shareState.js"></script>
-<script src="tooltips.js"></script>
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("rent-vs-buy-calculator.html", "Rent vs. Buy Calculator");</script>
 <script>
 (function(){
@@ -470,6 +305,30 @@ document.addEventListener('click', function(e){
       'Result: '+(res.betterOption==='tie'?'too close to call':res.betterOption+' ahead by '+Math.abs(res.advantage)),
       'Every figure follows from the assumptions entered - not a forecast']};
   });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../rent-vs-buy-calculator.html" target="_blank" rel="noopener">Rent vs. Buy Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
 })();
 </script>
 </body>

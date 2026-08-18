@@ -1,130 +1,39 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XL6TXYDCLD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
-</script>
 
 <meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>Mortgage Calculator — Monthly Payment Estimator (PITI)</title>
-<meta name="description" content="Estimate your monthly mortgage payment including principal, interest, property tax, insurance, and PMI. Free mortgage calculator.">
-<link rel="canonical" href="https://myloanmath.com/mortgage-calculator.html">
-<meta property="og:title" content="Mortgage Calculator — Monthly Payment Estimator (PITI)">
-<meta property="og:description" content="Estimate your monthly mortgage payment including principal, interest, property tax, insurance, and PMI. Free mortgage calculator.">
-<meta property="og:type" content="website">
-<meta property="og:url" content="https://myloanmath.com/mortgage-calculator.html">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
-<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<meta property="og:image" content="https://myloanmath.com/assets/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
-<link rel="preconnect" href="https://pagead2.googlesyndication.com">
-<link rel="stylesheet" href="style.css">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Mortgage Calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why do I have a PMI charge?", "acceptedAnswer": {"@type": "Answer", "text": "PMI applies automatically whenever your down payment is under 20% of the home price \u2014 this protects the lender and is standard practice, not a fee this calculator invented."}}, {"@type": "Question", "name": "Are the property tax and insurance numbers accurate for my area?", "acceptedAnswer": {"@type": "Answer", "text": "They start as rough placeholders. Replace them with your local property tax rate and actual insurance quote for a realistic number \u2014 these vary a lot by location."}}, {"@type": "Question", "name": "Does the interest rate here need to be an APR?", "acceptedAnswer": {"@type": "Answer", "text": "Use the note rate (the rate on your loan estimate), not the APR, since APR bakes in fees this calculator doesn't model."}}]}</script>
+<title>Mortgage Calculator &mdash; MyLoanMath</title>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Mortgage Calculator", "item": "https://myloanmath.com/mortgage-calculator.html"}]}</script>
+<link rel="canonical" href="https://myloanmath.com/mortgage-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
 </head>
 <body>
-<a href="#main-heading" class="skip-link">Skip to content</a>
-<nav class="topnav" aria-label="Main">
-  <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
-    <rect width="64" height="64" rx="14" fill="#1F5C43"/>
-    <text x="32" y="45" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#F2EFE4" text-anchor="middle">M</text>
-  </svg> myloanmath</a>
-  <details class="nav-disclosure">
-    <summary aria-label="Browse all calculators">Menu</summary>
-    <div class="links">
-      <a class="nav-home" href="index.html">Home</a>
-      <div class="nav-group"><span class="nav-group-title">Loans &amp; mortgages</span>
-        <a href="financial-calculators.html">All Financial Calculators</a>
-        <a href="loan-calculator.html">Loan Calculator</a>
-        <a href="auto-loan-calculator.html">Auto Loan Calculator</a>
-        <a href="mortgage-calculator.html">Mortgage Calculator</a>
-        <a href="loan-comparison-calculator.html">Loan Comparison</a>
-        <a href="amortization-calculator.html">Amortization Schedule</a>
-        <a href="interest-rate-calculator.html">Interest Rate Calculator</a>
-        <a href="extra-payment-calculator.html">Extra Payment</a>
-        <a href="refinance-calculator.html">Refinance Break-Even</a>
-        <a href="rent-vs-buy-calculator.html">Rent vs. Buy</a>
-        <a href="debt-payoff-calculator.html">Debt Payoff</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Income &amp; tax</span>
-        <a href="salary-calculator.html">Salary Calculator</a>
-        <a href="tax-calculator.html">Tax Calculator (US)</a>
-        <a href="canada-tax-calculator.html">Tax Calculator (Canada)</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Saving &amp; growth</span>
-        <a href="compound-interest-calculator.html">Compound Interest</a>
-        <a href="savings-goal-calculator.html">Savings Goal</a>
-        <a href="401k-calculator.html">401(k) Calculator</a>
-        <a href="investment-calculator.html">Investment Calculator</a>
-        <a href="retirement-calculator.html">Retirement Calculator</a>
-        <a href="inflation-calculator.html">Inflation Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Everyday math</span>
-        <a href="percentage-calculator.html">Percentage Calculator</a>
-        <a href="discount-calculator.html">Discount Calculator</a>
-        <a href="everyday-math-calculators.html">All Everyday Math</a>
-        <a href="tip-calculator.html">Tip Calculator</a>
-        <a href="sales-tax-calculator.html">Sales Tax Calculator</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Number to words</span>
-        <a href="numbers-to-words.html">Numbers to Words</a>
-        <a href="words-to-numbers.html">Words to Numbers</a>
-        <a href="currency-to-words.html">Currency to Words</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Unit converters</span>
-        <a href="unit-converters.html">All Unit Converters</a>
-        <a href="kg-to-lbs-converter.html">kg to lbs</a>
-        <a href="cm-to-inches-converter.html">cm to Inches</a>
-        <a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a>
-        <a href="miles-to-km-converter.html">Miles to km</a>
-        <a href="liters-to-gallons-converter.html">Liters to Gallons</a>
-      </div>
-      <div class="nav-group"><span class="nav-group-title">Reference</span>
-        <a href="blog.html">Blog</a>
-        <a href="glossary.html">Glossary</a>
-        <a href="financial-calendar.html">Financial Calendar</a>
-        <a href="which-calculator-do-i-need.html">Which Calculator?</a>
-        <a href="methodology.html">Methodology</a>
-        <a href="changelog.html">Corrections</a>
-        <a href="all-calculators.html">All Calculators A&ndash;Z</a>
-        <a href="embed-calculator.html">Embed a Calculator</a>
-        <a href="contact.html">Contact</a>
-      </div>
-    </div>
-  </details>
-  <form class="nav-search" action="index.html" method="get" role="search">
-    <label class="visually-hidden" for="navSearch">Search calculators</label>
-    <input type="search" id="navSearch" name="q" placeholder="Search calculators..." autocomplete="off">
-    <button type="submit" aria-label="Search">Go</button>
-  </form>
-</nav>
+
 <div class="wrap">
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
-<nav class="crumbs" aria-label="Breadcrumb">
-  <a href="index.html">Home</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <a href="financial-calculators.html">Financial Calculators</a>
-  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
-  <span aria-current="page">Mortgage Calculator</span>
-</nav>
-<header class="page-head">
-  <div class="eyebrow">// myloanmath</div>
-  <h1 id="main-heading">Mortgage Calculator</h1>
-  <p class="sub">Estimate your full monthly mortgage payment — principal, interest, property tax, insurance, and PMI if your down payment is under 20%.</p>
-</header>
-
 
 <div class="card">
   <div class="row">
@@ -187,83 +96,14 @@
   <p class="note" id="mortgageBiweeklyText" style="margin-top:6px; margin-bottom:0;"></p>
 </div>
 
-<div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
-
-
-<section class="content">
-  <h2>What's included in this mortgage payment estimate</h2>
-  <p>This mortgage calculator estimates your full monthly payment using the standard "PITI" breakdown lenders use: Principal &amp; Interest, property Taxes, home Insurance, and — if your down payment is under 20% of the home price — Private Mortgage Insurance (PMI). PMI is not charged once you've put down 20% or more, matching standard US lending practice.</p>
-  <p>Most first-time buyers underestimate their real monthly housing cost because they focus only on principal and interest — the two numbers that show up in a loan advertisement. But the actual bill a homeowner pays each month almost always includes taxes and insurance bundled in through an escrow account, and often PMI on top of that if the down payment is smaller. Leaving those out can make a home look $200-500/month more affordable than it actually is, which is exactly the gap this calculator is built to close.</p>
-  <p>PMI specifically exists to protect the lender, not the borrower — it doesn't build equity or protect your home, it simply compensates the lender if you default while you still owe more than 80% of the home's value. The moment your equity crosses that 20% threshold — either through paying down the loan or the home appreciating in value — PMI can typically be removed, which is why it's usually treated as a temporary cost rather than a permanent one. This calculator reflects the 20% cutoff accurately: cross it with your down payment, and the PMI line disappears from your estimate.</p>
-  <p>Property tax and home insurance vary enormously by location — a home in one state or county can face a property tax rate two or three times higher than an identical home elsewhere. The defaults in this calculator are rough national-average placeholders, not a prediction for your specific address. For a genuinely accurate monthly estimate, replace them with your local property tax rate (available from your county assessor's office) and an actual homeowners insurance quote.</p>
-  <p><strong>Official resource:</strong> the <a href="https://www.consumerfinance.gov/consumer-tools/mortgages/" target="_blank" rel="noopener">Consumer Financial Protection Bureau's mortgage guide</a> covers shopping for lenders, understanding closing costs, and your rights as a borrower in more depth than any single calculator can.</p>
-</section>
-
-
-
-<section class="content"><h2>What people get wrong</h2>
-<p><strong>Budgeting for principal and interest alone.</strong> The loan payment is often only three quarters of the real monthly cost. Property tax, insurance, PMI and any HOA fee are collected alongside it, and the total is what leaves your account. That is why this calculator leads with the full figure rather than the loan payment.</p>
-<p><strong>Assuming a fixed-rate payment never changes.</strong> The interest rate is fixed; the escrow portion is not. Property tax assessments and insurance premiums are recalculated periodically, so the monthly bill on a fixed-rate mortgage can and does rise.</p>
-<p><strong>Forgetting PMI ends.</strong> Private mortgage insurance is not permanent. Under US federal rules it terminates automatically once the balance reaches 78% of the original purchase price, and you can generally request cancellation at 80%. Many people carry it longer than they need to simply because they never asked.</p>
-<p><strong>Saving only the down payment.</strong> Closing costs typically run two to five percent of the price on top, and they are due in cash at completion. Our <a href="blog-buying-a-house-walkthrough.html">house buying walkthrough</a> covers what else lands in the first year.</p>
-<h2>Frequently asked questions</h2><div class="faq-item"><h3>Why do I have a PMI charge?</h3><p>PMI applies automatically whenever your down payment is under 20% of the home price — this protects the lender and is standard practice, not a fee this calculator invented.</p></div>
-<div class="faq-item"><h3>Are the property tax and insurance numbers accurate for my area?</h3><p>They start as rough placeholders. Replace them with your local property tax rate and actual insurance quote for a realistic number — these vary a lot by location.</p></div>
-<div class="faq-item"><h3>Does the interest rate here need to be an APR?</h3><p>Use the note rate (the rate on your loan estimate), not the APR, since APR bakes in fees this calculator doesn't model.</p></div>
-</section>
-
-<div class="related">
-  <p class="label">Related reading</p>
-  <div class="related-list">
-    <a href="blog-how-to-read-amortization-schedule.html">How to Read Your Loan Amortization Schedule</a>
-    <a href="blog-fixed-vs-floating-interest-rates.html">Fixed vs. Floating Interest Rates: Which Should You Choose?</a>
-    <a href="blog-apr-vs-interest-rate.html">APR vs. Interest Rate: What's the Real Difference?</a>
-    <a href="blog-buying-a-house-walkthrough.html">Buying a $350,000 House: A Complete Walkthrough</a>
-  </div>
 </div>
 
-
-<p class="note" style="text-align:center; margin-top:22px;"><a href="embed-calculator.html">Get this calculator for your website</a> &mdash; free, one line of HTML, no sign-up.</p>
-<p class="note" style="text-align:center; margin-top:26px;">Calculations last verified 2026-08-02 against the sources listed in our <a href="methodology.html">methodology</a>. Every correction we have made is public in the <a href="changelog.html">corrections log</a>.</p>
-<div class="related">
-  <p class="label">Related tools</p>
-  <div class="related-list">
-    <a href="loan-calculator.html">Loan Calculator</a>
-      <a href="compound-interest-calculator.html">Compound Interest Calculator</a>
-      <a href="tax-calculator.html">Tax Calculator (US - IRS)</a>
-      <a href="canada-tax-calculator.html">Tax Calculator (Canada - CRA)</a>
-      <a href="blog.html">Blog</a>
-      <a href="glossary.html">Glossary</a>
-      <a href="which-calculator-do-i-need.html">Which Calculator?</a>
-      <a href="methodology.html">Methodology</a>
-      <a href="percentage-calculator.html">Percentage Calculator</a>
-  </div>
-</div>
-
-<div class="calc-strip">
-  <p class="label"><a href="financial-calculators.html" style="color:inherit;">Financial calculators</a></p>
-  <div class="calc-strip-links"><a href="mortgage-calculator.html" aria-current="page">Mortgage</a><a href="loan-calculator.html">Loan</a><a href="auto-loan-calculator.html">Auto Loan</a><a href="amortization-calculator.html">Amortization</a><a href="refinance-calculator.html">Refinance</a><a href="extra-payment-calculator.html">Extra Payment</a><a href="loan-comparison-calculator.html">Loan Comparison</a><a href="interest-rate-calculator.html">Interest Rate</a><a href="debt-payoff-calculator.html">Debt Payoff</a><a href="rent-vs-buy-calculator.html">Rent vs. Buy</a><a href="retirement-calculator.html">Retirement</a><a href="401k-calculator.html">401(k)</a><a href="investment-calculator.html">Investment</a><a href="compound-interest-calculator.html">Compound Interest</a><a href="savings-goal-calculator.html">Savings Goal</a><a href="inflation-calculator.html">Inflation</a><a href="salary-calculator.html">Salary</a><a href="tax-calculator.html">Income Tax (US)</a><a href="canada-tax-calculator.html">Income Tax (Canada)</a></div>
-</div>
-</div>
-<footer class="site-footer">
-  <div>
-    <a href="index.html">Home</a>
-    <a href="blog.html">Blog</a>
-    <a href="about.html">About</a>
-  </div>
-  <div style="margin-top:10px;">
-    <a href="contact.html">Contact</a>
-    <a href="privacy-policy.html">Privacy Policy</a>
-    <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
-  </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
-</footer>
-<script src="numberToWords.js"></script>
-<script src="finance.js"></script>
-<script src="export.js"></script>
-<script src="recentTools.js"></script>
-<script src="shareState.js"></script>
-<script src="tooltips.js"></script>
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("mortgage-calculator.html", "Mortgage Calculator");</script>
 
 <script>
@@ -509,6 +349,30 @@ if (window.ShareState) ShareState.init({
       'Total interest: '+res.totalInterest
     ]};
   });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../mortgage-calculator.html" target="_blank" rel="noopener">Mortgage Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
 })();
 </script>
 </body>
