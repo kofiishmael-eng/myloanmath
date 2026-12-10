@@ -1,5 +1,5 @@
 // Accuracy tests for finance.js. Zero dependencies: run with
-//   node --test tests/
+//   node --test tests/finance.test.js
 // Expected values are NOT computed by the code under test. They come from the
 // official sources' own worked figures (e.g. the IRS rate tables' cumulative
 // "$X plus Y% of the excess over Z" amounts) or from hand arithmetic shown inline.
@@ -131,4 +131,58 @@ test('2026 401(k) projection caps employee + employer at $72,000', () => {
   const p = F.calculate401kProjection({ currentAge: 40, retirementAge: 41, currentBalance: 0, annualSalary: 1000000,
     employeeContributionPercent: 100, employerMatchPercent: 300, employerMatchLimitPercent: 100, annualReturnPercent: 0, taxYear: 2026 });
   near(p.totalContributions, 72000);
+});
+
+// ------------------------------------------------------ Canadian mortgage ----
+// FCAC "Interest on mortgages", Figure 1: $300,000 over 25 years, monthly payments.
+// FCAC's 4.00% row prints $1,587.06, but its own total-interest column
+// ($173,418.18) corresponds to $1,578.06, so that cell is a transposition typo.
+const FCAC_TABLE = [[2.5, 1343.90, 103169.61], [2.9, 1404.39, 121316.44], [3.4, 1482.02, 144606.01],
+  [3.8, 1545.70, 163711.17], [4.0, 1578.06, 173418.18], [4.5, 1660.42, 198125.66], [4.8, 1710.82, 213245.00],
+  [5.0, 1744.81, 223444.49], [5.2, 1779.13, 233738.23]];
+const caMort = (o) => F.calculateCanadianMortgage(Object.assign({ homePrice: 375000, downPayment: 75000, amortizationYears: 25 }, o));
+for (const [rate, pay, interest] of FCAC_TABLE) {
+  test('CA mortgage matches the FCAC table at ' + rate + '%: ' + pay + '/month', () => {
+    const m = caMort({ annualRatePercent: rate });
+    assert.equal(m.insured, false);
+    near(m.mortgageAmount, 300000);
+    near(m.payment, pay);
+    // FCAC's total interest is payment x 300 - principal; the simulation pays
+    // the last instalment exactly, so allow a few dollars of rounding drift.
+    near(m.totalInterest, interest, 5);
+  });
+}
+test('CA minimum down payment follows the FCAC bands', () => {
+  near(F.canadaMinimumDownPayment(400000), 20000);
+  near(F.canadaMinimumDownPayment(800000), 25000 + 30000);
+  near(F.canadaMinimumDownPayment(1500000), 300000);
+});
+test('CA mortgage rejects a down payment below the minimum', () => {
+  assert.throws(() => F.calculateCanadianMortgage({ homePrice: 800000, downPayment: 50000, annualRatePercent: 5, amortizationYears: 25 }));
+});
+test('CMHC premium bands: 95% LTV = 4.00%, 90% = 3.10%, 80% = 2.40%', () => {
+  assert.equal(F.cmhcPremiumRate(95), 4.00);
+  assert.equal(F.cmhcPremiumRate(90), 3.10);
+  assert.equal(F.cmhcPremiumRate(85.5), 3.10);
+  assert.equal(F.cmhcPremiumRate(80), 2.40);
+});
+test('CA insured: $500k home, 5% down → premium 4% of $475,000 = $19,000 added to the loan', () => {
+  const m = F.calculateCanadianMortgage({ homePrice: 500000, downPayment: 25000, annualRatePercent: 5, amortizationYears: 25 });
+  assert.equal(m.insured, true);
+  near(m.insurancePremium, 19000);
+  near(m.mortgageAmount, 494000);
+});
+test('CA insured mortgages: 30 years only for first-time buyers or new builds', () => {
+  const base = { homePrice: 500000, downPayment: 50000, annualRatePercent: 5, amortizationYears: 30 };
+  assert.throws(() => F.calculateCanadianMortgage(base));
+  assert.doesNotThrow(() => F.calculateCanadianMortgage(Object.assign({ firstTimeOrNewBuild: true }, base)));
+});
+test('CA accelerated bi-weekly pays the monthly payment ÷ 2 and finishes years early', () => {
+  const mo = caMort({ annualRatePercent: 5 });
+  const acc = caMort({ annualRatePercent: 5, paymentFrequency: 'accelBiWeekly' });
+  near(acc.payment, Math.round(mo.payment / 2 * 100) / 100);
+  assert.ok(acc.payoffYears < 23 && acc.totalInterest < mo.totalInterest);
+});
+test('CA monthly-compounding option gives the US-style payment', () => {
+  near(caMort({ annualRatePercent: 5, compounding: 'monthly' }).payment, 1753.77);
 });

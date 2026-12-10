@@ -142,6 +142,150 @@ function calculateMortgage(input) {
 }
 
 /**
+ * Canadian mortgage calculator.
+ *
+ * Differs from the US model in three ways that change the numbers:
+ *  1. Compounding. Canadian fixed-rate mortgages quote a rate compounded
+ *     semi-annually (Interest Act s.6: rate "calculated yearly or half-yearly,
+ *     not in advance"). The periodic rate for n payments a year is
+ *     (1 + r/2)^(2/n) − 1. Verified to the cent against all nine rows of the
+ *     FCAC "Interest on mortgages" payment table ($300,000, 25 years).
+ *     Variable-rate mortgages commonly compound monthly, so that is offered too.
+ *  2. Default insurance. Below 20% down the mortgage must be insured; the
+ *     premium is a % of the loan by loan-to-value band (CMHC premium table)
+ *     and is normally added to the mortgage.
+ *  3. Minimum down payment (FCAC): 5% of the first $500,000, 10% of the
+ *     portion from $500,000 to $1.5M, and 20% at $1.5M or more.
+ * Insured mortgages are limited to 25 years, or 30 for first-time buyers
+ * and/or new builds (FCAC "Choose a mortgage").
+ */
+const CMHC_PREMIUM_BANDS = [
+  { maxLtv: 65, rate: 0.60 },
+  { maxLtv: 75, rate: 1.70 },
+  { maxLtv: 80, rate: 2.40 },
+  { maxLtv: 85, rate: 2.80 },
+  { maxLtv: 90, rate: 3.10 },
+  { maxLtv: 95, rate: 4.00 },
+];
+
+const CANADA_PAYMENT_FREQUENCIES = {
+  monthly:       { perYear: 12, label: 'Monthly' },
+  semiMonthly:   { perYear: 24, label: 'Semi-monthly' },
+  biWeekly:      { perYear: 26, label: 'Bi-weekly' },
+  accelBiWeekly: { perYear: 26, label: 'Accelerated bi-weekly', accelDivisor: 2 },
+  weekly:        { perYear: 52, label: 'Weekly' },
+  accelWeekly:   { perYear: 52, label: 'Accelerated weekly', accelDivisor: 4 },
+};
+
+function canadaMinimumDownPayment(price) {
+  if (price >= 1500000) return price * 0.20;
+  if (price <= 500000) return price * 0.05;
+  return 25000 + (price - 500000) * 0.10;
+}
+
+function cmhcPremiumRate(ltvPercent) {
+  for (const b of CMHC_PREMIUM_BANDS) if (ltvPercent <= b.maxLtv + 1e-9) return b.rate;
+  return null; // above 95% LTV: not insurable
+}
+
+function canadaPeriodicRate(annualRatePercent, perYear, compounding) {
+  const r = annualRatePercent / 100;
+  if (compounding === 'monthly') return Math.pow(1 + r / 12, 12 / perYear) - 1;
+  return Math.pow(1 + r / 2, 2 / perYear) - 1; // semi-annual (default)
+}
+
+function calculateCanadianMortgage(input) {
+  const {
+    homePrice, downPayment, annualRatePercent, amortizationYears,
+    paymentFrequency = 'monthly', compounding = 'semiAnnual',
+    firstTimeOrNewBuild = false, addPremiumToMortgage = true,
+  } = input;
+
+  if (!(homePrice > 0)) throw new Error('Home price must be greater than zero.');
+  if (!(downPayment >= 0)) throw new Error('Down payment cannot be negative.');
+  if (downPayment >= homePrice) throw new Error('Down payment must be less than the home price.');
+  if (!(annualRatePercent >= 0) || !Number.isFinite(annualRatePercent)) throw new Error('Enter a valid interest rate.');
+  if (!(amortizationYears > 0 && amortizationYears <= 40)) throw new Error('Amortization must be between 1 and 40 years.');
+  const freq = CANADA_PAYMENT_FREQUENCIES[paymentFrequency];
+  if (!freq) throw new Error('Unknown payment frequency.');
+
+  const minDown = canadaMinimumDownPayment(homePrice);
+  if (downPayment + 0.005 < minDown) {
+    throw new Error(`The minimum down payment on a $${Math.round(homePrice).toLocaleString('en-CA')} home is $${round2(minDown).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}.`);
+  }
+
+  const baseLoan = homePrice - downPayment;
+  const downPercent = (downPayment / homePrice) * 100;
+  const ltvPercent = (baseLoan / homePrice) * 100;
+  const insured = downPercent < 20;
+
+  let premiumRate = 0, premium = 0;
+  if (insured) {
+    if (amortizationYears > 30 || (amortizationYears > 25 && !firstTimeOrNewBuild)) {
+      throw new Error(firstTimeOrNewBuild
+        ? 'With less than 20% down, the maximum amortization is 30 years.'
+        : 'With less than 20% down, the maximum amortization is 25 years (30 for first-time buyers or new builds).');
+    }
+    premiumRate = cmhcPremiumRate(ltvPercent);
+    premium = round2(baseLoan * premiumRate / 100);
+  }
+  const mortgageAmount = round2(baseLoan + (addPremiumToMortgage ? premium : 0));
+
+  // Regular payment: annuity over the full amortization at this frequency.
+  // Accelerated options pay the monthly payment ÷ 2 (or ÷ 4) instead, which
+  // adds roughly one extra monthly payment a year and shortens the payoff.
+  const i = canadaPeriodicRate(annualRatePercent, freq.perYear, compounding);
+  const annuity = (P, rate, n) => rate === 0 ? P / n : P * rate / (1 - Math.pow(1 + rate, -n));
+  let payment;
+  if (freq.accelDivisor) {
+    const im = canadaPeriodicRate(annualRatePercent, 12, compounding);
+    payment = round2(annuity(mortgageAmount, im, amortizationYears * 12) / freq.accelDivisor);
+  } else {
+    payment = round2(annuity(mortgageAmount, i, amortizationYears * freq.perYear));
+  }
+
+  // Simulate to the actual payoff (exact for accelerated schedules).
+  let balance = mortgageAmount, periods = 0, totalInterest = 0;
+  const years = [];
+  let yInt = 0, yPrin = 0;
+  const scheduledPeriods = amortizationYears * freq.perYear;
+  const maxPeriods = scheduledPeriods + freq.perYear;
+  while (balance > 0.005 && periods < maxPeriods) {
+    periods++;
+    const interest = balance * i;
+    let principal = payment - interest;
+    // The last scheduled payment absorbs the cents left by rounding the
+    // payment, as lenders do, rather than creating a tiny extra payment.
+    if (principal > balance || (!freq.accelDivisor && periods === scheduledPeriods)) principal = balance;
+    balance -= principal;
+    totalInterest += interest; yInt += interest; yPrin += principal;
+    if (periods % freq.perYear === 0 || balance <= 0.005) {
+      years.push({ year: Math.ceil(periods / freq.perYear), interest: round2(yInt), principal: round2(yPrin), balance: round2(Math.max(0, balance)) });
+      yInt = 0; yPrin = 0;
+    }
+  }
+
+  return {
+    insured,
+    minimumDownPayment: round2(minDown),
+    downPaymentPercent: round2(downPercent),
+    loanToValuePercent: round2(ltvPercent),
+    premiumRatePercent: premiumRate,
+    insurancePremium: premium,
+    mortgageAmount,
+    payment,
+    paymentsPerYear: freq.perYear,
+    frequencyLabel: freq.label,
+    periodicRate: i,
+    numberOfPayments: periods,
+    payoffYears: round2(periods / freq.perYear),
+    totalInterest: round2(totalInterest),
+    totalPaid: round2(mortgageAmount + totalInterest),
+    years,
+  };
+}
+
+/**
  * Compound interest calculator, with optional regular contributions.
  *   Growth of the starting principal:      P * (1 + r/n)^(n*t)
  *   Growth of a stream of contributions (ordinary annuity, contribution
@@ -2252,7 +2396,7 @@ function calculateMortgageDetailed(input) {
 
 // ---------------------------------------------------------------------
 
-const FinanceTools = { SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
+const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = FinanceTools;
