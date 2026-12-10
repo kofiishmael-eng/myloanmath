@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Canadian Mortgage Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/canada-mortgage-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="tax-year-badge">
+  <span class="dot"></span>
+  <span><strong>Canadian rules</strong> &middot; Payments checked to the cent against the Financial Consumer Agency of Canada's own payment table. CMHC premium rates and down-payment rules last verified December 9, 2026.</span>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="caPrice" data-help="The purchase price of the home, in Canadian dollars.">Home price (CAD)</label><input type="text" id="caPrice" value="600000" inputmode="decimal"></div>
+    <div class="field"><label for="caDown" data-help="Cash you put down. Below 20% the mortgage must be insured, and there is a legal minimum.">Down payment (CAD)</label><input type="text" id="caDown" value="60000" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="caRate" data-help="The annual rate your lender quotes. Fixed rates in Canada are compounded semi-annually.">Interest rate (%)</label><input type="text" id="caRate" value="4.5" inputmode="decimal"></div>
+    <div class="field" style="max-width:200px;"><label for="caAmort" data-help="How long it would take to pay off the whole mortgage. Insured mortgages are capped at 25 years, or 30 for first-time buyers and new builds.">Amortization</label>
+      <select id="caAmort">
+        <option value="15">15 years</option><option value="20">20 years</option><option value="25" selected>25 years</option><option value="30">30 years</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field" style="max-width:240px;"><label for="caFreq" data-help="Accelerated options pay half (or a quarter) of the monthly payment every two weeks (or every week), which adds about one extra monthly payment a year.">Payment frequency</label>
+      <select id="caFreq">
+        <option value="monthly" selected>Monthly</option>
+        <option value="semiMonthly">Semi-monthly</option>
+        <option value="biWeekly">Bi-weekly</option>
+        <option value="accelBiWeekly">Accelerated bi-weekly</option>
+        <option value="weekly">Weekly</option>
+        <option value="accelWeekly">Accelerated weekly</option>
+      </select>
+    </div>
+    <div class="field" style="max-width:240px;"><label for="caComp" data-help="Fixed-rate mortgages in Canada are quoted with semi-annual compounding. Many variable-rate mortgages compound monthly; check your mortgage documents.">Rate type</label>
+      <select id="caComp">
+        <option value="semiAnnual" selected>Fixed (semi-annual compounding)</option>
+        <option value="monthly">Variable (monthly compounding)</option>
+      </select>
+    </div>
+  </div>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" id="caFirstTime"> First-time buyer or new build (allows a 30-year insured mortgage)</label>
+  </div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label" id="caPayLabel">Monthly payment</div>
+    <div class="result-text" id="caOutput">-</div>
+    <div class="stat-grid" id="caStats"></div>
+    <p class="note" id="caNote"></p>
+  </div>
+  <div id="toolChart"></div>
+  <div class="actions"><button class="action" id="caScheduleBtn" type="button">Show year-by-year schedule</button><button class="action" id="caShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <div class="schedule-wrap" id="caScheduleWrap" style="display:none;"><table class="schedule-table" id="caScheduleTable"></table></div>
+  <p class="note">Principal and interest only. Property tax, home insurance, condo fees and closing costs (including land transfer tax) are not included. Where it applies, provincial sales tax on the CMHC premium is paid at closing and cannot be added to the mortgage. Your lender's figures are final; this is an estimate, not financial advice.</p>
+</div>
+</div>
+
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("canada-mortgage-calculator.html", "Mortgage Calculator (Canada)");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod || !mod.calculateCanadianMortgage) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function money(n){ return '$' + n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/[,$\s]/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var scheduleVisible = false, last = null;
+
+  function compute(){
+    var out = el('caOutput'), stats = el('caStats'), note = el('caNote');
+    try {
+      var price = parseNum(el('caPrice').value), down = parseNum(el('caDown').value), rate = parseNum(el('caRate').value);
+      if ([price, down, rate].some(isNaN)) throw new Error('Enter valid numbers for price, down payment and rate.');
+      var r = mod.calculateCanadianMortgage({
+        homePrice: price, downPayment: down, annualRatePercent: rate,
+        amortizationYears: parseInt(el('caAmort').value, 10),
+        paymentFrequency: el('caFreq').value, compounding: el('caComp').value,
+        firstTimeOrNewBuild: el('caFirstTime').checked
+      });
+      last = r;
+      el('caPayLabel').textContent = r.frequencyLabel + ' payment';
+      out.textContent = money(r.payment); out.classList.remove('error');
+      var yrs = Math.floor(r.payoffYears), mos = Math.round((r.payoffYears - yrs) * 12);
+      if (mos === 12) { yrs++; mos = 0; }
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Mortgage amount</div><div class="stat-value">' + money(r.mortgageAmount) + '</div></div>' +
+        (r.insured ? '<div class="stat"><div class="stat-label">CMHC premium (' + r.premiumRatePercent.toFixed(2) + '%)</div><div class="stat-value">' + money(r.insurancePremium) + '</div></div>' : '') +
+        '<div class="stat"><div class="stat-label">Total interest</div><div class="stat-value">' + money(r.totalInterest) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Paid off in</div><div class="stat-value">' + yrs + ' yr' + (mos ? ' ' + mos + ' mo' : '') + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Down payment</div><div class="stat-value">' + r.downPaymentPercent + '%</div></div>';
+      note.textContent = r.insured
+        ? 'With ' + r.downPaymentPercent + '% down the mortgage must be insured. The premium is added to the mortgage. Minimum down payment on this price: ' + money(r.minimumDownPayment) + '. Quebec, Ontario and Saskatchewan (per CMHC) or Ontario, Manitoba and Quebec (per FCAC) charge provincial sales tax on the premium, paid at closing.'
+        : 'With 20% or more down, no mortgage default insurance is required. Minimum down payment on this price: ' + money(r.minimumDownPayment) + '.';
+      if (scheduleVisible) renderSchedule(r.years);
+    } catch(e) {
+      last = null;
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; note.textContent='';
+      el('caScheduleWrap').style.display='none'; scheduleVisible=false;
+    }
+    draw();
+  }
+  function renderSchedule(years){
+    var rows = '<tr><th>Year</th><th>Interest paid</th><th>Principal paid</th><th>Balance at year end</th></tr>';
+    years.forEach(function(y){ rows += '<tr><td>'+y.year+'</td><td>'+money(y.interest)+'</td><td>'+money(y.principal)+'</td><td>'+money(y.balance)+'</td></tr>'; });
+    el('caScheduleTable').innerHTML = rows; el('caScheduleWrap').style.display='block';
+  }
+  function draw(){
+    var C = window.Charts, box = el('toolChart');
+    if (!C || !box) return;
+    try {
+      if (!last) throw 0;
+      box.innerHTML = C.composition([{label:'Principal', value:last.mortgageAmount},{label:'Interest', value:last.totalInterest}], {title:'What you repay over the life of the mortgage'});
+    } catch(e) { box.innerHTML=''; }
+  }
+  ['caPrice','caDown','caRate','caAmort','caFreq','caComp','caFirstTime'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  el('caScheduleBtn').addEventListener('click', function(){
+    scheduleVisible = !scheduleVisible;
+    el('caScheduleBtn').textContent = scheduleVisible ? 'Hide year-by-year schedule' : 'Show year-by-year schedule';
+    if (!scheduleVisible) el('caScheduleWrap').style.display='none';
+    compute();
+  });
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({
+  buttonId: 'caShareBtn',
+  fields: { 'price': 'caPrice', 'down': 'caDown', 'rate': 'caRate', 'amort': 'caAmort', 'freq': 'caFreq', 'type': 'caComp', 'ftb': 'caFirstTime' }
+});
+</script>
+<script>
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<div class="embed-bar">
+  <a href="../canada-mortgage-calculator.html" target="_blank" rel="noopener">Canadian Mortgage Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>
