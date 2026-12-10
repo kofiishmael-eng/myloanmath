@@ -34,7 +34,7 @@
   .article-body ul{padding-left:20px;}
   .article-meta{font-size:12px;color:var(--ink-soft);margin-bottom:20px;}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Fixed vs. Floating Interest Rates: Which Should You Choose?", "description": "The real tradeoffs between fixed and floating (variable) interest rates on a loan, and how to think about which one fits your situation.", "datePublished": "2026-07-19", "dateModified": "2026-07-19", "author": {"@type": "Person", "name": "Ishmael", "jobTitle": "Accountant", "url": "https://myloanmath.com/about.html"}, "publisher": {"@type": "Organization", "name": "MyLoanMath"}, "mainEntityOfPage": "https://myloanmath.com/blog-fixed-vs-floating-interest-rates.html"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Fixed vs. Floating Interest Rates: Which Should You Choose?", "description": "The real tradeoffs between fixed and floating (variable) interest rates on a loan, and how to think about which one fits your situation.", "datePublished": "2026-07-19", "dateModified": "2026-12-10", "author": {"@type": "Person", "name": "Ishmael", "jobTitle": "Accountant", "url": "https://myloanmath.com/about.html"}, "publisher": {"@type": "Organization", "name": "MyLoanMath"}, "mainEntityOfPage": "https://myloanmath.com/blog-fixed-vs-floating-interest-rates.html"}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://myloanmath.com/blog.html"}, {"@type": "ListItem", "position": 3, "name": "Fixed vs. Floating Interest Rates", "item": "https://myloanmath.com/blog-fixed-vs-floating-interest-rates.html"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are the caps on an adjustable rate loan?", "acceptedAnswer": {"@type": "Answer", "text": "Most carry three: an initial adjustment cap, a periodic cap on each later change, and a lifetime cap setting the maximum rate. Calculate the payment at the lifetime cap before signing \u2014 that is your genuine worst case."}}, {"@type": "Question", "name": "Can I switch from floating to fixed later?", "acceptedAnswer": {"@type": "Answer", "text": "Usually by refinancing, which means closing costs and often a reset term. Leaving a fixed rate early can carry a prepayment penalty depending on the loan and jurisdiction, so ask rather than assume."}}, {"@type": "Question", "name": "Which should I choose if I do not know how long I will keep the loan?", "acceptedAnswer": {"@type": "Answer", "text": "Assume longer than you expect and check affordability at the lifetime cap. People are systematically over-confident about short horizons, and the rate resets on schedule whether the plan changed or not."}}]}</script>
@@ -130,7 +130,7 @@
 <header class="page-head">
   <div class="eyebrow">// myloanmath blog</div>
   <h1 id="main-heading">Fixed vs. Floating Interest Rates: Which Should You Choose?</h1>
-  <p class="article-meta">By <a href="about.html">Ishmael</a>, accountant &middot; Published 2026-07-19</p>
+  <p class="article-meta">By <a href="about.html">Ishmael</a>, accountant &middot; Published 2026-07-19 &middot; Updated 2026-12-10</p>
 </header>
 
 <div class="card article-body">
@@ -162,6 +162,24 @@
 <p>The <strong>initial adjustment cap</strong> limits how far the rate can move at the first reset. The <strong>periodic cap</strong> limits each subsequent adjustment. The <strong>lifetime cap</strong> sets the maximum rate over the whole term. Together these define your true worst case, and it is worth calculating the payment at the lifetime cap before signing rather than at the introductory rate. If that payment is unaffordable, the loan is unaffordable &mdash; the introductory period is simply a delay.</p>
 <p>Two further details are easy to miss. Many adjustable loans also carry a <strong>floor</strong>, below which the rate will not fall however far the index drops, which caps your upside. And the rate is tied to a specific published index plus a fixed margin, so it is worth knowing which index, since they do not all move together.</p>
 
+<h2>A worked example: $400,000 over 30 years</h2>
+<p>To see what the caps mean in dollars, take a $400,000 mortgage over 30 years and two offers: a fixed rate of 6.50%, or a 5-year adjustable rate starting at 5.75% that then adjusts once a year, with 2/1/5 caps. That means the rate can move at most 2 points at the first adjustment, 1 point at each later one, and 5 points in total, which are the most common cap levels according to the <a href="https://www.consumerfinance.gov/ask-cfpb/what-are-rate-caps-with-an-adjustable-rate-mortgage-arm-and-how-do-they-work-en-1951/" target="_blank" rel="noopener">Consumer Financial Protection Bureau</a>. The rates are illustrations, not current market quotes; at each adjustment the remaining balance is re-amortized over the remaining term, which is how adjustable mortgages are recalculated.</p>
+<div class="figure-box">
+  <div class="figure-label">Monthly principal and interest on $400,000 over 30 years</div>
+  <div class="schedule-wrap" style="max-height:none;"><table class="schedule-table">
+    <tr><th>Years</th><th>Fixed 6.50%</th><th>ARM, rate unchanged</th><th>ARM, rate falls 1 point</th><th>ARM, worst case</th></tr>
+    <tr><td>1&ndash;5</td><td>$2,528.27</td><td>$2,334.29</td><td>$2,334.29</td><td>$2,334.29 (5.75%)</td></tr>
+    <tr><td>6</td><td>$2,528.27</td><td>$2,334.29</td><td>$2,115.41</td><td>$2,802.64 (7.75%)</td></tr>
+    <tr><td>7</td><td>$2,528.27</td><td>$2,334.29</td><td>$2,115.41</td><td>$3,044.38 (8.75%)</td></tr>
+    <tr><td>8</td><td>$2,528.27</td><td>$2,334.29</td><td>$2,115.41</td><td>$3,287.92 (9.75%)</td></tr>
+    <tr><td>9&ndash;30</td><td>$2,528.27</td><td>$2,334.29</td><td>$2,115.41</td><td>$3,532.44 (10.75%)</td></tr>
+    <tr><td><strong>Total interest</strong></td><td><strong>$510,178</strong></td><td><strong>$440,345</strong></td><td><strong>$374,681</strong></td><td><strong>$782,242</strong></td></tr>
+  </table></div>
+</div>
+<p>Three things stand out. First, the adjustable loan is genuinely cheaper at the start: over the first five years it costs $11,639 less in payments, and because more of each payment goes to principal, its balance is $3,395 lower ($371,049 against $374,444). Someone who sells or refinances at the five-year mark is about $15,000 ahead.</p>
+<p>Second, the downside is far larger than the upside. If rates stay put the adjustable loan saves about $70,000 of interest over 30 years, and a one-point fall saves about $135,000, but the worst case costs $272,064 more than the fixed rate. The payment at the lifetime cap, $3,532.44, is 40% higher than the fixed payment. That asymmetry is what you are being paid the lower starting rate to accept.</p>
+<p>Third, the useful question is not "which is cheaper?" but "could I make the $3,532 payment?" If the answer is no, the lower starting rate is a gamble on your plans going exactly as expected. You can check these figures, or your own offer, in the <a href="loan-calculator.html?amount=400000&amp;rate=6.5&amp;term=30&amp;unit=years">loan calculator with the fixed-rate example</a> and the <a href="loan-calculator.html?amount=400000&amp;rate=10.75&amp;term=30&amp;unit=years">same loan at the lifetime cap</a> (the second link prices the whole loan at 10.75%, a slightly harsher test than the table, which reaches that rate only in year 9).</p>
+
 <h2>The cost of changing your mind</h2>
 <p>Neither choice is permanent, but exiting is not free in either direction. Moving from floating to fixed usually means refinancing, which carries closing costs and resets the loan term &mdash; our <a href="refinance-calculator.html">refinance calculator</a> reports both the break-even month and the lifetime cost, because those two frequently disagree.</p>
 <p>Moving out of a fixed rate early can carry a prepayment penalty or break cost, depending on the loan type and jurisdiction. These are uncommon on modern US mortgages and more common elsewhere and on other loan types, so it is a question to ask directly rather than assume. A fixed rate you cannot leave without penalty is a genuinely different product from one you can.</p>
@@ -169,6 +187,13 @@
 <h2>How long you will actually hold it</h2>
 <p>The single most useful input to this decision is not a rate forecast &mdash; which nobody has &mdash; but your own expected horizon. If you are confident of selling or refinancing within the introductory period, a floating rate's later behaviour is largely irrelevant and the lower initial rate is close to a free saving.</p>
 <p>The trap is that people are systematically over-confident about that horizon. Plans change, sales fall through, and the rate resets on schedule regardless. A reasonable discipline is to assume you will hold the loan longer than you expect, check the payment at the lifetime cap, and treat any saving from the introductory period as a bonus rather than the basis of the decision.</p>
+
+<h2>Sources</h2>
+<ul>
+  <li>Consumer Financial Protection Bureau, <a href="https://www.consumerfinance.gov/ask-cfpb/what-are-rate-caps-with-an-adjustable-rate-mortgage-arm-and-how-do-they-work-en-1951/" target="_blank" rel="noopener">What are rate caps with an adjustable-rate mortgage (ARM), and how do they work?</a> (reviewed January 2025): the three kinds of caps and their common levels.</li>
+  <li>Consumer Financial Protection Bureau, <a href="https://files.consumerfinance.gov/f/201603_cfpb_booklet_charm.pdf" target="_blank" rel="noopener">Consumer Handbook on Adjustable-Rate Mortgages</a>: how caps are quoted (for example 2/1/5) and how payments are recalculated.</li>
+  <li>Payments and totals in the example were computed with the same amortization formula as this site&rsquo;s <a href="loan-calculator.html">loan calculator</a>, which is tested against published payment tables (see the <a href="methodology.html">methodology</a>).</li>
+</ul>
 
 <h2>Frequently asked questions</h2>
 <div class="faq-item"><h3>What are the caps on an adjustable rate loan?</h3><p>Most carry three: an initial adjustment cap, a periodic cap on each later change, and a lifetime cap setting the maximum rate. Calculate the payment at the lifetime cap before signing — that is your genuine worst case.</p></div>
