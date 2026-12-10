@@ -13,11 +13,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>IRS Tax Calculator — 2026 Federal Income Tax Estimator</title>
-<meta name="description" content="Estimate your 2026 federal income tax using current IRS tax brackets, standard deductions, and now state tax too. Free US federal tax calculator.">
+<title>IRS Tax Calculator — 2027 &amp; 2026 Federal Income Tax Estimator</title>
+<meta name="description" content="Estimate your 2027 or 2026 federal income tax using official IRS tax brackets and standard deductions, plus state tax. Free US federal tax calculator.">
 <link rel="canonical" href="https://myloanmath.com/tax-calculator.html">
-<meta property="og:title" content="IRS Tax Calculator — 2026 Federal Income Tax Estimator">
-<meta property="og:description" content="Estimate your 2026 federal income tax using current IRS tax brackets, standard deductions, and now state tax too. Free US federal tax calculator.">
+<meta property="og:title" content="IRS Tax Calculator — 2027 &amp; 2026 Federal Income Tax Estimator">
+<meta property="og:description" content="Estimate your 2027 or 2026 federal income tax using official IRS tax brackets and standard deductions, plus state tax. Free US federal tax calculator.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://myloanmath.com/tax-calculator.html">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Federal Income Tax Calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What tax year do these brackets apply to?", "acceptedAnswer": {"@type": "Answer", "text": "Tax year 2026 \u2014 the brackets and standard deductions the IRS set under Revenue Procedure 2025-32, which apply to income earned during 2026 and reported on returns filed in 2027."}}, {"@type": "Question", "name": "Does this include state tax?", "acceptedAnswer": {"@type": "Answer", "text": "No \u2014 this calculator covers federal income tax only. State income tax rules and rates vary by state and aren't included here."}}, {"@type": "Question", "name": "Why is my effective tax rate lower than my tax bracket?", "acceptedAnswer": {"@type": "Answer", "text": "Because federal tax brackets are marginal \u2014 only the income within each bracket's range is taxed at that bracket's rate, not your entire income. Your effective rate blends all the brackets your income passed through, which is always lower than your top (marginal) rate."}}, {"@type": "Question", "name": "Does this calculator account for itemized deductions?", "acceptedAnswer": {"@type": "Answer", "text": "No, it assumes the standard deduction, which is what the large majority of filers use. If you plan to itemize, use the \"additional deductions\" field to approximate the difference, or consult a tax professional for an accurate calculation."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What tax year do these brackets apply to?", "acceptedAnswer": {"@type": "Answer", "text": "You can choose either year. Tax year 2027 uses the brackets and standard deductions in IRS Revenue Procedure 2026-35 (income earned in 2027, filed in 2028). Tax year 2026 uses Revenue Procedure 2025-32 (income earned in 2026, filed in 2027). The calculator defaults to the current calendar year."}}, {"@type": "Question", "name": "Does this include state tax?", "acceptedAnswer": {"@type": "Answer", "text": "No \u2014 this calculator covers federal income tax only. State income tax rules and rates vary by state and aren't included here."}}, {"@type": "Question", "name": "Why is my effective tax rate lower than my tax bracket?", "acceptedAnswer": {"@type": "Answer", "text": "Because federal tax brackets are marginal \u2014 only the income within each bracket's range is taxed at that bracket's rate, not your entire income. Your effective rate blends all the brackets your income passed through, which is always lower than your top (marginal) rate."}}, {"@type": "Question", "name": "Does this calculator account for itemized deductions?", "acceptedAnswer": {"@type": "Answer", "text": "No, it assumes the standard deduction, which is what the large majority of filers use. If you plan to itemize, use the \"additional deductions\" field to approximate the difference, or consult a tax professional for an accurate calculation."}}]}</script>
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Tax Calculator (US - IRS)", "item": "https://myloanmath.com/tax-calculator.html"}]}</script>
@@ -121,17 +121,20 @@
 </nav>
 <header class="page-head">
   <div class="eyebrow">// myloanmath</div>
-  <h1 id="main-heading">Federal Income Tax Calculator (2026)</h1>
-  <p class="sub">Estimate your federal income tax using current IRS tax brackets and standard deductions for tax year 2026.</p>
+  <h1 id="main-heading">Federal Income Tax Calculator (2027 &amp; 2026)</h1>
+  <p class="sub">Estimate your federal income tax using current IRS tax brackets and standard deductions for tax year 2027 or 2026.</p>
 </header>
 
 <div class="tax-year-badge">
   <span class="dot"></span>
-  <span><strong>Tax year 2026</strong> (IRS Revenue Procedure 2025-32) &middot; Figures last verified July 19, 2026. Tax brackets change annually — always confirm current figures for filing.</span>
+  <span id="taxYearBadge"><strong>Tax years 2027 and 2026</strong> (IRS Revenue Procedures 2026-35 and 2025-32) &middot; Federal figures last verified December 9, 2026. State figures are 2026 rates. Always confirm current figures for filing.</span>
 </div>
 
 <div class="card">
   <div class="row">
+    <div class="field" style="max-width:160px;"><label for="taxYear" data-help="2027 uses IRS Rev. Proc. 2026-35; 2026 uses Rev. Proc. 2025-32. Pick 2026 when estimating the return you file in early 2027.">Tax year</label>
+      <select id="taxYear"><option value="2027">2027</option><option value="2026">2026</option></select>
+    </div>
     <div class="field"><label for="taxIncome" data-help="Gross annual income before any deductions.">Gross annual income</label><input type="text" id="taxIncome" value="85000" inputmode="decimal"></div>
     <div class="field" style="max-width:240px;"><label for="taxFilingStatus" data-help="Your filing status determines both the bracket thresholds and the standard deduction.">Filing status</label>
       <select id="taxFilingStatus">
@@ -197,7 +200,7 @@
 
   <div class="actions"><button class="action" id="taxBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="taxCopyBtn" type="button">Copy result</button><button class="action" id="taxShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
   <div class="schedule-wrap" id="taxBreakdownWrap" style="display:none;"><table class="schedule-table" id="taxBreakdownTable"></table></div>
-  <p class="note">Federal income tax only — does not include state tax, FICA/Social Security, Medicare, or tax credits. Assumes the standard deduction (not itemized). Figures use IRS tax year 2026 brackets (Revenue Procedure 2025-32). For your actual filing, consult a CPA or tax professional — this is an estimate, not tax advice.</p>
+  <p class="note">Federal income tax only — does not include state tax, FICA/Social Security, Medicare, or tax credits. Assumes the standard deduction (not itemized). Federal figures use the selected year&rsquo;s IRS brackets (Revenue Procedure 2026-35 for 2027, 2025-32 for 2026); optional state estimates use 2026 state rates for both years. For your actual filing, consult a CPA or tax professional — this is an estimate, not tax advice.</p>
 </div>
 
 
@@ -207,8 +210,8 @@
 <section class="content">
   <h2>How federal income tax brackets actually work</h2>
   <p>Federal income tax is marginal, not flat — this is the single most misunderstood part of how US taxes work. Being "in the 22% bracket" doesn't mean 22% of your entire income goes to tax. It means only the portion of your income that falls within that bracket's range is taxed at 22%; the income below it was already taxed at the lower rates (10%, then 12%) that apply to those lower ranges first. Every dollar moves up through the brackets in sequence, each taxed at the rate for its own slice, not the whole amount taxed at whatever rate the top dollar happens to reach.</p>
-  <p>This is why your effective tax rate — total tax divided by total income — is always lower than your marginal rate, often substantially so. A single filer with $85,000 of gross income in 2026, after the $16,100 standard deduction, has $68,900 of taxable income. That income touches the 10%, 12%, and 22% brackets, but works out to $9,870 in total tax — an effective rate of about 11.6%, well below the 22% marginal rate that applies to their last dollar earned. This calculator shows both numbers, plus a full bracket-by-bracket breakdown, so you can see exactly which dollars were taxed at which rate.</p>
-  <p>The standard deduction is the amount subtracted from gross income before any tax brackets apply at all — for 2026, that's $16,100 for single filers, $32,200 for married couples filing jointly, and $24,150 for head of household. Nearly all filers use the standard deduction rather than itemizing, since itemizing only makes sense if your specific deductible expenses (mortgage interest, large charitable donations, certain medical costs) exceed that standard amount.</p>
+  <p>This is why your effective tax rate — total tax divided by total income — is always lower than your marginal rate, often substantially so. For example, a single filer with $85,000 of gross income in 2026, after the $16,100 standard deduction, has $68,900 of taxable income. That income touches the 10%, 12%, and 22% brackets, but works out to $9,870 in total tax — an effective rate of about 11.6%, well below the 22% marginal rate that applies to their last dollar earned. This calculator shows both numbers, plus a full bracket-by-bracket breakdown, so you can see exactly which dollars were taxed at which rate.</p>
+  <p>The standard deduction is the amount subtracted from gross income before any tax brackets apply at all — for 2026, that's $16,100 for single filers, $32,200 for married couples filing jointly, and $24,150 for head of household. For 2027 they rise to $16,600, $33,200 and $24,925. Nearly all filers use the standard deduction rather than itemizing, since itemizing only makes sense if your specific deductible expenses (mortgage interest, large charitable donations, certain medical costs) exceed that standard amount.</p>
   <p>This calculator covers federal income tax only. It does not include state income tax (which varies enormously by state, from 0% to over 13%), FICA payroll tax (Social Security and Medicare, which are calculated separately from income tax), or tax credits, which can reduce your final bill further. Treat this as a starting-point estimate for federal tax specifically, not a complete picture of total tax liability.</p>
   <p><strong>Official resource:</strong> the <a href="https://www.irs.gov/filing/federal-income-tax-rates-and-brackets" target="_blank" rel="noopener">IRS's own federal tax rates and brackets page</a> is the authoritative source these figures are verified against.</p>
 </section>
@@ -219,7 +222,7 @@
 <p><strong>Confusing the marginal rate with the effective rate.</strong> The marginal rate is what the next dollar is taxed at; the effective rate is the share of total income actually paid, and it is always lower. Both are shown above because they answer different questions.</p>
 <p><strong>Assuming itemizing beats the standard deduction.</strong> Since the standard deduction rose, most filers do better taking it, and many homeowners find their mortgage interest produces no tax benefit at all. Our <a href="blog-standard-deduction-vs-itemizing.html">guide to that choice</a> works through it.</p>
 <p><strong>Forgetting FICA.</strong> Social Security and Medicare are withheld separately from income tax and are not affected by deductions. Leaving them out understates what actually comes off a paycheck.</p>
-<h2>Frequently asked questions</h2><div class="faq-item"><h3>What tax year do these brackets apply to?</h3><p>Tax year 2026 — the brackets and standard deductions the IRS set under Revenue Procedure 2025-32, which apply to income earned during 2026 and reported on returns filed in 2027.</p></div>
+<h2>Frequently asked questions</h2><div class="faq-item"><h3>What tax year do these brackets apply to?</h3><p>You can choose either year. Tax year 2027 uses the brackets and standard deductions in IRS Revenue Procedure 2026-35 (income earned in 2027, filed in 2028). Tax year 2026 uses Revenue Procedure 2025-32 (income earned in 2026, filed in 2027). The calculator defaults to the current calendar year.</p></div>
 <div class="faq-item"><h3>Does this include state tax?</h3><p>No — this calculator covers federal income tax only. State income tax rules and rates vary by state and aren't included here.</p></div>
 <div class="faq-item"><h3>Why is my effective tax rate lower than my tax bracket?</h3><p>Because federal tax brackets are marginal — only the income within each bracket's range is taxed at that bracket's rate, not your entire income. Your effective rate blends all the brackets your income passed through, which is always lower than your top (marginal) rate.</p></div>
 <div class="faq-item"><h3>Does this calculator account for itemized deductions?</h3><p>No, it assumes the standard deduction, which is what the large majority of filers use. If you plan to itemize, use the "additional deductions" field to approximate the difference, or consult a tax professional for an accurate calculation.</p></div>
@@ -292,6 +295,7 @@
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
   var breakdownVisible = false;
+  el('taxYear').value = String(mod.defaultTaxYear());
 
   // Populate state dropdown, alphabetically, from the verified data set
   var stateSelect = el('taxState');
@@ -314,7 +318,8 @@
     var out = el('taxOutput'); var stats = el('taxStats');
     try {
       if (isNaN(income) || isNaN(extra)) throw new Error('Enter valid numbers for income and deductions.');
-      var r = mod.calculateFederalIncomeTax({ grossIncome: income, filingStatus: status, additionalDeductions: extra });
+      var taxYear = parseInt(el('taxYear').value, 10);
+      var r = mod.calculateFederalIncomeTax({ grossIncome: income, filingStatus: status, additionalDeductions: extra, taxYear: taxYear });
       out.textContent = fmtMoney(r.totalTax); out.classList.remove('error');
       stats.innerHTML =
         '<div class="stat"><div class="stat-label">Taxable income</div><div class="stat-value">' + fmtMoney(r.taxableIncome) + '</div></div>' +
@@ -353,7 +358,7 @@
       var ficaAmount = 0;
       var includeFICA = el('includeFICA').checked;
       if (includeFICA) {
-        var fica = mod.calculateFICA(income, status);
+        var fica = mod.calculateFICA(income, status, taxYear);
         ficaBox.style.display = 'block';
         el('ficaOutput').textContent = fmtMoney(fica.totalFICA);
         el('ficaStats').innerHTML =
@@ -393,14 +398,14 @@
     breakdown.forEach(function(b){ rows += '<tr><td>'+b.ratePercent+'%</td><td>'+fmtMoney(b.amountTaxed)+'</td><td>'+fmtMoney(b.taxOwed)+'</td></tr>'; });
     el('taxBreakdownTable').innerHTML = rows; el('taxBreakdownWrap').style.display='block';
   }
-  ['taxIncome','taxFilingStatus','taxAdditionalDeductions','taxState','taxPayFrequency','includeFICA'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  ['taxYear','taxIncome','taxFilingStatus','taxAdditionalDeductions','taxState','taxPayFrequency','includeFICA'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
   el('taxBreakdownBtn').addEventListener('click', function(){
     breakdownVisible = !breakdownVisible;
     el('taxBreakdownBtn').textContent = breakdownVisible ? 'Hide bracket-by-bracket breakdown' : 'Show bracket-by-bracket breakdown';
     compute();
   });
   el('taxCopyBtn').addEventListener('click', function(){
-    var lines = ['IRS Tax Calculator — myloanmath.com', '', 'Gross income: ' + el('taxIncome').value, 'Filing status: ' + el('taxFilingStatus').options[el('taxFilingStatus').selectedIndex].text, ''];
+    var lines = ['IRS Tax Calculator — myloanmath.com', '', 'Tax year: ' + el('taxYear').value, 'Gross income: ' + el('taxIncome').value, 'Filing status: ' + el('taxFilingStatus').options[el('taxFilingStatus').selectedIndex].text, ''];
     lines.push('Federal tax owed: ' + el('taxOutput').textContent);
     el('taxStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
     if (el('stateResultBox').style.display !== 'none') {
@@ -443,6 +448,7 @@ function copyToClipboard(text, btn){
 if (window.ShareState) ShareState.init({
   buttonId: 'taxShareBtn',
   fields: {
+    'year': 'taxYear',
     'income': 'taxIncome',
     'status': 'taxFilingStatus',
     'deductions': 'taxAdditionalDeductions',
@@ -472,7 +478,8 @@ document.addEventListener('click', function(e){
       var inc=n('taxIncome'); if(isNaN(inc)||inc<=0) throw 0;
       var status=document.getElementById('taxFilingStatus').value;
       var extra=n('taxAdditionalDeductions'); if(isNaN(extra)) extra=0;
-      var fed=F.calculateFederalIncomeTax({grossIncome:inc, filingStatus:status, additionalDeductions:extra});
+      var ty=parseInt(document.getElementById('taxYear').value,10);
+      var fed=F.calculateFederalIncomeTax({grossIncome:inc, filingStatus:status, additionalDeductions:extra, taxYear:ty});
       var parts=[{label:'Federal tax',value:fed.totalTax}];
       var stEl=document.getElementById('taxState');
       if(stEl && stEl.value){
@@ -481,7 +488,7 @@ document.addEventListener('click', function(e){
       }
       var fica=document.getElementById('includeFICA');
       if(fica && fica.checked){
-        var fi=F.calculateFICA(inc,status);
+        var fi=F.calculateFICA(inc,status,ty);
         if(fi.totalFICA>0) parts.push({label:'FICA',value:fi.totalFICA});
       }
       var taken=parts.reduce(function(a,b){return a+b.value;},0);
@@ -489,7 +496,7 @@ document.addEventListener('click', function(e){
       box.innerHTML=C.composition(parts,{title:'Where your income goes'});
     }catch(e){ box.innerHTML=''; }
   }
-  ['taxIncome','taxFilingStatus','taxAdditionalDeductions','taxState','taxPayFrequency','includeFICA']
+  ['taxYear','taxIncome','taxFilingStatus','taxAdditionalDeductions','taxState','taxPayFrequency','includeFICA']
     .forEach(function(id){var e=document.getElementById(id); if(!e) return;
       e.addEventListener('input',draw); e.addEventListener('change',draw);});
   draw();

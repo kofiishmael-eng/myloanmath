@@ -14,10 +14,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
 <title>401(k) Calculator — Retirement Savings Projection</title>
-<meta name="description" content="Project your 401(k) balance at retirement, including employer match and 2026 IRS contribution limits. Free 401(k) retirement calculator.">
+<meta name="description" content="Project your 401(k) balance at retirement, including employer match and 2027 or 2026 IRS contribution limits. Free 401(k) retirement calculator.">
 <link rel="canonical" href="https://myloanmath.com/401k-calculator.html">
 <meta property="og:title" content="401(k) Calculator — Retirement Savings Projection">
-<meta property="og:description" content="Project your 401(k) balance at retirement, including employer match and 2026 IRS contribution limits. Free 401(k) retirement calculator.">
+<meta property="og:description" content="Project your 401(k) balance at retirement, including employer match and 2027 or 2026 IRS contribution limits. Free 401(k) retirement calculator.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://myloanmath.com/401k-calculator.html">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com">
 <link rel="stylesheet" href="style.css">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "401(k) Calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the 2026 401(k) contribution limit?", "acceptedAnswer": {"@type": "Answer", "text": "$24,500 for employees under 50. Those 50 and older can add an $8,000 catch-up contribution ($32,500 total). Those aged 60-63 specifically get a larger $11,250 catch-up instead ($35,750 total), per the SECURE 2.0 Act."}}, {"@type": "Question", "name": "Why does my contribution get capped in the results?", "acceptedAnswer": {"@type": "Answer", "text": "The IRS caps how much you can contribute to a 401(k) each year regardless of your salary or chosen percentage. If your salary and contribution rate would exceed the limit for your age, this calculator automatically caps it at the correct IRS limit rather than showing an unrealistic number."}}, {"@type": "Question", "name": "Does this account for salary raises over time?", "acceptedAnswer": {"@type": "Answer", "text": "No — salary is held flat for the full projection, which is a simplifying assumption disclosed directly here. Real raises would increase both your contributions and your employer match over time, meaning your actual balance would likely be higher than this estimate."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are the 2027 and 2026 401(k) contribution limits?", "acceptedAnswer": {"@type": "Answer", "text": "For 2027: $25,500 for employees under 50; those 50 and older can add an $8,500 catch-up ($34,000 total); those aged 60-63 get an $11,750 catch-up instead ($37,250 total). For 2026: $24,500, with an $8,000 catch-up ($32,500) or $11,250 for ages 60-63 ($35,750). The combined employee plus employer limit is $75,000 for 2027 and $72,000 for 2026."}}, {"@type": "Question", "name": "Why does my contribution get capped in the results?", "acceptedAnswer": {"@type": "Answer", "text": "The IRS caps how much you can contribute to a 401(k) each year regardless of your salary or chosen percentage. If your salary and contribution rate would exceed the limit for your age, this calculator automatically caps it at the correct IRS limit rather than showing an unrealistic number."}}, {"@type": "Question", "name": "Does this account for salary raises over time?", "acceptedAnswer": {"@type": "Answer", "text": "No — salary is held flat for the full projection, which is a simplifying assumption disclosed directly here. Real raises would increase both your contributions and your employer match over time, meaning your actual balance would likely be higher than this estimate."}}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "401(k) Calculator", "item": "https://myloanmath.com/401k-calculator.html"}]}</script>
 </head>
@@ -121,11 +121,14 @@
 <header class="page-head">
   <div class="eyebrow">// myloanmath</div>
   <h1 id="main-heading">401(k) Calculator</h1>
-  <p class="sub">Project your retirement balance, including employer match and 2026 IRS contribution limits.</p>
+  <p class="sub">Project your retirement balance, including employer match and 2027 or 2026 IRS contribution limits.</p>
 </header>
 
 <div class="card">
   <div class="row">
+    <div class="field" style="max-width:140px;"><label for="k401Year" data-help="Which year's IRS contribution limits to apply. The projection holds that year's limits flat for every future year rather than guessing future increases.">Limits year</label>
+      <select id="k401Year"><option value="2027">2027</option><option value="2026">2026</option></select>
+    </div>
     <div class="field"><label for="k401CurrentAge" data-help="Your age now. The gap between this and your retirement age is how long contributions have to compound.">Current age</label><input type="text" id="k401CurrentAge" value="30" inputmode="decimal"></div>
     <div class="field"><label for="k401RetireAge" data-help="The age you expect to stop contributing. Working two or three years longer moves this projection more than almost any other change.">Retirement age</label><input type="text" id="k401RetireAge" value="65" inputmode="decimal"></div>
   </div>
@@ -148,14 +151,14 @@
   </div>
   <div id="k401Chart" style="display:none; margin:16px 0;"></div>
   <div class="actions"><button class="action" id="k401CopyBtn" type="button">Copy result</button><button class="action" id="k401ShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
-  <p class="note">Salary is held flat for the full projection (no assumed raises) and contributions compound annually rather than per-paycheck — both are simplifying assumptions. Your contribution is automatically capped at the correct IRS limit for your age each year.</p>
+  <p class="note">Salary is held flat for the full projection (no assumed raises) and contributions compound annually rather than per-paycheck — both are simplifying assumptions. Your contribution is automatically capped at the correct IRS limit for your age each year, using the limits for the year you select and holding them flat (future IRS increases are not forecast).</p>
 </div>
 
 <div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
 
 <section class="content">
-<h2>2026 IRS 401(k) contribution limits</h2>
-<p>The IRS caps how much you can personally contribute to a 401(k) each year, regardless of your salary. For 2026, that limit is $24,500 for anyone under 50. If you're 50 or older, you can add an $8,000 catch-up contribution, for $32,500 total. There's a further wrinkle for savers turning 60, 61, 62, or 63 specifically during the year: SECURE 2.0 gives this age band a larger $11,250 catch-up instead of the standard $8,000, for $35,750 total — a narrow four-year window worth knowing about if you're approaching it. This calculator applies the correct limit automatically based on the age you enter for each year of the projection.</p>
+<h2>2027 and 2026 IRS 401(k) contribution limits</h2>
+<p>The IRS caps how much you can personally contribute to a 401(k) each year, regardless of your salary. For 2026, that limit is $24,500 for anyone under 50. If you're 50 or older, you can add an $8,000 catch-up contribution, for $32,500 total. There's a further wrinkle for savers turning 60, 61, 62, or 63 specifically during the year: SECURE 2.0 gives this age band a larger $11,250 catch-up instead of the standard $8,000, for $35,750 total — a narrow four-year window worth knowing about if you're approaching it. For 2027 the IRS raised these to $25,500, an $8,500 catch-up ($34,000 total) and an $11,750 catch-up for ages 60&ndash;63 ($37,250 total), and the combined employee-plus-employer limit rose from $72,000 to $75,000. This calculator applies the correct limit automatically based on the age you enter for each year of the projection.</p>
 
 <h2>Why employer match is effectively free money</h2>
 <p>An employer match — commonly structured as "100% of your contribution up to 6% of salary" — means your employer adds money to your account for every dollar you contribute, up to that limit. Contributing less than the match threshold leaves part of that match unclaimed, which is functionally identical to declining a portion of your own compensation. This calculator separates employee and employer contributions in the results specifically so you can see how much of your final balance came from money your employer added on top of your own.</p>
@@ -171,7 +174,7 @@
 <p><strong>Overlooking vesting.</strong> Matched money often becomes fully yours only after a period of service. Leaving before then can forfeit part of it, which is worth knowing before a job move rather than after.</p>
 <p><strong>Reading the projection as a promise.</strong> A constant return applied for decades is arithmetic on an assumption. Change the rate by two points and see how far the figure moves; if the plan only works at the optimistic end, it is not really a plan.</p>
 <h2>Frequently asked questions</h2>
-<div class="faq-item"><h3>What is the 2026 401(k) contribution limit?</h3><p>$24,500 for employees under 50. Those 50 and older can add an $8,000 catch-up contribution ($32,500 total). Those aged 60-63 specifically get a larger $11,250 catch-up instead ($35,750 total), per the SECURE 2.0 Act.</p></div>
+<div class="faq-item"><h3>What are the 2027 and 2026 401(k) contribution limits?</h3><p>For 2027: $25,500 for employees under 50; those 50 and older can add an $8,500 catch-up ($34,000 total); those aged 60-63 get an $11,750 catch-up instead ($37,250 total). For 2026: $24,500, with an $8,000 catch-up ($32,500) or $11,250 for ages 60-63 ($35,750). The combined employee plus employer limit is $75,000 for 2027 and $72,000 for 2026.</p></div>
 <div class="faq-item"><h3>Why does my contribution get capped in the results?</h3><p>The IRS caps how much you can contribute to a 401(k) each year regardless of your salary or chosen percentage. If your salary and contribution rate would exceed the limit for your age, this calculator automatically caps it at the correct IRS limit rather than showing an unrealistic number.</p></div>
 <div class="faq-item"><h3>Does this account for salary raises over time?</h3><p>No — salary is held flat for the full projection, which is a simplifying assumption disclosed directly here. Real raises would increase both your contributions and your employer match over time, meaning your actual balance would likely be higher than this estimate.</p></div>
 </section>
@@ -228,6 +231,7 @@
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
   var lastResult = null;
+  el('k401Year').value = String(mod.defaultTaxYear());
 
   function compute(){
     var currentAge = parseNum(el('k401CurrentAge').value);
@@ -243,7 +247,8 @@
       if ([currentAge, retireAge, balance, salary, contribPct, returnPct, matchPct, matchLimitPct].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
       var r = mod.calculate401kProjection({
         currentAge: currentAge, retirementAge: retireAge, currentBalance: balance, annualSalary: salary,
-        employeeContributionPercent: contribPct, employerMatchPercent: matchPct, employerMatchLimitPercent: matchLimitPct, annualReturnPercent: returnPct
+        employeeContributionPercent: contribPct, employerMatchPercent: matchPct, employerMatchLimitPercent: matchLimitPct, annualReturnPercent: returnPct,
+        taxYear: parseInt(el('k401Year').value, 10)
       });
       lastResult = r;
       out.textContent = fmtMoney(r.finalBalance); out.classList.remove('error');
@@ -259,6 +264,7 @@
     }
   }
   ['k401CurrentAge','k401RetireAge','k401Balance','k401Salary','k401Contribution','k401Return','k401MatchPercent','k401MatchLimit'].forEach(function(id){ el(id).addEventListener('input', compute); });
+  el('k401Year').addEventListener('change', compute);
   function renderGrowthChart(yearRows, maxVal){
     var container = el('k401Chart');
     if (!container || !yearRows || !yearRows.length) return;
@@ -320,6 +326,7 @@ function copyToClipboard(text, btn){
 if (window.ShareState) ShareState.init({
   buttonId: 'k401ShareBtn',
   fields: {
+    'year': 'k401Year',
     'age': 'k401CurrentAge',
     'retire': 'k401RetireAge',
     'balance': 'k401Balance',

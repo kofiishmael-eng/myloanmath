@@ -13,11 +13,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>Canada Income Tax Calculator 2026 (CRA) | MyLoanMath</title>
-<meta name="description" content="Estimate your 2026 Canadian federal income tax using current CRA tax brackets and the Basic Personal Amount. Free CRA tax calculator.">
+<title>Canada Income Tax Calculator 2027 &amp; 2026 (CRA) | MyLoanMath</title>
+<meta name="description" content="Estimate your 2027 or 2026 Canadian federal income tax using official CRA tax brackets and the Basic Personal Amount. Free CRA tax calculator.">
 <link rel="canonical" href="https://myloanmath.com/canada-tax-calculator.html">
-<meta property="og:title" content="Canada Tax Calculator (CRA) — 2026 Federal Income Tax Estimator">
-<meta property="og:description" content="Estimate your 2026 Canadian federal income tax using current CRA tax brackets and the Basic Personal Amount. Free CRA tax calculator.">
+<meta property="og:title" content="Canada Tax Calculator (CRA) — 2027 &amp; 2026 Federal Income Tax Estimator">
+<meta property="og:description" content="Estimate your 2027 or 2026 Canadian federal income tax using official CRA tax brackets and the Basic Personal Amount. Free CRA tax calculator.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://myloanmath.com/canada-tax-calculator.html">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -121,17 +121,20 @@
 </nav>
 <header class="page-head">
   <div class="eyebrow">// myloanmath</div>
-  <h1 id="main-heading">Canada Federal Income Tax Calculator (CRA, 2026)</h1>
-  <p class="sub">Estimate your Canadian federal income tax using current CRA tax brackets and the Basic Personal Amount for tax year 2026.</p>
+  <h1 id="main-heading">Canada Federal Income Tax Calculator (CRA, 2027 &amp; 2026)</h1>
+  <p class="sub">Estimate your Canadian federal income tax using current CRA tax brackets and the Basic Personal Amount for tax year 2027 or 2026.</p>
 </header>
 
 <div class="tax-year-badge">
   <span class="dot"></span>
-  <span><strong>Tax year 2026</strong> (CRA federal brackets, 2.0% indexation) &middot; Figures last verified July 19, 2026. Tax brackets change annually — always confirm current figures for filing.</span>
+  <span><strong>Tax years 2027 and 2026</strong> (CRA federal brackets, 2.6% and 2.0% indexation) &middot; Federal, CPP and EI figures last verified December 9, 2026. Provincial figures are 2026 rates. Always confirm current figures for filing.</span>
 </div>
 
 <div class="card">
   <div class="row">
+    <div class="field" style="max-width:140px;"><label for="craYear" data-help="Federal brackets, Basic Personal Amount, CPP and EI for the chosen year. Provincial rates are 2026 figures for both years.">Tax year</label>
+      <select id="craYear"><option value="2027">2027</option><option value="2026">2026</option></select>
+    </div>
     <div class="field"><label for="craIncome" data-help="Gross annual income before deductions, in Canadian dollars.">Gross annual income (CAD)</label><input type="text" id="craIncome" value="75000" inputmode="decimal"></div>
   </div>
   <div class="row">
@@ -191,7 +194,7 @@
   <div class="actions"><button class="action" id="craBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="craCopyBtn" type="button">Copy result</button><button class="action" id="craShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
   <div class="schedule-wrap" id="craBreakdownWrap" style="display:none;"><table class="schedule-table" id="craBreakdownTable"></table></div>
   <p class="note" id="craPhaseOutNote"></p>
-  <p class="note">Federal tax only — does not include provincial/territorial tax (which stacks on top and varies by province), CPP, or EI. Figures use 2026 CRA federal brackets and Basic Personal Amount. For your actual filing, consult a CPA or tax professional — this is an estimate, not tax advice.</p>
+  <p class="note">Federal tax only — does not include provincial/territorial tax (which stacks on top and varies by province), CPP, or EI. Federal figures use the selected year&rsquo;s CRA brackets and Basic Personal Amount; provincial estimates use 2026 provincial rates for both years. For your actual filing, consult a CPA or tax professional — this is an estimate, not tax advice.</p>
 </div>
 
 
@@ -200,8 +203,8 @@
 
 <section class="content">
   <h2>How Canadian federal tax actually works: credit, not deduction</h2>
-  <p>Canada's federal tax system works differently from the US system in one important way: the Basic Personal Amount (BPA) — $16,452 for 2026 — is applied as a non-refundable <strong>tax credit</strong>, not a deduction from income. That distinction matters. A deduction reduces the income that gets taxed in the first place. A credit is calculated separately (BPA × the lowest tax rate, 14%) and then subtracted directly from the tax you'd otherwise owe. The practical result: anyone earning $16,452 or less in 2026 owes no federal income tax at all, since the credit exactly cancels out the tax on that amount.</p>
-  <p>Canada's federal brackets for 2026 use five progressive rates: 14% on the first $58,523 of taxable income, 20.5% up to $117,045, 26% up to $181,440, 29% up to $258,482, and 33% above that. Like any progressive system, these are marginal — only the income within each band is taxed at that band's rate, not your whole income at your top rate.</p>
+  <p>Canada's federal tax system works differently from the US system in one important way: the Basic Personal Amount (BPA) — $16,452 for 2026 and $16,879 for 2027 — is applied as a non-refundable <strong>tax credit</strong>, not a deduction from income. That distinction matters. A deduction reduces the income that gets taxed in the first place. A credit is calculated separately (BPA × the lowest tax rate, 14%) and then subtracted directly from the tax you'd otherwise owe. The practical result: anyone earning $16,452 or less in 2026 ($16,879 in 2027) owes no federal income tax at all, since the credit exactly cancels out the tax on that amount.</p>
+  <p>Canada's federal brackets for 2026 use five progressive rates: 14% on the first $58,523 of taxable income, 20.5% up to $117,045, 26% up to $181,440, 29% up to $258,482, and 33% above that. For 2027 the same rates apply, with thresholds indexed by 2.6% to $60,044, $120,088, $186,157 and $265,203. Like any progressive system, these are marginal — only the income within each band is taxed at that band's rate, not your whole income at your top rate.</p>
   <p>There's a genuine wrinkle worth understanding if your income falls between $181,440 and $258,482: the Basic Personal Amount itself starts shrinking in that range, phasing down from its full $16,452 value toward a minimum of $14,829. Because the credit gets smaller as income rises through that band, each additional dollar earned there effectively faces a slightly higher true tax rate than the stated 29% bracket rate — the extra bite comes from the shrinking credit, not a separate published rate. This calculator accounts for that automatically and flags it when it applies to your numbers.</p>
   <p>This tool now includes provincial and territorial tax for all 13 of Canada's jurisdictions. 12 use official 2026 bracket rates published by the Canada Revenue Agency; Quebec — administered separately by Revenu Québec on its own tax base — uses figures sourced directly from Revenu Québec's own rates page and the Quebec Ministry of Finance's official 2026 indexation parameters, including Quebec's own Basic Personal Amount credit. Two honest limitations remain for the other 12 provinces: these estimates don't yet account for each one's own basic-personal-amount-equivalent credit or low-income tax reduction (meaning the real amount owed is likely somewhat lower, especially at lower incomes), and Ontario and Prince Edward Island both apply an additional provincial surtax on top of these brackets for higher earners, which isn't included yet.</p>
   <p><strong>Official resource:</strong> the <a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" target="_blank" rel="noopener">CRA's own current tax rates and income brackets page</a> is the authoritative source these figures are verified against.</p>
@@ -272,6 +275,7 @@
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
   var breakdownVisible = false;
+  el('craYear').value = String(mod.defaultTaxYear());
 
   // Populate province dropdown alphabetically
   var provinceSelect = el('craProvince');
@@ -292,7 +296,8 @@
     var out = el('craOutput'); var stats = el('craStats'); var note = el('craPhaseOutNote');
     try {
       if (isNaN(income) || isNaN(extra)) throw new Error('Enter valid numbers for income and deductions.');
-      var r = mod.calculateFederalIncomeTaxCRA({ grossIncome: income, additionalDeductions: extra, applyQuebecAbatement: provinceCode === 'QC' });
+      var taxYear = parseInt(el('craYear').value, 10);
+      var r = mod.calculateFederalIncomeTaxCRA({ grossIncome: income, additionalDeductions: extra, applyQuebecAbatement: provinceCode === 'QC', taxYear: taxYear });
       out.textContent = fmtMoney(r.netTax); out.classList.remove('error');
       stats.innerHTML =
         '<div class="stat"><div class="stat-label">Taxable income</div><div class="stat-value">' + fmtMoney(r.taxableIncome) + '</div></div>' +
@@ -335,7 +340,7 @@
       var cppEiAmount = 0;
       var includeCPPEI = el('includeCPPEI').checked;
       if (includeCPPEI) {
-        var cppEi = mod.calculateCPPEI(income, provinceCode === 'QC');
+        var cppEi = mod.calculateCPPEI(income, provinceCode === 'QC', taxYear);
         cppEiBox.style.display = 'block';
         if (cppEi.available) {
           el('cppEiOutput').textContent = fmtMoney(cppEi.totalCPPEI);
@@ -382,7 +387,7 @@
     breakdown.forEach(function(b){ rows += '<tr><td>'+b.ratePercent+'%</td><td>'+fmtMoney(b.amountTaxed)+'</td><td>'+fmtMoney(b.taxOwed)+'</td></tr>'; });
     el('craBreakdownTable').innerHTML = rows; el('craBreakdownWrap').style.display='block';
   }
-  ['craIncome','craAdditionalDeductions','craProvince','craPayFrequency','includeCPPEI'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  ['craYear','craIncome','craAdditionalDeductions','craProvince','craPayFrequency','includeCPPEI'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
   el('craBreakdownBtn').addEventListener('click', function(){
     breakdownVisible = !breakdownVisible;
     el('craBreakdownBtn').textContent = breakdownVisible ? 'Hide bracket-by-bracket breakdown' : 'Show bracket-by-bracket breakdown';
@@ -432,6 +437,7 @@ function copyToClipboard(text, btn){
 if (window.ShareState) ShareState.init({
   buttonId: 'craShareBtn',
   fields: {
+    'year': 'craYear',
     'income': 'craIncome',
     'deductions': 'craAdditionalDeductions',
     'province': 'craProvince',
@@ -460,7 +466,8 @@ document.addEventListener('click', function(e){
     try{
       var inc=n('craIncome'); if(isNaN(inc)||inc<=0) throw 0;
       var extra=n('craAdditionalDeductions'); if(isNaN(extra)) extra=0;
-      var fed=F.calculateFederalIncomeTaxCRA({grossIncome:inc, additionalDeductions:extra});
+      var ty=parseInt(document.getElementById('craYear').value,10);
+      var fed=F.calculateFederalIncomeTaxCRA({grossIncome:inc, additionalDeductions:extra, taxYear:ty});
       var parts=[];
       if(fed.netTax>0) parts.push({label:'Federal tax',value:fed.netTax});
       var prov=document.getElementById('craProvince');
@@ -470,7 +477,7 @@ document.addEventListener('click', function(e){
       }
       var cb=document.getElementById('includeCPPEI');
       if(cb && cb.checked){
-        var ce=F.calculateCPPEI(inc);
+        var ce=F.calculateCPPEI(inc,false,ty);
         if(ce.available && ce.totalCPPEI>0) parts.push({label:'CPP & EI',value:ce.totalCPPEI});
       }
       if(!parts.length) throw 0;
@@ -479,7 +486,7 @@ document.addEventListener('click', function(e){
       box.innerHTML=C.composition(parts,{title:'Where your income goes'});
     }catch(e){ box.innerHTML=''; }
   }
-  ['craIncome','craAdditionalDeductions','craProvince','craPayFrequency','includeCPPEI']
+  ['craYear','craIncome','craAdditionalDeductions','craProvince','craPayFrequency','includeCPPEI']
     .forEach(function(id){var e=document.getElementById(id); if(!e) return;
       e.addEventListener('input',draw); e.addEventListener('change',draw);});
   draw();

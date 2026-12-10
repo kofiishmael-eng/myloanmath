@@ -25,8 +25,8 @@ const LEVELS = [75000, 100000, 150000, 250000];
 
 // ---------------------------------------------------------------- maths ----
 function scenario(stateCode, salary) {
-  const fed = F.calculateFederalIncomeTax({ grossIncome: salary, filingStatus: 'single' });
-  const fica = F.calculateFICA(salary, 'single');
+  const fed = F.calculateFederalIncomeTax({ grossIncome: salary, filingStatus: 'single', taxYear: 2026 }); // articles are written about tax year 2026
+  const fica = F.calculateFICA(salary, 'single', 2026);
   const st = F.calculateStateTax(stateCode, fed.taxableIncome, 'single');
   if (!st.available) throw new Error('State not available: ' + stateCode);
   const net = salary - fed.totalTax - fica.totalFICA - st.stateTax;

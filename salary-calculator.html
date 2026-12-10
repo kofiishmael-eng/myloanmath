@@ -137,6 +137,9 @@
     </div>
   </div>
   <div class="row">
+    <div class="field" style="max-width:140px;"><label for="salYear" data-help="Federal brackets, standard deduction and the Social Security wage cap for the chosen year (IRS Rev. Proc. 2026-35 for 2027, 2025-32 for 2026). State rates are 2026 figures for both years.">Tax year</label>
+      <select id="salYear"><option value="2027">2027</option><option value="2026">2026</option></select>
+    </div>
     <div class="field" style="max-width:220px;"><label for="salFilingStatus" data-help="Filing status sets your bracket thresholds and standard deduction.">Filing status</label>
       <select id="salFilingStatus">
         <option value="single">Single</option>
@@ -159,7 +162,7 @@
   <div id="toolChart"></div>
 
   <div class="actions"><button class="action" id="salCopyBtn" type="button">Copy result</button><button class="action" id="salShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
-  <p class="note">Subtracts federal income tax, state tax (if applicable), and FICA (Social Security + Medicare) from each paycheck. Does not yet include pre-tax deductions like 401(k) contributions or health insurance premiums, which would reduce take-home pay further.</p>
+  <p class="note">Subtracts federal income tax, state tax (if applicable), and FICA (Social Security + Medicare) from each paycheck. Does not yet include pre-tax deductions like 401(k) contributions or health insurance premiums, which would reduce take-home pay further. Federal tax and FICA follow the tax year you pick (2027 or 2026); state tax uses 2026 state rates for both years.</p>
 </div>
 
 <div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
@@ -243,6 +246,7 @@
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
   var lastResult = null;
+  el('salYear').value = String(mod.defaultTaxYear());
 
   // Populate state dropdown from the same verified data used on the tax calculator
   var stateSelect = el('salState');
@@ -266,8 +270,9 @@
     var out = el('salPeriodOutput'); var stats = el('salStats');
     try {
       if (isNaN(annual)) throw new Error('Enter a valid annual salary.');
-      var fed = mod.calculateFederalIncomeTax({ grossIncome: annual, filingStatus: status });
-      var fica = mod.calculateFICA(annual, status);
+      var taxYear = parseInt(el('salYear').value, 10);
+      var fed = mod.calculateFederalIncomeTax({ grossIncome: annual, filingStatus: status, taxYear: taxYear });
+      var fica = mod.calculateFICA(annual, status, taxYear);
       var stateTax = 0; var stateNote = '';
       if (stateCode) {
         var stateResult = mod.calculateStateTax(stateCode, fed.taxableIncome, status);
@@ -291,7 +296,7 @@
       out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; lastResult = null;
     }
   }
-  ['salAnnual','salFrequency','salFilingStatus','salState'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  ['salYear','salAnnual','salFrequency','salFilingStatus','salState'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
   el('salCopyBtn').addEventListener('click', function(){
     if (!lastResult) return;
     var lines = ['Salary Calculator — myloanmath.com', '', 'Annual salary: ' + el('salAnnual').value, ''];
@@ -326,6 +331,7 @@ function copyToClipboard(text, btn){
 if (window.ShareState) ShareState.init({
   buttonId: 'salShareBtn',
   fields: {
+    'year': 'salYear',
     'salary': 'salAnnual',
     'frequency': 'salFrequency',
     'status': 'salFilingStatus',
@@ -366,7 +372,7 @@ document.addEventListener('click', function(e){
       box.innerHTML = C.composition(parts,{title:'Where your income goes'});
     }catch(e){ box.innerHTML=''; }
   }
-  ['salAnnual', 'salFrequency', 'salFilingStatus', 'salState'].forEach(function(id){
+  ['salYear', 'salAnnual', 'salFrequency', 'salFilingStatus', 'salState'].forEach(function(id){
     var e=document.getElementById(id); if(!e) return;
     e.addEventListener('input',draw); e.addEventListener('change',draw);
   });

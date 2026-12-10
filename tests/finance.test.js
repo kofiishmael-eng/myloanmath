@@ -1,0 +1,134 @@
+// Accuracy tests for finance.js. Zero dependencies: run with
+//   node --test tests/
+// Expected values are NOT computed by the code under test. They come from the
+// official sources' own worked figures (e.g. the IRS rate tables' cumulative
+// "$X plus Y% of the excess over Z" amounts) or from hand arithmetic shown inline.
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const F = require('../finance.js');
+
+const near = (actual, expected, tol = 0.01, msg) =>
+  assert.ok(Math.abs(actual - expected) <= tol, `${msg || ''} expected ${expected}, got ${actual}`);
+
+// ------------------------------------------------------------ core loans ----
+test('loan payment: $200k, 6%, 30y = $1,199.10', () => {
+  near(F.calculateLoan({ principal: 200000, annualRatePercent: 6, termMonths: 360 }).monthlyPayment, 1199.10);
+});
+test('loan payment: $25k, 7%, 60m = $495.03', () => {
+  near(F.calculateLoan({ principal: 25000, annualRatePercent: 7, termMonths: 60 }).monthlyPayment, 495.03);
+});
+test('loan payment: 0% divides evenly', () => {
+  near(F.calculateLoan({ principal: 12000, annualRatePercent: 0, termMonths: 48 }).monthlyPayment, 250);
+});
+test('compound interest: $10k at 5% monthly for 10y = $16,470.09', () => {
+  near(F.compoundInterest({ principal: 10000, annualRatePercent: 5, years: 10, compoundsPerYear: 12 }).futureValue, 16470.09);
+});
+test('amortization: principal paid sums to the loan, ends at zero', () => {
+  const s = F.amortizationScheduleByYear({ principal: 200000, annualRatePercent: 6, termMonths: 360 });
+  const rows = s.years || s;
+  near(rows.reduce((a, y) => a + y.principalPaid, 0), 200000, 1);
+  assert.equal(rows[rows.length - 1].remainingBalance, 0);
+});
+
+// ------------------------------------------------------ tax-year handling ----
+test('default tax year follows the calendar, clamped to supported years', () => {
+  assert.equal(F.defaultTaxYear(new Date('2026-12-31T12:00:00')), 2026);
+  assert.equal(F.defaultTaxYear(new Date('2027-01-01T00:00:00')), 2027);
+  assert.equal(F.defaultTaxYear(new Date('2031-06-01T00:00:00')), 2027);
+});
+test('unsupported tax year is rejected, not silently guessed', () => {
+  assert.throws(() => F.calculateFederalIncomeTax({ grossIncome: 50000, filingStatus: 'single', taxYear: 2025 }));
+});
+
+// --------------------------------------------- US federal (Rev. Proc. tables) ----
+const fed = (gross, status, taxYear) => F.calculateFederalIncomeTax({ grossIncome: gross, filingStatus: status, taxYear }).totalTax;
+
+test('2026 single: $75,000 gross → $7,670', () => {
+  // taxable 58,900 = 1,240 + 12%×38,000 + 22%×8,500
+  near(fed(75000, 'single', 2026), 7670);
+});
+test('2026 head of household: 24% bracket ends at $201,750 (Rev. Proc. 2025-32 Table 2)', () => {
+  // taxable 211,750 → $39,207 plus 32% of the excess over $201,750 = 42,407
+  near(fed(211750 + 24150, 'headOfHousehold', 2026), 42407);
+});
+test('2027 single: taxable $100,000 → $5,987 + 22% × 47,975 = $16,541.50', () => {
+  near(fed(100000 + 16600, 'single', 2027), 16541.50);
+});
+test('2027 married jointly: taxable $300,000 → $37,098 + 24% × 81,750 = $56,718', () => {
+  near(fed(300000 + 33200, 'marriedJointly', 2027), 56718);
+});
+test('2027 head of household: taxable $150,000 → $16,672 + 24% × 40,900 = $26,488', () => {
+  near(fed(150000 + 24925, 'headOfHousehold', 2027), 26488);
+});
+test('2027 married separately: taxable $400,000 → $106,645.25 + 37% × 3,175 = $107,820', () => {
+  near(fed(400000 + 16600, 'marriedSeparately', 2027), 107820);
+});
+test('2027 single top bracket: taxable $700,000 → $199,237.75 + 37% × 38,625', () => {
+  near(fed(700000 + 16600, 'single', 2027), 199237.75 + 0.37 * 38625);
+});
+test('2027 standard deductions match Rev. Proc. 2026-35', () => {
+  assert.deepEqual(F.STANDARD_DEDUCTION_2027, { single: 16600, marriedJointly: 33200, headOfHousehold: 24925, marriedSeparately: 16600 });
+});
+
+// ------------------------------------------------------------------ FICA ----
+test('2026 FICA, $250k single: 184,500×6.2% + 1.45% + 0.9% over $200k', () => {
+  near(F.calculateFICA(250000, 'single', 2026).totalFICA, 11439 + 3625 + 450);
+});
+test('2027 FICA, $250k single: wage base $192,300 → 11,922.60 + 3,625 + 450', () => {
+  near(F.calculateFICA(250000, 'single', 2027).totalFICA, 11922.60 + 3625 + 450);
+});
+
+// --------------------------------------------------------------- CPP / EI ----
+test('2026 CPP/EI maximums: 4,230.45 + 416 + 1,123.07', () => {
+  const c = F.calculateCPPEI(120000, false, 2026);
+  near(c.cpp1, 4230.45); near(c.cpp2, 416); near(c.ei, 1123.07);
+});
+test('2027 CPP/EI maximums (CRA): 4,209.00 + 428.00 + 1,161.12', () => {
+  const c = F.calculateCPPEI(120000, false, 2027);
+  near(c.cpp1, 4209.00); near(c.cpp2, 428.00); near(c.ei, 1161.12);
+});
+test('2027 CPP/EI at $50,000: (50,000 − 3,500) × 5.75% and 50,000 × 1.64%', () => {
+  const c = F.calculateCPPEI(50000, false, 2027);
+  near(c.cpp1, 2673.75); near(c.cpp2, 0); near(c.ei, 820);
+});
+
+// ------------------------------------------------------------ CRA federal ----
+const cra = (gross, taxYear) => F.calculateFederalIncomeTaxCRA({ grossIncome: gross, taxYear });
+test('2026 CRA: $60,000 → 14%×58,523 + 20.5%×1,477 − 14%×16,452', () => {
+  near(cra(60000, 2026).netTax, 0.14 * 58523 + 0.205 * 1477 - 0.14 * 16452, 0.02);
+});
+test('2027 CRA: $70,000 → 14%×60,044 + 20.5%×9,956 − 14%×16,879', () => {
+  near(cra(70000, 2027).netTax, 0.14 * 60044 + 0.205 * 9956 - 0.14 * 16879, 0.02);
+});
+test('2027 CRA: income at the BPA owes nothing', () => {
+  near(cra(16879, 2027).netTax, 0);
+});
+test('2027 BPA phase-out: midpoint of 186,157–265,203 gives the midpoint amount', () => {
+  near(cra(225680, 2027).bpaAmount, (16879 + 15214) / 2, 0.01);
+  assert.equal(cra(300000, 2027).bpaAmount, 15214);
+});
+
+// ------------------------------------------------------------------ 401(k) ----
+test('2026 401(k) limits: 24,500 / 32,500 (50+) / 35,750 (60–63)', () => {
+  assert.equal(F.employee401kLimit(40, 2026), 24500);
+  assert.equal(F.employee401kLimit(55, 2026), 32500);
+  assert.equal(F.employee401kLimit(61, 2026), 35750);
+});
+test('2027 401(k) limits (IR-2026-136): 25,500 / 34,000 / 37,250', () => {
+  assert.equal(F.employee401kLimit(40, 2027), 25500);
+  assert.equal(F.employee401kLimit(55, 2027), 34000);
+  assert.equal(F.employee401kLimit(61, 2027), 37250);
+});
+test('2027 401(k) projection caps employee + employer at $75,000', () => {
+  // Employee is held to $25,500; a 300% match would add $76,500, so the
+  // §415(c) cap must trim the employer side to 75,000 − 25,500 = 49,500.
+  const p = F.calculate401kProjection({ currentAge: 40, retirementAge: 41, currentBalance: 0, annualSalary: 1000000,
+    employeeContributionPercent: 100, employerMatchPercent: 300, employerMatchLimitPercent: 100, annualReturnPercent: 0, taxYear: 2027 });
+  near(p.totalEmployeeContributions, 25500);
+  near(p.totalContributions, 75000);
+});
+test('2026 401(k) projection caps employee + employer at $72,000', () => {
+  const p = F.calculate401kProjection({ currentAge: 40, retirementAge: 41, currentBalance: 0, annualSalary: 1000000,
+    employeeContributionPercent: 100, employerMatchPercent: 300, employerMatchLimitPercent: 100, annualReturnPercent: 0, taxYear: 2026 });
+  near(p.totalContributions, 72000);
+});

@@ -276,7 +276,7 @@ const TAX_BRACKETS_2026 = {
     { rate: 0.10, upTo: 17700 },
     { rate: 0.12, upTo: 67450 },
     { rate: 0.22, upTo: 105700 },
-    { rate: 0.24, upTo: 201775 },
+    { rate: 0.24, upTo: 201750 }, // Rev. Proc. 2025-32 Table 2 (was 201,775 — the single-filer figure — until Dec 2026)
     { rate: 0.32, upTo: 256200 },
     { rate: 0.35, upTo: 640600 },
     { rate: 0.37, upTo: Infinity },
@@ -292,6 +292,83 @@ const TAX_BRACKETS_2026 = {
   ],
 };
 
+/**
+ * Federal income tax — 2027 tax year.
+ * Source: IRS Revenue Procedure 2026-35, §3.01 Tables 1–4 and §3.15 standard
+ * deduction (news release IR-2026-133, 5 Nov 2026). Read directly from the
+ * Rev. Proc. PDF; each table's cumulative "plus" amounts were re-derived from
+ * these thresholds as a transcription check.
+ */
+const STANDARD_DEDUCTION_2027 = {
+  single: 16600,
+  marriedJointly: 33200,
+  headOfHousehold: 24925,
+  marriedSeparately: 16600,
+};
+
+const TAX_BRACKETS_2027 = {
+  single: [
+    { rate: 0.10, upTo: 12800 },
+    { rate: 0.12, upTo: 52025 },
+    { rate: 0.22, upTo: 109125 },
+    { rate: 0.24, upTo: 208325 },
+    { rate: 0.32, upTo: 264550 },
+    { rate: 0.35, upTo: 661375 },
+    { rate: 0.37, upTo: Infinity },
+  ],
+  marriedJointly: [
+    { rate: 0.10, upTo: 25600 },
+    { rate: 0.12, upTo: 104050 },
+    { rate: 0.22, upTo: 218250 },
+    { rate: 0.24, upTo: 416650 },
+    { rate: 0.32, upTo: 529100 },
+    { rate: 0.35, upTo: 793650 },
+    { rate: 0.37, upTo: Infinity },
+  ],
+  headOfHousehold: [
+    { rate: 0.10, upTo: 18250 },
+    { rate: 0.12, upTo: 69650 },
+    { rate: 0.22, upTo: 109100 },
+    { rate: 0.24, upTo: 208300 },
+    { rate: 0.32, upTo: 264550 },
+    { rate: 0.35, upTo: 661350 },
+    { rate: 0.37, upTo: Infinity },
+  ],
+  marriedSeparately: [
+    { rate: 0.10, upTo: 12800 },
+    { rate: 0.12, upTo: 52025 },
+    { rate: 0.22, upTo: 109125 },
+    { rate: 0.24, upTo: 208325 },
+    { rate: 0.32, upTo: 264550 },
+    { rate: 0.35, upTo: 396825 },
+    { rate: 0.37, upTo: Infinity },
+  ],
+};
+
+// ---------------------------------------------------------------------
+// Tax-year selection. Every year-dependent calculation takes an optional
+// `taxYear`; when omitted it uses the calendar year (clamped to the years we
+// hold verified data for), so the site moves to 2027 figures on 1 Jan 2027
+// without a redeploy, while 2026 stays selectable for filing season.
+const SUPPORTED_TAX_YEARS = [2026, 2027];
+
+function defaultTaxYear(now) {
+  const y = (now || new Date()).getFullYear();
+  return Math.min(Math.max(y, SUPPORTED_TAX_YEARS[0]), SUPPORTED_TAX_YEARS[SUPPORTED_TAX_YEARS.length - 1]);
+}
+
+function resolveTaxYear(taxYear) {
+  if (taxYear === undefined || taxYear === null || taxYear === '') return defaultTaxYear();
+  const y = Number(taxYear);
+  if (!SUPPORTED_TAX_YEARS.includes(y)) {
+    throw new Error(`Tax year must be one of: ${SUPPORTED_TAX_YEARS.join(', ')}.`);
+  }
+  return y;
+}
+
+const STANDARD_DEDUCTION_BY_YEAR = { 2026: STANDARD_DEDUCTION_2026, 2027: STANDARD_DEDUCTION_2027 };
+const TAX_BRACKETS_BY_YEAR = { 2026: TAX_BRACKETS_2026, 2027: TAX_BRACKETS_2027 };
+
 const FILING_STATUS_LABELS = {
   single: 'Single',
   marriedJointly: 'Married Filing Jointly',
@@ -301,18 +378,19 @@ const FILING_STATUS_LABELS = {
 
 function calculateFederalIncomeTax(input) {
   const { grossIncome, filingStatus, additionalDeductions = 0 } = input;
+  const taxYear = resolveTaxYear(input.taxYear);
 
   if (!(grossIncome >= 0)) throw new Error('Gross income cannot be negative.');
-  if (!TAX_BRACKETS_2026[filingStatus]) {
+  if (!TAX_BRACKETS_BY_YEAR[taxYear][filingStatus]) {
     throw new Error(`Filing status must be one of: ${Object.keys(TAX_BRACKETS_2026).join(', ')}`);
   }
   if (additionalDeductions < 0) throw new Error('Additional deductions cannot be negative.');
 
-  const standardDeduction = STANDARD_DEDUCTION_2026[filingStatus];
+  const standardDeduction = STANDARD_DEDUCTION_BY_YEAR[taxYear][filingStatus];
   const totalDeductions = standardDeduction + additionalDeductions;
   const taxableIncome = Math.max(0, grossIncome - totalDeductions);
 
-  const brackets = TAX_BRACKETS_2026[filingStatus];
+  const brackets = TAX_BRACKETS_BY_YEAR[taxYear][filingStatus];
   let tax = 0;
   let lastCap = 0;
   let marginalRatePercent = brackets[0].rate * 100;
@@ -337,6 +415,7 @@ function calculateFederalIncomeTax(input) {
   const effectiveRatePercent = grossIncome > 0 ? round2((tax / grossIncome) * 100) : 0;
 
   return {
+    taxYear,
     taxableIncome: round2(taxableIncome),
     totalTax: round2(tax),
     effectiveRatePercent,
@@ -382,8 +461,35 @@ const CRA_BPA_2026 = {
   creditRate: 0.14, // BPA is credited at the lowest federal bracket rate
 };
 
-function calculateCRABasicPersonalAmount(netIncome) {
-  const { max, min, phaseOutStart, phaseOutEnd } = CRA_BPA_2026;
+/**
+ * Canada federal — 2027 tax year.
+ * Source: CRA "Indexation of the personal income tax and benefit amounts"
+ * (canada.ca, page dated 2026-11-26): 2.6% indexation; brackets begin at
+ * $60,044 / $120,088 / $186,157 / $265,203; BPA $16,879 max, $15,214 min,
+ * phasing out between the 29% and 33% thresholds. The 14% lowest rate is
+ * legislated from 2026 onward (not re-stated on the indexation page).
+ */
+const CRA_FEDERAL_BRACKETS_2027 = [
+  { rate: 0.14, upTo: 60044 },
+  { rate: 0.205, upTo: 120088 },
+  { rate: 0.26, upTo: 186157 },
+  { rate: 0.29, upTo: 265203 },
+  { rate: 0.33, upTo: Infinity },
+];
+
+const CRA_BPA_2027 = {
+  max: 16879,
+  min: 15214,
+  phaseOutStart: 186157,
+  phaseOutEnd: 265203,
+  creditRate: 0.14,
+};
+
+const CRA_FEDERAL_BRACKETS_BY_YEAR = { 2026: CRA_FEDERAL_BRACKETS_2026, 2027: CRA_FEDERAL_BRACKETS_2027 };
+const CRA_BPA_BY_YEAR = { 2026: CRA_BPA_2026, 2027: CRA_BPA_2027 };
+
+function calculateCRABasicPersonalAmount(netIncome, taxYear) {
+  const { max, min, phaseOutStart, phaseOutEnd } = CRA_BPA_BY_YEAR[resolveTaxYear(taxYear)];
   if (netIncome <= phaseOutStart) return max;
   if (netIncome >= phaseOutEnd) return min;
   const additional = max - min;
@@ -393,6 +499,8 @@ function calculateCRABasicPersonalAmount(netIncome) {
 
 function calculateFederalIncomeTaxCRA(input) {
   const { grossIncome, additionalDeductions = 0, applyQuebecAbatement = false } = input;
+  const taxYear = resolveTaxYear(input.taxYear);
+  const bpaParams = CRA_BPA_BY_YEAR[taxYear];
 
   if (!(grossIncome >= 0)) throw new Error('Gross income cannot be negative.');
   if (additionalDeductions < 0) throw new Error('Additional deductions cannot be negative.');
@@ -402,7 +510,7 @@ function calculateFederalIncomeTaxCRA(input) {
   // what "additional deductions" represents here.
   const taxableIncome = Math.max(0, grossIncome - additionalDeductions);
 
-  const brackets = CRA_FEDERAL_BRACKETS_2026;
+  const brackets = CRA_FEDERAL_BRACKETS_BY_YEAR[taxYear];
   let grossTax = 0;
   let lastCap = 0;
   let statedMarginalRatePercent = brackets[0].rate * 100;
@@ -424,8 +532,8 @@ function calculateFederalIncomeTaxCRA(input) {
     if (taxableIncome <= b.upTo) break;
   }
 
-  const bpaAmount = round2(calculateCRABasicPersonalAmount(taxableIncome));
-  const bpaCredit = round2(bpaAmount * CRA_BPA_2026.creditRate);
+  const bpaAmount = round2(calculateCRABasicPersonalAmount(taxableIncome, taxYear));
+  const bpaCredit = round2(bpaAmount * bpaParams.creditRate);
   let netTax = Math.max(0, round2(grossTax - bpaCredit));
 
   // Quebec abatement: a 16.5% reduction of federal tax, applied after the BPA
@@ -439,9 +547,10 @@ function calculateFederalIncomeTaxCRA(input) {
   const effectiveRatePercent = grossIncome > 0 ? round2((netTax / grossIncome) * 100) : 0;
   // Flag the BPA phase-out band, where the true marginal rate is higher than
   // the stated bracket rate because each extra dollar also shrinks the credit.
-  const inBpaPhaseOutBand = taxableIncome > CRA_BPA_2026.phaseOutStart && taxableIncome < CRA_BPA_2026.phaseOutEnd;
+  const inBpaPhaseOutBand = taxableIncome > bpaParams.phaseOutStart && taxableIncome < bpaParams.phaseOutEnd;
 
   return {
+    taxYear,
     taxableIncome: round2(taxableIncome),
     grossTax: round2(grossTax),
     bpaAmount,
@@ -935,12 +1044,19 @@ const FICA_2026 = {
   additionalMedicareThreshold: { single: 200000, marriedJointly: 250000, headOfHousehold: 200000, marriedSeparately: 125000 },
 };
 
-function calculateFICA(grossIncome, filingStatus = 'single') {
+// 2027: SSA contribution and benefit base $192,300 (ssa.gov/oact/cola/cbb.html,
+// announced 14 Oct 2026). Rates and Additional Medicare thresholds are set by
+// statute and not indexed, so they carry over unchanged.
+const FICA_2027 = Object.assign({}, FICA_2026, { socialSecurityWageBase: 192300 });
+const FICA_BY_YEAR = { 2026: FICA_2026, 2027: FICA_2027 };
+
+function calculateFICA(grossIncome, filingStatus = 'single', taxYear) {
   if (!(grossIncome >= 0)) throw new Error('Gross income cannot be negative.');
-  const socialSecurityTax = round2(Math.min(grossIncome, FICA_2026.socialSecurityWageBase) * (FICA_2026.socialSecurityRate / 100));
-  const medicareTax = round2(grossIncome * (FICA_2026.medicareRate / 100));
-  const threshold = FICA_2026.additionalMedicareThreshold[filingStatus] !== undefined ? FICA_2026.additionalMedicareThreshold[filingStatus] : FICA_2026.additionalMedicareThreshold.single;
-  const additionalMedicareTax = round2(Math.max(0, grossIncome - threshold) * (FICA_2026.additionalMedicareRate / 100));
+  const F = FICA_BY_YEAR[resolveTaxYear(taxYear)];
+  const socialSecurityTax = round2(Math.min(grossIncome, F.socialSecurityWageBase) * (F.socialSecurityRate / 100));
+  const medicareTax = round2(grossIncome * (F.medicareRate / 100));
+  const threshold = F.additionalMedicareThreshold[filingStatus] !== undefined ? F.additionalMedicareThreshold[filingStatus] : F.additionalMedicareThreshold.single;
+  const additionalMedicareTax = round2(Math.max(0, grossIncome - threshold) * (F.additionalMedicareRate / 100));
   const totalFICA = round2(socialSecurityTax + medicareTax + additionalMedicareTax);
   return { socialSecurityTax, medicareTax, additionalMedicareTax, totalFICA };
 }
@@ -959,12 +1075,26 @@ const CPP_EI_2026 = {
   eiRate: 1.63, eiCeiling: 68900, eiMax: 1123.07,
 };
 
-function calculateCPPEI(grossIncome, isQuebec = false) {
+/**
+ * 2027 — read directly from CRA payroll pages (dated 2026-11-09) and the ESDC
+ * EI notice (2026-10-27): CPP 5.75% on $3,500–$76,700 (max $4,209.00 —
+ * 73,200 × 5.75% checks exactly); CPP2 4% on $76,700–$87,400 (max $428.00);
+ * EI 1.64% up to $70,800 (max $1,161.12). Note the CPP rate is LOWER than
+ * 2026's 5.95% — that is what the CRA publishes, and its own maximum confirms it.
+ */
+const CPP_EI_2027 = {
+  cpp1Rate: 5.75, cpp1BasicExemption: 3500, cpp1Ceiling: 76700, cpp1Max: 4209.00,
+  cpp2Rate: 4.00, cpp2Ceiling: 87400, cpp2Max: 428.00,
+  eiRate: 1.64, eiCeiling: 70800, eiMax: 1161.12,
+};
+const CPP_EI_BY_YEAR = { 2026: CPP_EI_2026, 2027: CPP_EI_2027 };
+
+function calculateCPPEI(grossIncome, isQuebec = false, taxYear) {
   if (!(grossIncome >= 0)) throw new Error('Gross income cannot be negative.');
   if (isQuebec) {
     return { available: false, note: 'Quebec uses its own QPP and QPIP system with different rates instead of CPP/EI — not calculated here.' };
   }
-  const c = CPP_EI_2026;
+  const c = CPP_EI_BY_YEAR[resolveTaxYear(taxYear)];
   const cpp1PensionableEarnings = Math.max(0, Math.min(grossIncome, c.cpp1Ceiling) - c.cpp1BasicExemption);
   const cpp1 = round2(Math.min(cpp1PensionableEarnings * (c.cpp1Rate / 100), c.cpp1Max));
   const cpp2Earnings = Math.max(0, Math.min(grossIncome, c.cpp2Ceiling) - c.cpp1Ceiling);
@@ -1099,10 +1229,24 @@ const CONTRIB_401K_2026 = {
   combinedLimit: 72000,     // employee + employer combined
 };
 
-function employee401kLimit(age) {
-  if (age >= 60 && age <= 63) return CONTRIB_401K_2026.employeeLimit + CONTRIB_401K_2026.superCatchUpLimit;
-  if (age >= 50) return CONTRIB_401K_2026.employeeLimit + CONTRIB_401K_2026.catchUpLimit;
-  return CONTRIB_401K_2026.employeeLimit;
+/**
+ * 2027 — IRS news release IR-2026-136 (12 Nov 2026): deferral $25,500,
+ * catch-up $8,500, ages 60–63 catch-up $11,750; IRS Notice 2026-66: §415(c)
+ * annual additions limit $75,000.
+ */
+const CONTRIB_401K_2027 = {
+  employeeLimit: 25500,
+  catchUpLimit: 8500,
+  superCatchUpLimit: 11750,
+  combinedLimit: 75000,
+};
+const CONTRIB_401K_BY_YEAR = { 2026: CONTRIB_401K_2026, 2027: CONTRIB_401K_2027 };
+
+function employee401kLimit(age, taxYear) {
+  const L = CONTRIB_401K_BY_YEAR[resolveTaxYear(taxYear)];
+  if (age >= 60 && age <= 63) return L.employeeLimit + L.superCatchUpLimit;
+  if (age >= 50) return L.employeeLimit + L.catchUpLimit;
+  return L.employeeLimit;
 }
 
 /**
@@ -1120,6 +1264,10 @@ function calculate401kProjection(input) {
   if (employeeContributionPercent < 0 || employeeContributionPercent > 100) throw new Error('Contribution percent must be between 0 and 100.');
   if (employerMatchPercent < 0 || employerMatchLimitPercent < 0) throw new Error('Employer match values cannot be negative.');
   if (annualReturnPercent < 0) throw new Error('Return rate cannot be negative.');
+  // Limits are held at the selected year's values for the whole projection
+  // (future IRS increases are not forecast) — a conservative simplification.
+  const taxYear = resolveTaxYear(input.taxYear);
+  const limits = CONTRIB_401K_BY_YEAR[taxYear];
 
   let balance = currentBalance;
   let totalEmployeeContributions = 0;
@@ -1128,12 +1276,12 @@ function calculate401kProjection(input) {
   const yearRows = [];
 
   for (let age = currentAge; age < retirementAge; age++) {
-    const limit = employee401kLimit(age);
+    const limit = employee401kLimit(age, taxYear);
     let employeeContribution = Math.min(annualSalary * (employeeContributionPercent / 100), limit);
     const matchableAmount = Math.min(employeeContribution, annualSalary * (employerMatchLimitPercent / 100));
     let employerContribution = matchableAmount * (employerMatchPercent / 100);
-    if (employeeContribution + employerContribution > CONTRIB_401K_2026.combinedLimit) {
-      employerContribution = Math.max(0, CONTRIB_401K_2026.combinedLimit - employeeContribution);
+    if (employeeContribution + employerContribution > limits.combinedLimit) {
+      employerContribution = Math.max(0, limits.combinedLimit - employeeContribution);
     }
     totalEmployeeContributions += employeeContribution;
     totalEmployerContributions += employerContribution;
@@ -1145,6 +1293,7 @@ function calculate401kProjection(input) {
   const totalGrowth = balance - currentBalance - totalContributions;
 
   return {
+    taxYear,
     finalBalance: round2(balance),
     totalEmployeeContributions: round2(totalEmployeeContributions),
     totalEmployerContributions: round2(totalEmployerContributions),
@@ -2103,7 +2252,7 @@ function calculateMortgageDetailed(input) {
 
 // ---------------------------------------------------------------------
 
-const FinanceTools = { calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
+const FinanceTools = { SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = FinanceTools;
