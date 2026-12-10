@@ -255,3 +255,27 @@ test('TFSA vs RRSP: both accounts grow by (1.05)^10 = 1.628895', () => {
 test('TFSA vs RRSP: higher retirement income favours TFSA', () => {
   assert.strictEqual(tvr({ income: 50000, retirementIncome: 150000 }).winner, 'TFSA');
 });
+
+// ------------------------------------------------------- Child Tax Credit ----
+// Hand-worked from the 2026 Schedule 8812 lines.
+const ctc = (o) => F.calculateChildTaxCredit(o);
+test('CTC 2026 MFJ $85,000, 2 children: tax 5,840 covers the full 4,400 credit', () => {
+  const r = ctc({ taxYear: 2026, filingStatus: 'marriedJointly', agi: 85000, earnedIncome: 85000, children: 2, incomeTax: 5840 });
+  near(r.nonrefundableUsed, 4400); near(r.refundable, 0);
+});
+test('CTC 2026 HoH $30,000, 2 children: 585 against tax, refundable = min(3,815, 2 x 1,700, 15% x 27,500) = 3,400', () => {
+  const r = ctc({ taxYear: 2026, filingStatus: 'headOfHousehold', agi: 30000, earnedIncome: 30000, children: 2, incomeTax: 585 });
+  near(r.nonrefundableUsed, 585); near(r.refundable, 3400); near(r.total, 3985);
+});
+test('CTC 2027 single $215,500, 1 child: 15,500 over rounds up to 16,000 x 5% = 800 off 2,300', () => {
+  const r = ctc({ taxYear: 2027, filingStatus: 'single', agi: 215500, earnedIncome: 215500, children: 1, incomeTax: 40000 });
+  near(r.phaseOutReduction, 800); near(r.credit, 1500);
+});
+test('CTC: refundable part limited to 15% of earned income over $2,500', () => {
+  near(ctc({ taxYear: 2026, filingStatus: 'single', agi: 2000, earnedIncome: 2000, children: 1, incomeTax: 0 }).refundable, 0);
+  near(ctc({ taxYear: 2026, filingStatus: 'single', agi: 10000, earnedIncome: 10000, children: 1, incomeTax: 0 }).refundable, 1125);
+});
+test('CTC 2027 amounts: $2,300 per child, $1,800 refundable', () => {
+  const r = ctc({ taxYear: 2027, filingStatus: 'marriedJointly', agi: 50000, earnedIncome: 50000, children: 3, incomeTax: 0 });
+  near(r.credit, 6900); near(r.refundable, 5400);
+});

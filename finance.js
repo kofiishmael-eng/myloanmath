@@ -570,6 +570,58 @@ function calculateFederalIncomeTax(input) {
   };
 }
 
+/**
+ * Child Tax Credit, following Schedule 8812 (2026 form, checked 2026-12-10):
+ *  line 5   qualifying children under 17 x the per-child amount
+ *  line 9   $400,000 married filing jointly, $200,000 all other statuses
+ *  line 10  income over that, rounded UP to the next multiple of $1,000
+ *  line 11  x 5% = reduction
+ *  line 14  the non-refundable part used is limited by the income tax
+ *  line 16b children x the refundable amount
+ *  line 20  15% of earned income over $2,500
+ *  line 27  additional (refundable) credit = smaller of line 17 and line 20
+ * Amounts: 2026 $2,200 / $1,700 (Rev. Proc. 2025-32, IRS CTC page);
+ *          2027 $2,300 / $1,800 (Rev. Proc. 2026-35, IRS release on 2027 adjustments).
+ * Simplifications: the credit for other dependents ($500) is not included;
+ * Credit Limit Worksheet A is taken as the regular income tax; families with
+ * 3+ children may get a larger refundable amount through Part II-B, which
+ * uses Social Security and Medicare withheld, so this can understate theirs.
+ */
+const CHILD_TAX_CREDIT_BY_YEAR = {
+  2026: { perChild: 2200, refundablePerChild: 1700 },
+  2027: { perChild: 2300, refundablePerChild: 1800 },
+};
+
+function calculateChildTaxCredit(input) {
+  const { filingStatus, agi, earnedIncome, children, incomeTax } = input;
+  const taxYear = resolveTaxYear(input.taxYear);
+  if (!(Number.isInteger(children) && children >= 0 && children <= 20)) throw new Error('Enter the number of qualifying children as a whole number from 0 to 20.');
+  const p = CHILD_TAX_CREDIT_BY_YEAR[taxYear];
+  const zero = { credit: 0, nonrefundableUsed: 0, refundable: 0, total: 0, phaseOutReduction: 0, unused: 0, perChild: p.perChild, refundablePerChild: p.refundablePerChild, threeOrMore: false };
+  if (children === 0) return zero;
+
+  const maxCredit = children * p.perChild;
+  const threshold = filingStatus === 'marriedJointly' ? 400000 : 200000;
+  const over = Math.max(0, agi - threshold);
+  const reduction = Math.ceil(over / 1000) * 1000 * 0.05;
+  const credit = Math.max(0, maxCredit - reduction);
+  const nonrefundableUsed = Math.min(credit, Math.max(0, incomeTax));
+  const line17 = Math.min(credit - nonrefundableUsed, children * p.refundablePerChild);
+  const line20 = earnedIncome > 2500 ? 0.15 * (earnedIncome - 2500) : 0;
+  const refundable = round2(Math.min(line17, line20));
+  return {
+    credit: round2(credit),
+    nonrefundableUsed: round2(nonrefundableUsed),
+    refundable,
+    total: round2(nonrefundableUsed + refundable),
+    phaseOutReduction: round2(reduction),
+    unused: round2(credit - nonrefundableUsed - refundable),
+    perChild: p.perChild, refundablePerChild: p.refundablePerChild,
+    threeOrMore: children >= 3,
+  };
+}
+
+
 // ---------------------------------------------------------------------
 
 /**
@@ -2593,7 +2645,7 @@ function calculateMortgageDetailed(input) {
 
 // ---------------------------------------------------------------------
 
-const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
+const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateChildTaxCredit, CHILD_TAX_CREDIT_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = FinanceTools;

@@ -13,11 +13,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>IRS Tax Calculator — 2027 &amp; 2026 Federal Income Tax Estimator</title>
-<meta name="description" content="Estimate your 2027 or 2026 federal income tax using official IRS tax brackets and standard deductions, plus state tax. Free US federal tax calculator.">
+<title>IRS Tax Calculator 2026 &amp; 2027 — Federal Tax &amp; Refund Estimator</title>
+<meta name="description" content="Estimate your 2026 or 2027 federal income tax and refund using official IRS brackets, the standard deduction and the Child Tax Credit. Optional state tax and FICA. Free.">
 <link rel="canonical" href="https://myloanmath.com/tax-calculator.html">
-<meta property="og:title" content="IRS Tax Calculator — 2027 &amp; 2026 Federal Income Tax Estimator">
-<meta property="og:description" content="Estimate your 2027 or 2026 federal income tax using official IRS tax brackets and standard deductions, plus state tax. Free US federal tax calculator.">
+<meta property="og:title" content="IRS Tax Calculator 2026 &amp; 2027 — Federal Tax &amp; Refund Estimator">
+<meta property="og:description" content="Estimate your 2026 or 2027 federal income tax and refund using official IRS brackets, the standard deduction and the Child Tax Credit. Optional state tax and FICA. Free.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://myloanmath.com/tax-calculator.html">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -29,7 +29,7 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com">
 <link rel="stylesheet" href="style.css?v=d58a0e7a02">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Federal Income Tax Calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What tax year do these brackets apply to?", "acceptedAnswer": {"@type": "Answer", "text": "You can choose either year. Tax year 2027 uses the brackets and standard deductions in IRS Revenue Procedure 2026-35 (income earned in 2027, filed in 2028). Tax year 2026 uses Revenue Procedure 2025-32 (income earned in 2026, filed in 2027). The calculator defaults to the current calendar year."}}, {"@type": "Question", "name": "Does this include state tax?", "acceptedAnswer": {"@type": "Answer", "text": "No \u2014 this calculator covers federal income tax only. State income tax rules and rates vary by state and aren't included here."}}, {"@type": "Question", "name": "Why is my effective tax rate lower than my tax bracket?", "acceptedAnswer": {"@type": "Answer", "text": "Because federal tax brackets are marginal \u2014 only the income within each bracket's range is taxed at that bracket's rate, not your entire income. Your effective rate blends all the brackets your income passed through, which is always lower than your top (marginal) rate."}}, {"@type": "Question", "name": "Does this calculator account for itemized deductions?", "acceptedAnswer": {"@type": "Answer", "text": "No, it assumes the standard deduction, which is what the large majority of filers use. If you plan to itemize, use the \"additional deductions\" field to approximate the difference, or consult a tax professional for an accurate calculation."}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"What tax year do these brackets apply to?","acceptedAnswer":{"@type":"Answer","text":"You can choose either year. Tax year 2027 uses the brackets and standard deductions in IRS Revenue Procedure 2026-35 (income earned in 2027, filed in 2028). Tax year 2026 uses Revenue Procedure 2025-32 (income earned in 2026, filed in 2027). The calculator defaults to the current calendar year."}},{"@type":"Question","name":"Does this include the Child Tax Credit?","acceptedAnswer":{"@type":"Answer","text":"Yes. Enter your qualifying children under 17. The credit is $2,200 per child for 2026 and $2,300 for 2027, reduced by 5% of income over $200,000 ($400,000 married filing jointly). Up to $1,700 per child in 2026 ($1,800 in 2027) is refundable, limited to 15% of earned income over $2,500, following Schedule 8812."}},{"@type":"Question","name":"Will I get a tax refund or owe the IRS?","acceptedAnswer":{"@type":"Answer","text":"Enter the federal income tax withheld for the year (box 2 of your W-2, or the year-to-date figure on your last pay stub, plus any estimated payments). The calculator compares it with your federal income tax after the Child Tax Credit: if more was withheld, the difference is your estimated refund; if less, it's what you would still owe."}},{"@type":"Question","name":"Does this include state tax?","acceptedAnswer":{"@type":"Answer","text":"Optionally, yes. Choose your state to add an estimate of state income tax, using 2026 state rates for both years. Leave it on Federal only to see federal tax alone."}},{"@type":"Question","name":"Why is my effective tax rate lower than my tax bracket?","acceptedAnswer":{"@type":"Answer","text":"Because federal tax brackets are marginal — only the income within each bracket's range is taxed at that bracket's rate, not your entire income. Your effective rate blends all the brackets your income passed through, which is always lower than your top (marginal) rate."}},{"@type":"Question","name":"Does this calculator account for itemized deductions?","acceptedAnswer":{"@type":"Answer","text":"No, it assumes the standard deduction, which is what the large majority of filers use. If you plan to itemize, use the \"additional deductions\" field to approximate the difference, or consult a tax professional for an accurate calculation."}}]}</script>
 
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Tax Calculator (US - IRS)", "item": "https://myloanmath.com/tax-calculator.html"}]}</script>
@@ -156,10 +156,20 @@
       </select>
     </div>
   </div>
+  <div class="row">
+    <div class="field"><label for="taxChildren" data-help="Children under 17 at the end of the year whom you claim as dependents and who have a Social Security number. Used for the Child Tax Credit.">Qualifying children under 17 (optional)</label><input type="text" id="taxChildren" value="0" inputmode="numeric"></div>
+    <div class="field"><label for="taxWithheld" data-help="Federal income tax already withheld for the year: box 2 of your W-2, or the year-to-date federal withholding on your last pay stub, plus any estimated tax payments. Leave blank to skip the refund estimate.">Federal tax withheld for the year (optional)</label><input type="text" id="taxWithheld" value="" inputmode="decimal" placeholder="W-2 box 2"></div>
+  </div>
   <div class="result" aria-live="polite" aria-atomic="true">
-    <div class="result-label">Estimated federal tax owed</div>
+    <div class="result-label" id="taxOutputLabel">Estimated federal income tax</div>
     <div class="result-text" id="taxOutput">-</div>
     <div class="stat-grid" id="taxStats"></div>
+    <p class="note" id="taxCreditNote"></p>
+  </div>
+  <div class="result" id="refundResultBox" style="display:none;">
+    <div class="result-label" id="refundLabel">Estimated refund</div>
+    <div class="result-text" id="refundOutput">-</div>
+    <p class="note" id="refundNote"></p>
   </div>
   <div class="result" id="stateResultBox" style="display:none;">
     <div class="result-label" id="stateResultLabel">Estimated state tax owed</div>
@@ -203,7 +213,7 @@
 
   <div class="actions"><button class="action" id="taxBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="taxCopyBtn" type="button">Copy result</button><button class="action" id="taxShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
   <div class="schedule-wrap" id="taxBreakdownWrap" style="display:none;"><table class="schedule-table" id="taxBreakdownTable"></table></div>
-  <p class="note">Federal income tax only — does not include state tax, FICA/Social Security, Medicare, or tax credits. Assumes the standard deduction (not itemized). Federal figures use the selected year&rsquo;s IRS brackets (Revenue Procedure 2026-35 for 2027, 2025-32 for 2026); optional state estimates use 2026 state rates for both years. For your actual filing, consult a CPA or tax professional — this is an estimate, not tax advice.</p>
+  <p class="note">Federal income tax uses the selected year&rsquo;s IRS brackets and standard deduction (Revenue Procedure 2026-35 for 2027, 2025-32 for 2026) and, if you enter children, the Child Tax Credit as calculated on Schedule 8812. Other credits (Earned Income, education, child and dependent care, other dependents) are not included. Assumes the standard deduction unless you enter additional deductions. State tax and FICA are optional extras; state estimates use 2026 state rates for both years. This is an estimate, not tax advice; for your actual filing, use IRS figures or a tax professional.</p>
 </div>
 
 
@@ -215,7 +225,8 @@
   <p>Federal income tax is marginal, not flat — this is the single most misunderstood part of how US taxes work. Being "in the 22% bracket" doesn't mean 22% of your entire income goes to tax. It means only the portion of your income that falls within that bracket's range is taxed at 22%; the income below it was already taxed at the lower rates (10%, then 12%) that apply to those lower ranges first. Every dollar moves up through the brackets in sequence, each taxed at the rate for its own slice, not the whole amount taxed at whatever rate the top dollar happens to reach.</p>
   <p>This is why your effective tax rate — total tax divided by total income — is always lower than your marginal rate, often substantially so. For example, a single filer with $85,000 of gross income in 2026, after the $16,100 standard deduction, has $68,900 of taxable income. That income touches the 10%, 12%, and 22% brackets, but works out to $9,870 in total tax — an effective rate of about 11.6%, well below the 22% marginal rate that applies to their last dollar earned. This calculator shows both numbers, plus a full bracket-by-bracket breakdown, so you can see exactly which dollars were taxed at which rate.</p>
   <p>The standard deduction is the amount subtracted from gross income before any tax brackets apply at all — for 2026, that's $16,100 for single filers, $32,200 for married couples filing jointly, and $24,150 for head of household. For 2027 they rise to $16,600, $33,200 and $24,925. Nearly all filers use the standard deduction rather than itemizing, since itemizing only makes sense if your specific deductible expenses (mortgage interest, large charitable donations, certain medical costs) exceed that standard amount.</p>
-  <p>This calculator covers federal income tax only. It does not include state income tax (which varies enormously by state, from 0% to over 13%), FICA payroll tax (Social Security and Medicare, which are calculated separately from income tax), or tax credits, which can reduce your final bill further. Treat this as a starting-point estimate for federal tax specifically, not a complete picture of total tax liability.</p>
+  <p>To see whether you will get a refund or owe money, enter the federal tax withheld for the year. That is box 2 of your W-2, or the year-to-date federal withholding on your last pay stub. Your refund is simply what was withheld minus the tax you actually owe after credits. If you have children under 17, the Child Tax Credit usually makes the biggest difference: in 2026 it is worth up to $2,200 per child, and up to $1,700 of that is paid to you even if you owe no tax at all. For example, a married couple earning $85,000 in 2026 with two children owes $5,840 before credits and $1,440 after the $4,400 credit.</p>
+  <p>You can also add an estimate of your state&rsquo;s income tax (from 0% in nine states to over 13%), and FICA payroll tax (Social Security and Medicare) for a realistic paycheck figure. The calculator doesn&rsquo;t include other credits such as the Earned Income Tax Credit, education credits or the child and dependent care credit, which can increase a refund further.</p>
   <p><strong>Official resource:</strong> the <a href="https://www.irs.gov/filing/federal-income-tax-rates-and-brackets" target="_blank" rel="noopener">IRS's own federal tax rates and brackets page</a> is the authoritative source these figures are verified against.</p>
 </section>
 
@@ -226,7 +237,9 @@
 <p><strong>Assuming itemizing beats the standard deduction.</strong> Since the standard deduction rose, most filers do better taking it, and many homeowners find their mortgage interest produces no tax benefit at all. Our <a href="blog-standard-deduction-vs-itemizing.html">guide to that choice</a> works through it.</p>
 <p><strong>Forgetting FICA.</strong> Social Security and Medicare are withheld separately from income tax and are not affected by deductions. Leaving them out understates what actually comes off a paycheck.</p>
 <h2>Frequently asked questions</h2><div class="faq-item"><h3>What tax year do these brackets apply to?</h3><p>You can choose either year. Tax year 2027 uses the brackets and standard deductions in IRS Revenue Procedure 2026-35 (income earned in 2027, filed in 2028). Tax year 2026 uses Revenue Procedure 2025-32 (income earned in 2026, filed in 2027). The calculator defaults to the current calendar year.</p></div>
-<div class="faq-item"><h3>Does this include state tax?</h3><p>No — this calculator covers federal income tax only. State income tax rules and rates vary by state and aren't included here.</p></div>
+<div class="faq-item"><h3>Will I get a tax refund or owe the IRS?</h3><p>Enter the federal income tax withheld for the year (box 2 of your W-2, or the year-to-date figure on your last pay stub, plus any estimated payments). The calculator compares it with your federal income tax after the Child Tax Credit: if more was withheld, the difference is your estimated refund; if less, it&rsquo;s what you would still owe.</p></div>
+<div class="faq-item"><h3>Does this include the Child Tax Credit?</h3><p>Yes. Enter your qualifying children under 17. The credit is $2,200 per child for 2026 and $2,300 for 2027, reduced by 5% of income over $200,000 ($400,000 married filing jointly). Up to $1,700 per child in 2026 ($1,800 in 2027) is refundable, limited to 15% of earned income over $2,500, following Schedule 8812.</p></div>
+<div class="faq-item"><h3>Does this include state tax?</h3><p>Optionally, yes. Choose your state to add an estimate of state income tax, using 2026 state rates for both years. Leave it on Federal only to see federal tax alone.</p></div>
 <div class="faq-item"><h3>Why is my effective tax rate lower than my tax bracket?</h3><p>Because federal tax brackets are marginal — only the income within each bracket's range is taxed at that bracket's rate, not your entire income. Your effective rate blends all the brackets your income passed through, which is always lower than your top (marginal) rate.</p></div>
 <div class="faq-item"><h3>Does this calculator account for itemized deductions?</h3><p>No, it assumes the standard deduction, which is what the large majority of filers use. If you plan to itemize, use the "additional deductions" field to approximate the difference, or consult a tax professional for an accurate calculation.</p></div>
 </section>
@@ -282,7 +295,7 @@
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="numberToWords.js?v=a2080f3262"></script>
-<script src="finance.js?v=28e8de7ac9"></script>
+<script src="finance.js?v=311bbd2b79"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=f36415dd07"></script>
@@ -297,6 +310,7 @@
   if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function usd(n){ return '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
   var breakdownVisible = false;
   el('taxYear').value = String(mod.defaultTaxYear());
@@ -324,17 +338,53 @@
       if (isNaN(income) || isNaN(extra)) throw new Error('Enter valid numbers for income and deductions.');
       var taxYear = parseInt(el('taxYear').value, 10);
       var r = mod.calculateFederalIncomeTax({ grossIncome: income, filingStatus: status, additionalDeductions: extra, taxYear: taxYear });
-      out.textContent = fmtMoney(r.totalTax); out.classList.remove('error');
+      var kidsStr = String(el('taxChildren').value).trim();
+      var kids = kidsStr === '' ? 0 : Number(kidsStr);
+      if (!(Number.isInteger(kids) && kids >= 0 && kids <= 20)) throw new Error('Enter the number of qualifying children as a whole number from 0 to 20.');
+      var withheldStr = String(el('taxWithheld').value).trim();
+      var withheld = withheldStr === '' ? null : parseNum(withheldStr.replace(/\$/g, ''));
+      if (withheld !== null && (isNaN(withheld) || withheld < 0)) throw new Error('Enter the federal tax withheld as a number, or leave it blank.');
+      // Wages are treated as both AGI and earned income (line 3 and line 18a of Schedule 8812).
+      var ctc = mod.calculateChildTaxCredit({ taxYear: taxYear, filingStatus: status, agi: income, earnedIncome: income, children: kids, incomeTax: r.totalTax });
+      var fedAfterCredits = Math.round((r.totalTax - ctc.nonrefundableUsed) * 100) / 100;
+      var fedNet = Math.round((fedAfterCredits - ctc.refundable) * 100) / 100; // negative = net refundable credit
+      el('taxOutputLabel').textContent = kids > 0 ? 'Estimated federal income tax, after the Child Tax Credit' : 'Estimated federal income tax';
+      out.textContent = fmtMoney(fedAfterCredits); out.classList.remove('error');
       stats.innerHTML =
         '<div class="stat"><div class="stat-label">Taxable income</div><div class="stat-value">' + fmtMoney(r.taxableIncome) + '</div></div>' +
         '<div class="stat"><div class="stat-label">Effective rate</div><div class="stat-value">' + r.effectiveRatePercent + '%</div></div>' +
         '<div class="stat"><div class="stat-label">Marginal rate</div><div class="stat-value">' + r.marginalRatePercent + '%</div></div>' +
-        '<div class="stat"><div class="stat-label">Standard deduction</div><div class="stat-value">' + fmtMoney(r.standardDeduction) + '</div></div>';
+        '<div class="stat"><div class="stat-label">Standard deduction</div><div class="stat-value">' + fmtMoney(r.standardDeduction) + '</div></div>' +
+        (kids > 0 ? '<div class="stat"><div class="stat-label">Tax before credits</div><div class="stat-value">' + fmtMoney(r.totalTax) + '</div></div>' +
+          '<div class="stat"><div class="stat-label">Child Tax Credit used</div><div class="stat-value">' + fmtMoney(ctc.nonrefundableUsed) + '</div></div>' +
+          '<div class="stat"><div class="stat-label">Refundable child credit</div><div class="stat-value">' + fmtMoney(ctc.refundable) + '</div></div>' : '');
+      var cn = [];
+      if (kids > 0) {
+        cn.push('Child Tax Credit for ' + taxYear + ': up to ' + usd(ctc.perChild) + ' per child, of which up to ' + usd(ctc.refundablePerChild) + ' can be paid to you even if you owe no tax.');
+        if (ctc.phaseOutReduction > 0) cn.push('Your income is over ' + (status === 'marriedJointly' ? '$400,000' : '$200,000') + ', which reduces the credit by ' + usd(ctc.phaseOutReduction) + '.');
+        if (ctc.refundable > 0) cn.push('The refundable part (' + usd(ctc.refundable) + ') is paid on top of any refund.');
+        if (ctc.unused > 0) cn.push(usd(ctc.unused) + ' of the credit can’t be used at this income.');
+        if (ctc.threeOrMore) cn.push('With three or more children, Schedule 8812 Part II-B can give a larger refundable amount than shown here.');
+        cn.push('Assumes your income is wages.');
+      }
+      el('taxCreditNote').textContent = cn.join(' ');
+      // Refund or balance due
+      var refundBox = el('refundResultBox');
+      if (withheld !== null) {
+        var diff = Math.round((withheld - fedNet) * 100) / 100;
+        refundBox.style.display = 'block';
+        el('refundLabel').textContent = diff >= 0 ? 'Estimated federal refund' : 'Estimated federal tax still owed';
+        el('refundOutput').textContent = fmtMoney(Math.abs(diff));
+        el('refundNote').textContent = 'Withheld ' + usd(withheld) + ' against federal income tax of ' + usd(fedAfterCredits) +
+          (ctc.refundable > 0 ? ', plus ' + usd(ctc.refundable) + ' of refundable child credit' : '') + '. Federal income tax only: state tax and FICA are settled separately. Other credits (Earned Income, education, child care) would increase a refund.';
+      } else {
+        refundBox.style.display = 'none';
+      }
       if (breakdownVisible) renderBreakdown(r.breakdown);
 
       // State tax
       var stateBox = el('stateResultBox'); var combinedBox = el('combinedResultBox');
-      var totalTaxDeducted = r.totalTax;
+      var totalTaxDeducted = fedNet;
       var taxScopeLabel = 'federal';
       if (stateCode) {
         var stateResult = mod.calculateStateTax(stateCode, r.taxableIncome, status);
@@ -345,8 +395,8 @@
           el('stateOutput').textContent = fmtMoney(stateResult.stateTax);
           el('stateOutput').classList.remove('error');
           combinedBox.style.display = 'block';
-          el('combinedOutput').textContent = fmtMoney(r.totalTax + stateResult.stateTax);
-          totalTaxDeducted = r.totalTax + stateResult.stateTax;
+          el('combinedOutput').textContent = fmtMoney(fedAfterCredits + stateResult.stateTax);
+          totalTaxDeducted = fedNet + stateResult.stateTax;
           taxScopeLabel = 'federal + ' + stateResult.stateName + ' state';
         } else {
           el('stateOutput').textContent = 'Not yet available';
@@ -402,7 +452,7 @@
     breakdown.forEach(function(b){ rows += '<tr><td>'+b.ratePercent+'%</td><td>'+fmtMoney(b.amountTaxed)+'</td><td>'+fmtMoney(b.taxOwed)+'</td></tr>'; });
     el('taxBreakdownTable').innerHTML = rows; el('taxBreakdownWrap').style.display='block';
   }
-  ['taxYear','taxIncome','taxFilingStatus','taxAdditionalDeductions','taxState','taxPayFrequency','includeFICA'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  ['taxYear','taxIncome','taxFilingStatus','taxAdditionalDeductions','taxChildren','taxWithheld','taxState','taxPayFrequency','includeFICA'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
   el('taxBreakdownBtn').addEventListener('click', function(){
     breakdownVisible = !breakdownVisible;
     el('taxBreakdownBtn').textContent = breakdownVisible ? 'Hide bracket-by-bracket breakdown' : 'Show bracket-by-bracket breakdown';
@@ -410,7 +460,8 @@
   });
   el('taxCopyBtn').addEventListener('click', function(){
     var lines = ['IRS Tax Calculator — myloanmath.com', '', 'Tax year: ' + el('taxYear').value, 'Gross income: ' + el('taxIncome').value, 'Filing status: ' + el('taxFilingStatus').options[el('taxFilingStatus').selectedIndex].text, ''];
-    lines.push('Federal tax owed: ' + el('taxOutput').textContent);
+    lines.push(el('taxOutputLabel').textContent + ': ' + el('taxOutput').textContent);
+    if (el('refundResultBox').style.display !== 'none') lines.push(el('refundLabel').textContent + ': ' + el('refundOutput').textContent);
     el('taxStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
     if (el('stateResultBox').style.display !== 'none') {
       lines.push('');
@@ -456,6 +507,8 @@ if (window.ShareState) ShareState.init({
     'income': 'taxIncome',
     'status': 'taxFilingStatus',
     'deductions': 'taxAdditionalDeductions',
+    'kids': 'taxChildren',
+    'withheld': 'taxWithheld',
     'state': 'taxState',
     'frequency': 'taxPayFrequency',
     'fica': 'includeFICA'
@@ -484,7 +537,9 @@ document.addEventListener('click', function(e){
       var extra=n('taxAdditionalDeductions'); if(isNaN(extra)) extra=0;
       var ty=parseInt(document.getElementById('taxYear').value,10);
       var fed=F.calculateFederalIncomeTax({grossIncome:inc, filingStatus:status, additionalDeductions:extra, taxYear:ty});
-      var parts=[{label:'Federal tax',value:fed.totalTax}];
+      var kids=parseInt(document.getElementById('taxChildren').value,10)||0;
+      var cr=kids>0&&kids<=20?F.calculateChildTaxCredit({taxYear:ty,filingStatus:status,agi:inc,earnedIncome:inc,children:kids,incomeTax:fed.totalTax}):{nonrefundableUsed:0,refundable:0};
+      var parts=[{label:'Federal tax',value:Math.max(0,fed.totalTax-cr.nonrefundableUsed)}];
       var stEl=document.getElementById('taxState');
       if(stEl && stEl.value){
         var s=F.calculateStateTax(stEl.value, fed.taxableIncome, status);
@@ -496,11 +551,11 @@ document.addEventListener('click', function(e){
         if(fi.totalFICA>0) parts.push({label:'FICA',value:fi.totalFICA});
       }
       var taken=parts.reduce(function(a,b){return a+b.value;},0);
-      parts.push({label:'Take-home',value:Math.max(0,inc-taken)});
+      parts.push({label:'Take-home',value:Math.max(0,inc-taken+cr.refundable)});
       box.innerHTML=C.composition(parts,{title:'Where your income goes'});
     }catch(e){ box.innerHTML=''; }
   }
-  ['taxYear','taxIncome','taxFilingStatus','taxAdditionalDeductions','taxState','taxPayFrequency','includeFICA']
+  ['taxYear','taxIncome','taxFilingStatus','taxAdditionalDeductions','taxChildren','taxWithheld','taxState','taxPayFrequency','includeFICA']
     .forEach(function(id){var e=document.getElementById(id); if(!e) return;
       e.addEventListener('input',draw); e.addEventListener('change',draw);});
   draw();
