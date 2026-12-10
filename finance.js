@@ -1338,6 +1338,74 @@ const STATE_WAGE_RULES_2026 = {
       return { tax: Math.max(0, agi - sd) * 0.025, note: `Arizona charges a flat 2.5% on income after its standard deduction, which matches the federal one. The latest amount Arizona has published is $${sd.toLocaleString()} (2025); its 2026 estimated-tax worksheet tells filers to use that figure.` };
     },
   },
+  PA: {
+    source: 'Pennsylvania Department of Revenue: personal income tax rates and PA-40 instructions',
+    compute({ agi }) {
+      return { tax: agi * 0.0307, note: 'Pennsylvania charges a flat 3.07% on compensation with no standard deduction or personal exemption. Pennsylvania does not let you deduct 401(k) contributions, so wages before those contributions are taxed. Local earned income taxes (often 1% or more) and the Tax Forgiveness credit for low incomes are not included.' };
+    },
+  },
+  NC: {
+    source: 'North Carolina Department of Revenue: 2026 withholding instructions and standard deduction',
+    compute({ agi, status }) {
+      const sd = status === 'marriedJointly' ? 25500 : status === 'headOfHousehold' ? 19125 : 12750;
+      return { tax: Math.max(0, agi - sd) * 0.0399, note: `North Carolina charges a flat 3.99% in 2026 on income after its own $${sd.toLocaleString()} standard deduction.` };
+    },
+  },
+  IN: {
+    source: 'Indiana Department of Revenue: rates page (2.95% for 2026) and IT-40 instructions (personal exemptions)',
+    compute({ agi, status }) {
+      const exemption = status === 'marriedJointly' ? 2000 : 1000;
+      return { tax: Math.max(0, agi - exemption) * 0.0295, note: `Indiana charges a flat 2.95% in 2026 on income after a $1,000 personal exemption per person ($${exemption.toLocaleString()} here); it has no standard deduction. Dependent exemptions and Indiana's county income tax (roughly 1% to 3%, depending on the county) are not included.` };
+    },
+  },
+  MI: {
+    source: 'Michigan Department of Treasury: 2026 rate announcement and 2026 withholding guide (Form 446)',
+    compute({ agi, status }) {
+      const exemption = 5900 * (status === 'marriedJointly' ? 2 : 1);
+      return { tax: Math.max(0, agi - exemption) * 0.0425, note: `Michigan charges a flat 4.25% in 2026 on income after a $5,900 personal exemption per person ($${exemption.toLocaleString()} here). Dependent exemptions and city income taxes (Detroit 2.4% for residents, other cities usually 1%) are not included.` };
+    },
+  },
+  GA: {
+    source: 'Georgia Department of Revenue: 2026 income tax changes and 2026 Employer\'s Withholding Tax Guide',
+    compute({ agi, status }) {
+      const sd = status === 'marriedJointly' ? 30000 : 15000;
+      return { tax: Math.max(0, agi - sd) * 0.0499, note: `Georgia charges a flat 4.99% in 2026 on income after its $${sd.toLocaleString()} standard deduction (raised for 2026). The $5,000-per-dependent deduction is not included.` };
+    },
+  },
+  VA: {
+    source: 'Virginia Department of Taxation: deductions page, New Virginia Tax Laws, and 2026 Form 760 instructions',
+    compute({ agi, status }) {
+      const joint = status === 'marriedJointly';
+      const sd = joint ? 17500 : 8750, exemptions = 930 * (joint ? 2 : 1);
+      const ti = Math.max(0, agi - sd - exemptions);
+      return { tax: bracketTax(ti, STATE_TAX_2026.VA.brackets), note: `Virginia taxes income after its $${sd.toLocaleString()} standard deduction and a $930 personal exemption per person, using rates from 2% up to 5.75% above $17,000 (the same brackets for every filing status). Dependent exemptions are not included.` };
+    },
+  },
+  KY: {
+    source: 'Kentucky Department of Revenue: 2026 standard deduction announcement and TY2026 e-file handbook (3.5%)',
+    compute({ agi }) {
+      return { tax: Math.max(0, agi - 3360) * 0.035, note: 'Kentucky charges a flat 3.5% in 2026 on income after its $3,360 standard deduction (one deduction is used here; married couples who file separately on a combined return can each take one). City and county occupational license taxes, common in Kentucky, are not included.' };
+    },
+  },
+  OH: {
+    source: 'Ohio Department of Taxation: 2026 IT 1040 instructions (draft, subject to change until January 2027)',
+    compute({ agi, status }) {
+      const n = status === 'marriedJointly' ? 2 : 1;
+      const per = agi >= 500000 ? 0 : agi > 80000 ? 1900 : agi > 40000 ? 2150 : 2400;
+      const exemptions = per * n;
+      const ti = Math.max(0, agi - exemptions);
+      let tax = ti > 26050 ? 332 + (ti - 26050) * 0.0275 : 0;
+      const exemptionCredit = ti < 30000 ? 20 * n : 0;
+      tax = Math.max(0, tax - exemptionCredit);
+      let jointCredit = 0;
+      if (n === 2 && agi < 500000) {
+        const pct = ti <= 25000 ? 0.2 : ti <= 50000 ? 0.15 : ti <= 75000 ? 0.1 : 0.05;
+        jointCredit = Math.min(650, tax * pct);
+        tax -= jointCredit;
+      }
+      return { tax, note: `Ohio taxes income after a $${per.toLocaleString()} personal exemption per person (it depends on income): nothing on the first $26,050, then $332 plus 2.75% above that in 2026${exemptionCredit ? `, less a $${exemptionCredit} exemption credit` : ''}${jointCredit ? `, less the joint filing credit (assuming both spouses have at least $500 of wages)` : ''}. Based on Ohio's draft 2026 instructions. School district and municipal income taxes (often 1% to 2.5%) are not included.` };
+    },
+  },
 };
 
 /**

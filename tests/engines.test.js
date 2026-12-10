@@ -269,8 +269,8 @@ test('Arizona: 2.5% × ($100,000 − $15,750) = $2,106.25', () => {
 });
 test('no-income-tax states stay at zero with the wage-based method; unverified states are flagged approximate', () => {
   for (const s of ['TX', 'FL', 'WA', 'TN', 'NH']) assert.equal(wage(s), 0, s);
-  const pa = F.calculateStateTax('PA', 83900, 'single', { grossIncome: 100000 });
-  assert.equal(pa.method, 'federal-taxable-approximation');
+  const co = F.calculateStateTax('CO', 83900, 'single', { grossIncome: 100000 });
+  assert.equal(co.method, 'federal-taxable-approximation');
 });
 
 // New York tax benefit recapture, single filer, 2026 IT-2105-I worksheets.
@@ -286,4 +286,39 @@ test('New York recapture: $250,000 uses worksheet 2 = regular + $567 + $2,047 ×
 });
 test('New York below $107,650 has no recapture', () => {
   assert.equal(F.calculateStateTax('NY', 0, 'single', { grossIncome: 100000 }).stateTax, 4859.75);
+});
+
+// Eight more states on their own 2026 base (hand-computed from each state's published rules).
+const own = (st, inc, s = 'single') => F.calculateStateTax(st, 0, s, { grossIncome: inc });
+test('Pennsylvania: flat 3.07% of wages, no deduction', () => {
+  assert.equal(own('PA', 100000).stateTax, 3070);
+  assert.equal(own('PA', 100000).method, 'state-rules-2026');
+});
+test('North Carolina: 3.99% after $12,750 / $25,500 standard deduction', () => {
+  near(own('NC', 100000).stateTax, 87250 * 0.0399, 0.01);
+  near(own('NC', 100000, 'marriedJointly').stateTax, 74500 * 0.0399, 0.01);
+});
+test('Indiana: 2.95% after $1,000 per person', () => {
+  near(own('IN', 100000).stateTax, 99000 * 0.0295, 0.01);
+  near(own('IN', 100000, 'marriedJointly').stateTax, 98000 * 0.0295, 0.01);
+});
+test('Michigan: 4.25% after $5,900 per person', () => {
+  near(own('MI', 100000).stateTax, 94100 * 0.0425, 0.01);
+});
+test('Georgia: 4.99% after $15,000 / $30,000', () => {
+  near(own('GA', 100000).stateTax, 85000 * 0.0499, 0.01);
+  near(own('GA', 100000, 'marriedJointly').stateTax, 70000 * 0.0499, 0.01);
+});
+test('Virginia: $8,750 deduction + $930 exemption, 2%–5.75% brackets', () => {
+  near(own('VA', 100000).stateTax, 60 + 60 + 600 + 73320 * 0.0575, 0.01);
+});
+test('Kentucky: 3.5% after $3,360', () => {
+  near(own('KY', 100000).stateTax, 96640 * 0.035, 0.01);
+});
+test('Ohio: $332 + 2.75% above $26,050 after the income-based exemption', () => {
+  near(own('OH', 100000).stateTax, 332 + (98100 - 26050) * 0.0275, 0.01);
+  near(own('OH', 30000).stateTax, 332 + (27600 - 26050) * 0.0275 - 20, 0.01); // $2,400 exemption, $20 credit
+  near(own('OH', 20000).stateTax, 0, 0.001);
+  const j = 332 + (96200 - 26050) * 0.0275;
+  near(own('OH', 100000, 'marriedJointly').stateTax, j * 0.95, 0.01); // 5% joint filing credit
 });
