@@ -1387,6 +1387,32 @@ const STATE_WAGE_RULES_2026 = {
       return { tax: Math.max(0, agi - 3360) * 0.035, note: 'Kentucky charges a flat 3.5% in 2026 on income after its $3,360 standard deduction (one deduction is used here; married couples who file separately on a combined return can each take one). City and county occupational license taxes, common in Kentucky, are not included.' };
     },
   },
+  NJ: {
+    source: 'New Jersey Division of Taxation: NJ-1040 tax rate schedules (2020 and after) and exemptions page',
+    compute({ agi, status }) {
+      const st = STATE_TAX_2026.NJ, s2 = st.bracketsByStatus[status] ? status : 'single';
+      const exemption = status === 'marriedJointly' ? 2000 : 1000;
+      const ti = Math.max(0, agi - exemption);
+      return { tax: bracketTax(ti, st.bracketsByStatus[s2]), note: `New Jersey has no standard deduction: it taxes income after a $1,000 personal exemption per person (${exemption.toLocaleString()} here), at rates from 1.4% to 10.75${s2 === 'single' || s2 === 'marriedSeparately' ? '% (single schedule)' : '% (joint and head-of-household schedule)'}. Dependent exemptions ($1,500 each) are not included.` };
+    },
+  },
+  MN: {
+    source: 'Minnesota Department of Revenue: 2026 brackets and standard deduction (press release, December 16, 2025) and 2026 inflation-adjusted amounts',
+    compute({ agi, status }) {
+      const st = STATE_TAX_2026.MN, s2 = st.bracketsByStatus[status] ? status : 'single';
+      const sd = st.standardDeduction[s2];
+      const limit = s2 === 'marriedSeparately' ? 122200 : 244400;
+      const ti = Math.max(0, agi - sd);
+      const over = agi > limit;
+      return { tax: bracketTax(ti, st.bracketsByStatus[s2]), note: `Minnesota taxes income after its own ${sd.toLocaleString()} standard deduction (2026), using its 2026 brackets from 5.35% to 9.85%.${over ? ` Above ${limit.toLocaleString()} of income Minnesota reduces the standard deduction; that reduction isn't modeled yet, so this figure may be somewhat low.` : ''} The $5,300 dependent exemption is not included.` };
+    },
+  },
+  CO: {
+    source: 'Colorado Department of Revenue: Individual Income Tax Guide (flat 4.40% of federal taxable income)',
+    compute({ federalTaxable }) {
+      return { tax: Math.max(0, federalTaxable || 0) * 0.044, note: 'Colorado starts from federal taxable income (after the federal standard deduction) and applies a flat 4.40%. Colorado additions and subtractions, such as the pension and Social Security subtraction, and Denver and Aurora occupational privilege taxes are not included.' };
+    },
+  },
   OH: {
     source: 'Ohio Department of Taxation: 2026 IT 1040 instructions (draft, subject to change until January 2027)',
     compute({ agi, status }) {
@@ -1421,7 +1447,7 @@ function calculateStateTax(stateCode, taxableIncome, filingStatus, opts) {
   const agi = opts && Number.isFinite(opts.grossIncome) ? opts.grossIncome : null;
   if (rule && agi !== null) {
     if (!(agi >= 0)) throw new Error('Income cannot be negative.');
-    const r = rule.compute({ agi, status: filingStatus, federalIncomeTax: opts.federalIncomeTax, ficaPaid: opts.ficaPaid });
+    const r = rule.compute({ agi, status: filingStatus, federalIncomeTax: opts.federalIncomeTax, ficaPaid: opts.ficaPaid, federalTaxable: taxableIncome });
     return { stateName: STATE_TAX_2026[stateCode].name, stateTax: round2(r.tax), available: true, note: r.note, method: 'state-rules-2026', source: rule.source };
   }
   const res = calculateStateTaxFromFederalTaxable(stateCode, taxableIncome, filingStatus);

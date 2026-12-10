@@ -269,7 +269,7 @@ test('Arizona: 2.5% × ($100,000 − $15,750) = $2,106.25', () => {
 });
 test('no-income-tax states stay at zero with the wage-based method; unverified states are flagged approximate', () => {
   for (const s of ['TX', 'FL', 'WA', 'TN', 'NH']) assert.equal(wage(s), 0, s);
-  const co = F.calculateStateTax('CO', 83900, 'single', { grossIncome: 100000 });
+  const co = F.calculateStateTax('WI', 83900, 'single', { grossIncome: 100000 });
   assert.equal(co.method, 'federal-taxable-approximation');
 });
 
@@ -321,4 +321,16 @@ test('Ohio: $332 + 2.75% above $26,050 after the income-based exemption', () => 
   near(own('OH', 20000).stateTax, 0, 0.001);
   const j = 332 + (96200 - 26050) * 0.0275;
   near(own('OH', 100000, 'marriedJointly').stateTax, j * 0.95, 0.01); // 5% joint filing credit
+});
+test('New Jersey: $1,000 exemption, NJ-1040 Table A (single) and Table B (joint)', () => {
+  near(own('NJ', 100000).stateTax, 99000 * 0.0637 - 2126.25, 0.01);
+  near(own('NJ', 100000, 'marriedJointly').stateTax, 98000 * 0.05525 - 2775, 0.01);
+});
+test('Minnesota: own $15,300 deduction and 2026 brackets; deduction phase-down flagged, not guessed', () => {
+  near(own('MN', 100000).stateTax, 33310 * 0.0535 + (84700 - 33310) * 0.068, 0.01);
+  assert.match(own('MN', 300000).note, /isn't modeled yet/);
+});
+test('Colorado: 4.4% of federal taxable income', () => {
+  near(F.calculateStateTax('CO', 83900, 'single', { grossIncome: 100000 }).stateTax, 83900 * 0.044, 0.01);
+  assert.equal(F.calculateStateTax('CO', 83900, 'single', { grossIncome: 100000 }).method, 'state-rules-2026');
 });
