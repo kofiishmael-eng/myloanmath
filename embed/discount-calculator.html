@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Discount Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/discount-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="discPrice" data-help="The original price before any discount.">Original price</label><input type="text" id="discPrice" value="100" inputmode="decimal"></div>
+    <div class="field"><label for="discPercent" data-help="The advertised discount percentage.">Discount (%)</label><input type="text" id="discPercent" value="20" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="discSecondPercent" data-help="A second discount applied after the first. Two discounts do not add — 20% then 10% is an effective 28%, not 30%.">Additional discount, stacked (%, optional)</label><input type="text" id="discSecondPercent" value="0" inputmode="decimal"></div>
+  </div>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Sale price</div>
+    <div class="result-text" id="discOutput">-</div>
+    <div class="stat-grid" id="discStats"></div>
+    <div id="toolChart"></div>
+  </div>
+  <p class="note" id="discStackNote"></p>
+  <div class="actions"><button class="action" id="discCopyBtn" type="button">Copy result</button><button class="action" id="discShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+</div>
+
+<div class="card">
+  <h2 style="font-family:var(--font-display);font-size:18px;margin:0 0 14px;">Or work backward: find the discount</h2>
+  <div class="row">
+    <div class="field"><label for="revOriginal" data-help="The price before the sale, when you want to work out what percentage off it actually was.">Original price</label><input type="text" id="revOriginal" value="80" inputmode="decimal"></div>
+    <div class="field"><label for="revSale" data-help="The price you actually paid or were quoted.">Sale price</label><input type="text" id="revSale" value="60" inputmode="decimal"></div>
+  </div>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Discount</div>
+    <div class="result-text" id="revOutput">-</div>
+  </div>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("discount-calculator.html", "Discount Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var lastResult = null;
+
+  function compute(){
+    var price = parseNum(el('discPrice').value);
+    var pct = parseNum(el('discPercent').value);
+    var pct2 = parseNum(el('discSecondPercent').value);
+    var out = el('discOutput'); var stats = el('discStats'); var note = el('discStackNote');
+    try {
+      if ([price, pct, pct2].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
+      var r = mod.calculateDiscount({ originalPrice: price, discountPercent: pct, secondDiscountPercent: pct2 });
+      lastResult = r;
+      out.textContent = fmtMoney(r.finalPrice); out.classList.remove('error');
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Amount saved</div><div class="stat-value">' + fmtMoney(r.amountSaved) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Effective discount</div><div class="stat-value">' + r.effectiveDiscountPercent + '%</div></div>';
+      if (pct2 > 0) {
+        note.textContent = 'Two stacked discounts of ' + pct + '% and ' + pct2 + '% combine to ' + r.effectiveDiscountPercent + '% off — not ' + r.naiveAddedPercent + '% as simple addition would suggest, since the second discount applies to the already-reduced price.';
+      } else {
+        note.textContent = '';
+      }
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; note.textContent=''; lastResult = null;
+    }
+  }
+
+  function computeReverse(){
+    var orig = parseNum(el('revOriginal').value);
+    var sale = parseNum(el('revSale').value);
+    var out = el('revOutput');
+    try {
+      if ([orig, sale].some(isNaN)) throw new Error('Enter valid numbers for both prices.');
+      var r = mod.findDiscountPercent({ originalPrice: orig, salePrice: sale });
+      out.textContent = r.discountPercent + '% off (saved ' + fmtMoney(r.amountSaved) + ')';
+      out.classList.remove('error');
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error');
+    }
+  }
+
+  ['discPrice','discPercent','discSecondPercent'].forEach(function(id){ el(id).addEventListener('input', compute); });
+  ['revOriginal','revSale'].forEach(function(id){ el(id).addEventListener('input', computeReverse); });
+  el('discCopyBtn').addEventListener('click', function(){
+    if (!lastResult) return;
+    var lines = ['Discount Calculator — myloanmath.com', '', 'Original price: ' + el('discPrice').value, 'Discount: ' + el('discPercent').value + '%', ''];
+    lines.push('Sale price: ' + el('discOutput').textContent);
+    el('discStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
+    copyToClipboard(lines.join('\n'), el('discCopyBtn'));
+  });
+  compute();
+  computeReverse();
+})();
+function copyToClipboard(text, btn){
+  function showCopied(){ btn.textContent='Copied!'; setTimeout(function(){ btn.textContent='Copy result'; }, 1800); }
+  function showFailed(){ btn.textContent='Copy failed — try manually'; setTimeout(function(){ btn.textContent='Copy result'; }, 2200); }
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showCopied).catch(function(){ try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); } });
+  } else {
+    try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); }
+  }
+}
+</script>
+<script>
+// Shareable / bookmarkable scenario. Runs after the calculator above has
+// registered its listeners, so applying URL values recalculates the page.
+if (window.ShareState) ShareState.init({
+  buttonId: 'discShareBtn',
+  fields: {
+    'price': 'discPrice',
+    'percent': 'discPercent',
+    'second': 'discSecondPercent',
+    'original': 'revOriginal',
+    'sale': 'revSale'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// What you pay against what you save.
+(function(){
+  var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
+  if (!F || !C || !box) return;
+  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+  function draw(){
+    try{
+      var p=n('discPrice'), d=n('discPercent'), d2=n('discSecondPercent');
+      if([p,d].some(isNaN)) throw 0;
+      var after=p*(1-d/100); if(!isNaN(d2)&&d2>0) after*=(1-d2/100);
+      box.innerHTML = C.composition([{label:'You pay',value:after},
+        {label:'You save',value:Math.max(0,p-after)}],{title:'Price breakdown'});
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['discPrice', 'discPercent', 'discSecondPercent'].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',draw); e.addEventListener('change',draw);
+  });
+  draw();
+})();
+</script>
+<div class="embed-bar">
+  <a href="../discount-calculator.html" target="_blank" rel="noopener">Discount Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Debt Payoff Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/debt-payoff-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="debtBalance" data-help="What you currently owe on the card or loan.">Current balance</label><input type="text" id="debtBalance" value="5000" inputmode="decimal"></div>
+    <div class="field"><label for="debtRate" data-help="The annual rate on the balance. Cash advances and balance transfers usually carry their own higher rates on the same account.">Annual interest rate / APR (%)</label><input type="text" id="debtRate" value="22.99" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="debtPayment" data-help="What you will actually pay each month. Paying a fixed amount rather than the shrinking minimum is what clears the debt.">Your monthly payment</label><input type="text" id="debtPayment" value="200" inputmode="decimal"></div>
+  </div>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Time to pay off</div>
+    <div class="result-text" id="debtOutput">-</div>
+    <div class="stat-grid" id="debtStats"></div>
+  </div>
+  <div id="debtScheduleChart" style="display:none; margin:16px 0;"></div>
+  <div class="actions"><button class="action" id="debtCopyBtn" type="button">Copy result</button><button class="action" id="debtShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button><button class="action" id="csvBtn" type="button">Download CSV</button></div>
+  <p class="note">Assumes no new charges are added to the balance and every payment is made on time. Uses the standard amortization formula, the same math credit card issuers use.</p>
+</div>
+
+<div class="card" style="background:var(--brass-soft); border-color:var(--brass); border-left:3px solid var(--brass);">
+  <div class="result-label" style="color:var(--brass);">The minimum payment trap</div>
+  <div id="minPaymentBox">
+    <p class="note" id="minPaymentText" style="margin-top:6px;"></p>
+  </div>
+</div>
+
+<div class="card" id="trackingCard">
+  <div class="result-label" style="color:var(--accent);">Track your progress</div>
+  <div id="trackingSetup">
+    <p class="note" style="margin-top:6px; margin-bottom:14px;">Save this plan to check your progress against it later — nothing leaves your browser, it's stored only on this device.</p>
+    <button class="action" id="savePlanBtn" type="button">Save this plan</button>
+  </div>
+  <div id="trackingActive" style="display:none;">
+    <div class="stat-grid" id="trackingStats" style="margin-bottom:14px;"></div>
+    <div class="row">
+      <div class="field"><label for="actualBalance" data-help="Your real balance today, if you want to check progress against the plan. Leave blank to skip the comparison.">Your actual current balance</label><input type="text" id="actualBalance" inputmode="decimal" placeholder="Enter what you owe today"></div>
+    </div>
+    <p class="note" id="trackingResult" style="margin-top:8px;"></p>
+    <div class="actions" style="margin-top:10px;">
+      <button class="action" id="clearPlanBtn" type="button">Clear saved plan</button>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("debt-payoff-calculator.html", "Debt Payoff Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var lastResult = null;
+
+  function compute(){
+    var balance = parseNum(el('debtBalance').value);
+    var rate = parseNum(el('debtRate').value);
+    var payment = parseNum(el('debtPayment').value);
+    var out = el('debtOutput'); var stats = el('debtStats');
+    var minBox = el('minPaymentText');
+    try {
+      if ([balance, rate, payment].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
+      var r = mod.monthsToPayoff({ balance: balance, annualRatePercent: rate, monthlyPayment: payment });
+      lastResult = r;
+      var yearsPart = Math.floor(r.months / 12);
+      var monthsPart = r.months % 12;
+      var timeLabel = (yearsPart > 0 ? yearsPart + (yearsPart === 1 ? ' year' : ' years') + (monthsPart > 0 ? ', ' : '') : '') + (monthsPart > 0 ? monthsPart + (monthsPart === 1 ? ' month' : ' months') : (yearsPart === 0 ? '0 months' : ''));
+      out.textContent = timeLabel; out.classList.remove('error');
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Total months</div><div class="stat-value">' + r.months + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Total interest paid</div><div class="stat-value">' + fmtMoney(r.totalInterest) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Total paid overall</div><div class="stat-value">' + fmtMoney(r.totalPaid) + '</div></div>';
+
+      // Minimum payment comparison
+      var minPayment = mod.typicalMinimumPayment(balance);
+      try {
+        var minResult = mod.monthsToPayoff({ balance: balance, annualRatePercent: rate, monthlyPayment: minPayment });
+        var minYears = Math.floor(minResult.months / 12);
+        var minMonthsPart = minResult.months % 12;
+        var minTimeLabel = (minYears > 0 ? minYears + (minYears === 1 ? ' year' : ' years') + (minMonthsPart > 0 ? ', ' : '') : '') + (minMonthsPart > 0 ? minMonthsPart + (minMonthsPart === 1 ? ' month' : ' months') : (minYears === 0 ? '0 months' : ''));
+        minBox.innerHTML = 'A typical minimum payment on this balance would be around <strong>' + fmtMoney(minPayment) + '/month</strong>. At that rate, payoff would take <strong>' + minTimeLabel + '</strong> and cost <strong>' + fmtMoney(minResult.totalInterest) + '</strong> in total interest — compared to ' + timeLabel + ' and ' + fmtMoney(r.totalInterest) + ' at your entered payment of ' + fmtMoney(payment) + '/month.';
+        renderPayoffChart(r.monthlySchedule, minResult.monthlySchedule, balance);
+      } catch(minErr) {
+        minBox.innerHTML = 'A typical minimum payment on this balance would be around <strong>' + fmtMoney(minPayment) + '/month</strong> — but at this interest rate, even that amount ' + minErr.message.charAt(0).toLowerCase() + minErr.message.slice(1);
+        renderPayoffChart(r.monthlySchedule, null, balance);
+      }
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; lastResult = null;
+      minBox.innerHTML = '';
+      if (el('debtScheduleChart')) el('debtScheduleChart').style.display='none';
+    }
+  }
+  function renderPayoffChart(userSchedule, minSchedule, startingBalance){
+    var container = el('debtScheduleChart');
+    if (!container) return;
+    var w = 640, h = 240, padL = 60, padB = 30, padT = 16, padR = 16;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+    var maxMonths = Math.max(userSchedule[userSchedule.length-1].month, minSchedule ? minSchedule[minSchedule.length-1].month : 0);
+    var maxVal = startingBalance;
+    function pathFor(schedule, color){
+      var pts = schedule.map(function(pt){
+        var x = padL + (pt.month / maxMonths) * plotW;
+        var y = padT + plotH - (pt.remainingBalance / maxVal) * plotH;
+        return x + ',' + y;
+      });
+      return '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="2.5"/>';
+    }
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:auto; font-family:var(--font-mono);" role="img" aria-label="Balance over time comparison">';
+    for (var g = 0; g <= 4; g++) {
+      var val = maxVal * (g / 4);
+      var y = padT + plotH - (plotH * (g / 4));
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="var(--ink-soft)">' + fmtMoney(val).split('.')[0] + '</text>';
+    }
+    if (minSchedule) svg += pathFor(minSchedule, 'var(--brass)');
+    svg += pathFor(userSchedule, 'var(--accent)');
+    // X axis labels at a few points
+    [0, 0.25, 0.5, 0.75, 1].forEach(function(frac){
+      var month = Math.round(maxMonths * frac);
+      var x = padL + frac * plotW;
+      svg += '<text x="' + x + '" y="' + (h - padB + 14) + '" text-anchor="middle" font-size="9" fill="var(--ink-soft)">mo ' + month + '</text>';
+    });
+    svg += '</svg>';
+    var legend = '<div style="display:flex; gap:16px; font-size:12px; color:var(--ink-soft); margin-top:6px;">' +
+      '<span><span style="display:inline-block;width:10px;height:10px;background:var(--accent);border-radius:2px;margin-right:5px;"></span>Your payment</span>';
+    if (minSchedule) legend += '<span><span style="display:inline-block;width:10px;height:10px;background:var(--brass);border-radius:2px;margin-right:5px;"></span>Typical minimum payment</span>';
+    legend += '</div>';
+    container.innerHTML = '<div class="result-label" style="margin-bottom:8px;">Balance over time' + (minSchedule ? ' — your payment vs. the minimum' : '') + '</div>' + svg + legend;
+    container.style.display = 'block';
+  }
+  ['debtBalance','debtRate','debtPayment'].forEach(function(id){ el(id).addEventListener('input', compute); });
+  el('debtCopyBtn').addEventListener('click', function(){
+    if (!lastResult) return;
+    var lines = ['Debt Payoff Calculator — myloanmath.com', '', 'Balance: ' + el('debtBalance').value, 'APR: ' + el('debtRate').value + '%', 'Monthly payment: ' + el('debtPayment').value, ''];
+    lines.push('Time to pay off: ' + el('debtOutput').textContent);
+    el('debtStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
+    copyToClipboard(lines.join('\n'), el('debtCopyBtn'));
+  });
+
+  var STORAGE_KEY = 'myloanmath_debt_plan';
+  function loadPlan(){
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch(e) { return null; }
+  }
+  function savePlan(plan){
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(plan)); return true; }
+    catch(e) { return false; }
+  }
+  function clearPlan(){
+    try { localStorage.removeItem(STORAGE_KEY); } catch(e) {}
+  }
+  function monthsElapsed(startDateStr){
+    var start = new Date(startDateStr);
+    var now = new Date();
+    var months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
+    return Math.max(0, months);
+  }
+  function renderTrackingView(){
+    var plan = loadPlan();
+    if (!plan) {
+      el('trackingSetup').style.display = 'block';
+      el('trackingActive').style.display = 'none';
+      return;
+    }
+    el('trackingSetup').style.display = 'none';
+    el('trackingActive').style.display = 'block';
+    var elapsed = monthsElapsed(plan.startDate);
+    var schedule;
+    try {
+      schedule = mod.monthsToPayoff({ balance: plan.balance, annualRatePercent: plan.rate, monthlyPayment: plan.monthlyPayment }).monthlySchedule;
+    } catch(e) { schedule = null; }
+    var expectedEntry = schedule ? (schedule[Math.min(elapsed, schedule.length - 1)]) : null;
+    var expectedBalance = expectedEntry ? expectedEntry.remainingBalance : null;
+    el('trackingStats').innerHTML =
+      '<div class="stat"><div class="stat-label">Plan started</div><div class="stat-value">' + new Date(plan.startDate).toLocaleDateString() + '</div></div>' +
+      '<div class="stat"><div class="stat-label">Months since start</div><div class="stat-value">' + elapsed + '</div></div>' +
+      '<div class="stat"><div class="stat-label">Expected balance today</div><div class="stat-value">' + (expectedBalance !== null ? fmtMoney(expectedBalance) : '—') + '</div></div>';
+
+    function updateComparison(){
+      var actual = parseNum(el('actualBalance').value);
+      var resultEl = el('trackingResult');
+      if (isNaN(actual) || expectedBalance === null) { resultEl.textContent = ''; return; }
+      var diff = expectedBalance - actual;
+      if (Math.abs(diff) < 0.5) {
+        resultEl.textContent = 'You are exactly on schedule.';
+      } else if (diff > 0) {
+        resultEl.innerHTML = 'You are <strong style="color:var(--accent);">' + fmtMoney(diff) + ' ahead of schedule</strong> — your actual balance is lower than the original plan projected for this point.';
+      } else {
+        resultEl.innerHTML = 'You are <strong style="color:var(--error);">' + fmtMoney(Math.abs(diff)) + ' behind schedule</strong> — your actual balance is higher than the original plan projected for this point.';
+      }
+    }
+    el('actualBalance').removeEventListener('input', updateComparison);
+    el('actualBalance').addEventListener('input', updateComparison);
+  }
+  el('savePlanBtn').addEventListener('click', function(){
+    if (!lastResult) { return; }
+    var balance = parseNum(el('debtBalance').value);
+    var rate = parseNum(el('debtRate').value);
+    var payment = parseNum(el('debtPayment').value);
+    if ([balance, rate, payment].some(isNaN)) return;
+    savePlan({ balance: balance, rate: rate, monthlyPayment: payment, startDate: new Date().toISOString() });
+    renderTrackingView();
+  });
+  el('clearPlanBtn').addEventListener('click', function(){
+    clearPlan();
+    renderTrackingView();
+  });
+  renderTrackingView();
+  compute();
+})();
+function copyToClipboard(text, btn){
+  function showCopied(){ btn.textContent='Copied!'; setTimeout(function(){ btn.textContent='Copy result'; }, 1800); }
+  function showFailed(){ btn.textContent='Copy failed — try manually'; setTimeout(function(){ btn.textContent='Copy result'; }, 2200); }
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showCopied).catch(function(){ try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); } });
+  } else {
+    try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); }
+  }
+}
+</script>
+<script>
+// Shareable / bookmarkable scenario. Runs after the calculator above has
+// registered its listeners, so applying URL values recalculates the page.
+if (window.ShareState) ShareState.init({
+  buttonId: 'debtShareBtn',
+  fields: {
+    'balance': 'debtBalance',
+    'rate': 'debtRate',
+    'payment': 'debtPayment'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// CSV export. Rows are built from the engine at click time so the file always
+// matches the current inputs, and carries full precision rather than the
+// rounded strings shown on screen.
+(function(){
+  var F=window.FinanceTools, X=window.CsvExport;
+  if(!F||!X) return;
+  function n(id){var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function v(id){var e=document.getElementById(id); return e?e.value:'';}
+  X.attach('csvBtn', 'debt-payoff-schedule', function(){
+    var b=n('debtBalance'), r=n('debtRate'), p=n('debtPayment');
+    if([b,r,p].some(isNaN)) throw new Error('bad input');
+    var res=F.monthsToPayoff({balance:b, annualRatePercent:r, monthlyPayment:p});
+    var rows=[['Month','Interest','Principal','Remaining balance']];
+    var bal=b, mr=r/100/12;
+    for(var m=1;m<=res.months;m++){
+      var i=bal*mr, pr=Math.min(p-i, bal);
+      bal=Math.max(0, bal-pr);
+      rows.push([m, Math.round(i*100)/100, Math.round(pr*100)/100, Math.round(bal*100)/100]);
+    }
+    return { rows: rows, meta: ['Debt payoff schedule - myloanmath.com','Balance: '+b,'Rate: '+r+'%',
+      'Monthly payment: '+p,'Months to clear: '+res.months,'Total interest: '+res.totalInterest]};
+  });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../debt-payoff-calculator.html" target="_blank" rel="noopener">Debt Payoff Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

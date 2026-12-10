@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Canada Federal Income Tax Calculator (CRA, 2026) &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/canada-tax-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="tax-year-badge">
+  <span class="dot"></span>
+  <span><strong>Tax year 2026</strong> (CRA federal brackets, 2.0% indexation) &middot; Figures last verified July 19, 2026. Tax brackets change annually — always confirm current figures for filing.</span>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="craIncome" data-help="Gross annual income before deductions, in Canadian dollars.">Gross annual income (CAD)</label><input type="text" id="craIncome" value="75000" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="craAdditionalDeductions" data-help="Deductions beyond the basic personal amount, such as RRSP contributions.">Additional deductions (RRSP contributions, etc.)</label><input type="text" id="craAdditionalDeductions" value="0" inputmode="decimal"></div>
+    <div class="field" style="max-width:260px;"><label for="craProvince" data-help="Your province or territory. Provincial rates vary considerably and are charged on top of federal tax.">Province / territory (optional)</label>
+      <select id="craProvince">
+        <option value="">— Federal only —</option>
+      </select>
+    </div>
+  </div>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Estimated federal tax owed</div>
+    <div class="result-text" id="craOutput">-</div>
+    <div class="stat-grid" id="craStats"></div>
+  </div>
+  <div class="result" id="provinceResultBox" style="display:none;">
+    <div class="result-label" id="provinceResultLabel">Estimated provincial tax owed</div>
+    <div class="result-text" id="provinceOutput">-</div>
+    <p class="note" id="provinceNote"></p>
+  </div>
+  <div class="result" id="combinedResultBox" style="display:none; background:var(--accent); border-color:var(--accent);">
+    <div class="result-label" style="color:#fff;">Estimated total tax (federal + provincial)</div>
+    <div class="result-text" id="combinedOutput" style="color:#fff;">-</div>
+  </div>
+
+  <div class="row" style="margin-top:20px;">
+    <div class="field" style="max-width:220px;">
+      <label for="craPayFrequency" data-help="How often you are paid. Affects only how the annual figures are split.">Also break it down by</label>
+      <select id="craPayFrequency">
+        <option value="52">Weekly</option>
+        <option value="26" selected>Biweekly</option>
+        <option value="12">Monthly</option>
+      </select>
+    </div>
+  </div>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" id="includeCPPEI" aria-label="Include CPP and EI contributions"> Also subtract CPP &amp; EI for a real paycheque estimate</label>
+  </div>
+  <div class="result" id="cppEiResultBox" style="display:none;">
+    <div class="result-label">Estimated payroll deductions (CPP + EI)</div>
+    <div class="result-text" id="cppEiOutput">-</div>
+    <div class="stat-grid" id="cppEiStats"></div>
+    <p class="note" id="cppEiNote"></p>
+  </div>
+  <div class="result" style="background:var(--brass-soft); border-color:var(--brass); border-left:3px solid var(--brass);">
+    <div class="result-label" style="color:var(--brass);" id="netAnnualLabel">Net income — full year</div>
+    <div class="result-text" id="netAnnualOutput">-</div>
+    <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--brass);">
+      <div class="result-label" style="color:var(--brass);" id="netPayLabel">Net income — biweekly</div>
+      <div class="result-text" id="netPayOutput" style="font-size:16px;">-</div>
+    </div>
+    <p class="note" id="netPayNote"></p>
+  </div>
+  <div id="toolChart"></div>
+
+  <div class="actions"><button class="action" id="craBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="craCopyBtn" type="button">Copy result</button><button class="action" id="craShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <div class="schedule-wrap" id="craBreakdownWrap" style="display:none;"><table class="schedule-table" id="craBreakdownTable"></table></div>
+  <p class="note" id="craPhaseOutNote"></p>
+  <p class="note">Federal tax only — does not include provincial/territorial tax (which stacks on top and varies by province), CPP, or EI. Figures use 2026 CRA federal brackets and Basic Personal Amount. For your actual filing, consult a CPA or tax professional — this is an estimate, not tax advice.</p>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("canada-tax-calculator.html", "Tax Calculator (Canada - CRA)");</script>
+
+<script>
+
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var breakdownVisible = false;
+
+  // Populate province dropdown alphabetically
+  var provinceSelect = el('craProvince');
+  Object.keys(mod.PROVINCE_TAX_2026).sort(function(a,b){
+    return mod.PROVINCE_TAX_2026[a].name.localeCompare(mod.PROVINCE_TAX_2026[b].name);
+  }).forEach(function(code){
+    var opt = document.createElement('option');
+    opt.value = code;
+    var p = mod.PROVINCE_TAX_2026[code];
+    opt.textContent = p.name + (p.type === 'pending' ? ' (coming soon)' : '');
+    provinceSelect.appendChild(opt);
+  });
+
+  function compute(){
+    var income = parseNum(el('craIncome').value);
+    var extra = parseNum(el('craAdditionalDeductions').value);
+    var provinceCode = el('craProvince').value;
+    var out = el('craOutput'); var stats = el('craStats'); var note = el('craPhaseOutNote');
+    try {
+      if (isNaN(income) || isNaN(extra)) throw new Error('Enter valid numbers for income and deductions.');
+      var r = mod.calculateFederalIncomeTaxCRA({ grossIncome: income, additionalDeductions: extra, applyQuebecAbatement: provinceCode === 'QC' });
+      out.textContent = fmtMoney(r.netTax); out.classList.remove('error');
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Taxable income</div><div class="stat-value">' + fmtMoney(r.taxableIncome) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Effective rate</div><div class="stat-value">' + r.effectiveRatePercent + '%</div></div>' +
+        '<div class="stat"><div class="stat-label">Bracket rate</div><div class="stat-value">' + r.statedMarginalRatePercent + '%</div></div>' +
+        '<div class="stat"><div class="stat-label">Basic Personal Amount</div><div class="stat-value">' + fmtMoney(r.bpaAmount) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">BPA credit</div><div class="stat-value">' + fmtMoney(r.bpaCredit) + '</div></div>';
+      var noteParts = [];
+      if (r.inBpaPhaseOutBand) noteParts.push('At this income, the Basic Personal Amount is partially phased out, which makes your true marginal rate on the next dollar earned slightly higher than the stated bracket rate shown above.');
+      if (r.quebecAbatementApplied) noteParts.push('This federal figure already includes the 16.5% Quebec abatement — a federal tax reduction that only Quebec residents receive, since Quebec collects its own provincial tax separately.');
+      note.textContent = noteParts.join(' ');
+      if (breakdownVisible) renderBreakdown(r.breakdown);
+
+      var provinceBox = el('provinceResultBox'); var combinedBox = el('combinedResultBox');
+      var totalTaxDeducted = r.netTax;
+      var taxScopeLabel = 'federal';
+      if (provinceCode) {
+        var provinceResult = mod.getProvinceTaxStatus(provinceCode, r.taxableIncome);
+        provinceBox.style.display = 'block';
+        el('provinceResultLabel').textContent = 'Estimated ' + provinceResult.provinceName + ' tax owed';
+        el('provinceNote').textContent = provinceResult.note;
+        if (provinceResult.available) {
+          el('provinceOutput').textContent = fmtMoney(provinceResult.provinceTax);
+          el('provinceOutput').classList.remove('error');
+          combinedBox.style.display = 'block';
+          el('combinedOutput').textContent = fmtMoney(r.netTax + provinceResult.provinceTax);
+          totalTaxDeducted = r.netTax + provinceResult.provinceTax;
+          taxScopeLabel = 'federal + ' + provinceResult.provinceName;
+        } else {
+          el('provinceOutput').textContent = 'Not yet available';
+          combinedBox.style.display = 'none';
+        }
+      } else {
+        provinceBox.style.display = 'none';
+        combinedBox.style.display = 'none';
+      }
+
+      // CPP/EI (payroll deductions)
+      var cppEiBox = el('cppEiResultBox');
+      var cppEiAmount = 0;
+      var includeCPPEI = el('includeCPPEI').checked;
+      if (includeCPPEI) {
+        var cppEi = mod.calculateCPPEI(income, provinceCode === 'QC');
+        cppEiBox.style.display = 'block';
+        if (cppEi.available) {
+          el('cppEiOutput').textContent = fmtMoney(cppEi.totalCPPEI);
+          el('cppEiStats').innerHTML =
+            '<div class="stat"><div class="stat-label">CPP</div><div class="stat-value">' + fmtMoney(cppEi.cpp1) + '</div></div>' +
+            (cppEi.cpp2 > 0 ? '<div class="stat"><div class="stat-label">CPP2</div><div class="stat-value">' + fmtMoney(cppEi.cpp2) + '</div></div>' : '') +
+            '<div class="stat"><div class="stat-label">EI</div><div class="stat-value">' + fmtMoney(cppEi.ei) + '</div></div>';
+          el('cppEiNote').textContent = '';
+          cppEiAmount = cppEi.totalCPPEI;
+        } else {
+          el('cppEiOutput').textContent = 'Not available for Quebec';
+          el('cppEiStats').innerHTML = '';
+          el('cppEiNote').textContent = cppEi.note;
+        }
+      } else {
+        cppEiBox.style.display = 'none';
+      }
+
+      // Net income pay-period breakdown
+      var netAnnual = Math.max(0, income - totalTaxDeducted - cppEiAmount);
+      var periodsPerYear = parseInt(el('craPayFrequency').value, 10);
+      var periodLabel = periodsPerYear === 52 ? 'weekly' : (periodsPerYear === 26 ? 'biweekly' : 'monthly');
+      var netPerPeriod = netAnnual / periodsPerYear;
+      el('netAnnualLabel').textContent = (includeCPPEI && cppEiAmount > 0) ? 'Net paycheque income — full year' : 'Net income — full year';
+      el('netAnnualOutput').textContent = fmtMoney(netAnnual);
+      el('netAnnualOutput').classList.remove('error');
+      el('netPayLabel').textContent = ((includeCPPEI && cppEiAmount > 0) ? 'Net paycheque income — ' : 'Net income — ') + periodLabel;
+      el('netPayOutput').textContent = fmtMoney(netPerPeriod) + ' / ' + periodLabel.replace('ly', '');
+      el('netPayOutput').classList.remove('error');
+      el('netPayNote').textContent = (includeCPPEI && cppEiAmount > 0)
+        ? 'Income after ' + taxScopeLabel + ' income tax and CPP/EI — a genuine estimate of your real paycheque deposit, before any employer benefit deductions.'
+        : 'Income after ' + taxScopeLabel + ' income tax only. Check the box above to also subtract CPP/EI for a more realistic paycheque estimate.';
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; note.textContent='';
+      el('craBreakdownWrap').style.display='none'; breakdownVisible=false;
+      el('provinceResultBox').style.display='none'; el('combinedResultBox').style.display='none';
+      el('cppEiResultBox').style.display='none';
+      el('netAnnualOutput').textContent = '—';
+      el('netPayOutput').textContent = '—'; el('netPayNote').textContent = '';
+    }
+  }
+  function renderBreakdown(breakdown){
+    var rows = '<tr><th>Bracket rate</th><th>Amount taxed at this rate</th><th>Tax owed at this rate</th></tr>';
+    breakdown.forEach(function(b){ rows += '<tr><td>'+b.ratePercent+'%</td><td>'+fmtMoney(b.amountTaxed)+'</td><td>'+fmtMoney(b.taxOwed)+'</td></tr>'; });
+    el('craBreakdownTable').innerHTML = rows; el('craBreakdownWrap').style.display='block';
+  }
+  ['craIncome','craAdditionalDeductions','craProvince','craPayFrequency','includeCPPEI'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  el('craBreakdownBtn').addEventListener('click', function(){
+    breakdownVisible = !breakdownVisible;
+    el('craBreakdownBtn').textContent = breakdownVisible ? 'Hide bracket-by-bracket breakdown' : 'Show bracket-by-bracket breakdown';
+    compute();
+  });
+  el('craCopyBtn').addEventListener('click', function(){
+    var lines = ['CRA Tax Calculator — myloanmath.com', '', 'Gross income: ' + el('craIncome').value, ''];
+    lines.push('Federal tax owed: ' + el('craOutput').textContent);
+    el('craStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
+    if (el('provinceResultBox').style.display !== 'none') {
+      lines.push('');
+      lines.push(el('provinceResultLabel').textContent + ': ' + el('provinceOutput').textContent);
+    }
+    if (el('combinedResultBox').style.display !== 'none') {
+      lines.push('Total tax (federal + provincial): ' + el('combinedOutput').textContent);
+    }
+    if (el('includeCPPEI').checked && el('cppEiResultBox').style.display !== 'none') {
+      lines.push('');
+      lines.push('CPP + EI: ' + el('cppEiOutput').textContent);
+    }
+    lines.push('');
+    lines.push(el('netAnnualLabel').textContent + ': ' + el('netAnnualOutput').textContent);
+    lines.push(el('netPayLabel').textContent + ': ' + el('netPayOutput').textContent);
+    copyToClipboard(lines.join('\n'), el('craCopyBtn'));
+  });
+  compute();
+})();
+function copyToClipboard(text, btn){
+  function showCopied(){ btn.textContent='Copied!'; setTimeout(function(){ btn.textContent='Copy result'; }, 1800); }
+  function showFailed(){ btn.textContent='Copy failed — try manually'; setTimeout(function(){ btn.textContent='Copy result'; }, 2200); }
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showCopied).catch(function(){ try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); } });
+  } else {
+    try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); }
+  }
+}
+</script>
+<script>
+// Shareable / bookmarkable scenario. Runs after the calculator above has
+// registered its listeners, so applying URL values recalculates the page.
+if (window.ShareState) ShareState.init({
+  buttonId: 'craShareBtn',
+  fields: {
+    'income': 'craIncome',
+    'deductions': 'craAdditionalDeductions',
+    'province': 'craProvince',
+    'frequency': 'craPayFrequency',
+    'cppei': 'includeCPPEI'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// Where the income goes, computed from the engine. Note the CRA functions use
+// different property names from the US ones — netTax rather than totalTax,
+// provinceTax rather than provincialTax — which is what broke the first
+// attempt at this chart.
+(function(){
+  var F=window.FinanceTools, C=window.Charts, box=document.getElementById('toolChart');
+  if(!F||!C||!box) return;
+  function n(id){var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function draw(){
+    try{
+      var inc=n('craIncome'); if(isNaN(inc)||inc<=0) throw 0;
+      var extra=n('craAdditionalDeductions'); if(isNaN(extra)) extra=0;
+      var fed=F.calculateFederalIncomeTaxCRA({grossIncome:inc, additionalDeductions:extra});
+      var parts=[];
+      if(fed.netTax>0) parts.push({label:'Federal tax',value:fed.netTax});
+      var prov=document.getElementById('craProvince');
+      if(prov && prov.value){
+        var ps=F.getProvinceTaxStatus(prov.value, fed.taxableIncome);
+        if(ps && ps.available && ps.provinceTax>0) parts.push({label:ps.provinceName+' tax',value:ps.provinceTax});
+      }
+      var cb=document.getElementById('includeCPPEI');
+      if(cb && cb.checked){
+        var ce=F.calculateCPPEI(inc);
+        if(ce.available && ce.totalCPPEI>0) parts.push({label:'CPP & EI',value:ce.totalCPPEI});
+      }
+      if(!parts.length) throw 0;
+      var taken=parts.reduce(function(a,b){return a+b.value;},0);
+      parts.push({label:'Take-home',value:Math.max(0,inc-taken)});
+      box.innerHTML=C.composition(parts,{title:'Where your income goes'});
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['craIncome','craAdditionalDeductions','craProvince','craPayFrequency','includeCPPEI']
+    .forEach(function(id){var e=document.getElementById(id); if(!e) return;
+      e.addEventListener('input',draw); e.addEventListener('change',draw);});
+  draw();
+})();
+</script>
+<div class="embed-bar">
+  <a href="../canada-tax-calculator.html" target="_blank" rel="noopener">Canada Federal Income Tax Calculator (CRA, 2026)</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

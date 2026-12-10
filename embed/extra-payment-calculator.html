@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Extra Payment Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/extra-payment-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="xpPrincipal" data-help="The amount still owed. Using the current balance rather than the original loan amount gives an accurate answer from today.">Loan amount / current balance</label><input type="text" id="xpPrincipal" value="300000" inputmode="decimal"></div>
+    <div class="field"><label for="xpRate" data-help="The annual rate on the loan. A higher rate makes extra payments worth considerably more.">Annual interest rate (%)</label><input type="text" id="xpRate" value="6.5" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="xpTermValue" data-help="How much time is left on the loan as scheduled.">Remaining term</label><input type="text" id="xpTermValue" value="30" inputmode="decimal"></div>
+    <div class="field"><label for="xpTermUnit" data-help="Whether the remaining term is in years or months.">Term unit</label><select id="xpTermUnit"><option value="years" selected>Years</option><option value="months">Months</option></select></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="xpExtraMonthly" data-help="Added to every payment and applied to principal. It does not lower your required payment — it shortens the loan.">Extra payment each month</label><input type="text" id="xpExtraMonthly" value="200" inputmode="decimal"></div>
+    <div class="field"><label for="xpExtraOneTime" data-help="A single lump sum. Timing matters: the same amount paid early removes far more interest than paid late.">One-time lump sum (optional)</label><input type="text" id="xpExtraOneTime" value="0" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="xpOneTimeMonth" data-help="Which payment number the lump sum lands on. Payment 1 is the earliest and saves the most.">Lump sum paid in month #</label><input type="text" id="xpOneTimeMonth" value="1" inputmode="decimal"></div>
+  </div>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">You would be debt-free</div>
+    <div class="result-text" id="xpOutput">-</div>
+    <div class="stat-grid" id="xpStats"></div>
+  </div>
+  <div id="toolChart"></div>
+
+  <div class="actions"><button class="action" id="xpCopyBtn" type="button">Copy result</button><button class="action" id="xpShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button><button class="action" id="csvBtn" type="button">Download CSV</button></div>
+  <p class="note">Assumes every extra payment is applied to principal on schedule and the interest rate is fixed. The required monthly payment does not change &mdash; extra money shortens the loan rather than shrinking the bill.</p>
+</div>
+
+<div class="card" style="background:var(--brass-soft); border-color:var(--brass); border-left:3px solid var(--brass);">
+  <div class="result-label" style="color:var(--brass);">What the same money does at different times</div>
+  <p class="note" id="xpTimingText" style="margin-top:6px;"></p>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("extra-payment-calculator.html", "Extra Payment Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function duration(months){
+    var y = Math.floor(months/12), m = months%12;
+    if (y===0) return m + (m===1?' month':' months');
+    if (m===0) return y + (y===1?' year':' years');
+    return y + (y===1?' year':' years') + ', ' + m + (m===1?' month':' months');
+  }
+  var lastResult = null;
+
+  function compute(){
+    var principal = parseNum(el('xpPrincipal').value);
+    var rate = parseNum(el('xpRate').value);
+    var termValue = parseNum(el('xpTermValue').value);
+    var unit = el('xpTermUnit').value;
+    var extraMonthly = parseNum(el('xpExtraMonthly').value);
+    var extraOneTime = parseNum(el('xpExtraOneTime').value);
+    var oneTimeMonth = parseNum(el('xpOneTimeMonth').value);
+    var out = el('xpOutput'), stats = el('xpStats'), timing = el('xpTimingText');
+
+    try {
+      if ([principal, rate, termValue, extraMonthly, extraOneTime, oneTimeMonth].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
+      var termMonths = unit === 'years' ? Math.round(termValue*12) : Math.round(termValue);
+      var r = mod.calculateExtraPayment({
+        principal: principal, annualRatePercent: rate, termMonths: termMonths,
+        extraMonthly: extraMonthly, extraOneTime: extraOneTime, oneTimeMonth: oneTimeMonth
+      });
+      lastResult = r;
+
+      if (r.monthsSaved === 0) {
+        out.textContent = duration(r.newMonths) + ' — unchanged';
+      } else {
+        out.textContent = duration(r.newMonths) + ' — ' + duration(r.monthsSaved) + ' early';
+      }
+      out.classList.remove('error');
+
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Required monthly payment</div><div class="stat-value">' + fmtMoney(r.baselineMonthlyPayment) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Interest saved</div><div class="stat-value">' + fmtMoney(r.interestSaved) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Interest without extra payments</div><div class="stat-value">' + fmtMoney(r.baselineTotalInterest) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Interest with extra payments</div><div class="stat-value">' + fmtMoney(r.newTotalInterest) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Original payoff</div><div class="stat-value">' + duration(r.baselineMonths) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">New payoff</div><div class="stat-value">' + duration(r.newMonths) + '</div></div>';
+
+      // Same lump sum, applied early vs late — makes the timing effect concrete.
+      var lump = extraOneTime > 0 ? extraOneTime : (extraMonthly > 0 ? extraMonthly * 12 : 0);
+      if (lump > 0 && termMonths > 24) {
+        var lateMonth = Math.round(termMonths / 2);
+        var early = mod.calculateExtraPayment({ principal: principal, annualRatePercent: rate, termMonths: termMonths, extraOneTime: lump, oneTimeMonth: 1 });
+        var late  = mod.calculateExtraPayment({ principal: principal, annualRatePercent: rate, termMonths: termMonths, extraOneTime: lump, oneTimeMonth: lateMonth });
+        timing.textContent = 'A one-off ' + fmtMoney(lump) + ' paid with your first payment would save ' +
+          fmtMoney(early.interestSaved) + ' in interest. The identical amount paid at month ' + lateMonth +
+          ' would save ' + fmtMoney(late.interestSaved) + ' — a difference of ' +
+          fmtMoney(early.interestSaved - late.interestSaved) + ' for nothing but timing.';
+      } else {
+        timing.textContent = 'Enter an extra monthly amount or a lump sum to see how much the timing of the same money is worth.';
+      }
+    } catch(e) {
+      out.textContent = 'Check your numbers'; out.classList.add('error');
+      stats.innerHTML = '<div class="stat" style="grid-column:1/-1;"><div class="stat-label">Problem</div><div class="stat-value" style="font-size:14px;">' + e.message + '</div></div>';
+      timing.textContent = '';
+      lastResult = null;
+    }
+  }
+
+  ['xpPrincipal','xpRate','xpTermValue','xpTermUnit','xpExtraMonthly','xpExtraOneTime','xpOneTimeMonth'].forEach(function(id){
+    el(id).addEventListener('input', compute);
+    el(id).addEventListener('change', compute);
+  });
+
+  el('xpCopyBtn').addEventListener('click', function(){
+    if (!lastResult) return;
+    var t = 'Paying ' + el('xpExtraMonthly').value + ' extra per month: debt-free in ' + duration(lastResult.newMonths) +
+            ' instead of ' + duration(lastResult.baselineMonths) + ', saving ' + fmtMoney(lastResult.interestSaved) + ' in interest.';
+    var btn = this, original = btn.textContent;
+    navigator.clipboard.writeText(t).then(function(){ btn.textContent='Copied!'; }).catch(function(){ btn.textContent='Copy failed'; });
+    setTimeout(function(){ btn.textContent = original; }, 1600);
+  });
+
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({
+  buttonId: 'xpShareBtn',
+  fields: {
+    'amount': 'xpPrincipal',
+    'rate': 'xpRate',
+    'term': 'xpTermValue',
+    'unit': 'xpTermUnit',
+    'extra': 'xpExtraMonthly',
+    'lump': 'xpExtraOneTime',
+    'lumpmonth': 'xpOneTimeMonth'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// Two balance curves: the loan as scheduled, and the loan with extra payments.
+(function(){
+  var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
+  if (!F || !C || !box) return;
+  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+  function draw(){
+    try{
+      var p=n('xpPrincipal'), r=n('xpRate'), t=n('xpTermValue'),
+          em=n('xpExtraMonthly'), eo=n('xpExtraOneTime'), om=n('xpOneTimeMonth');
+      if([p,r,t,em,eo,om].some(isNaN)) throw 0;
+      var months = v('xpTermUnit')==='years' ? Math.round(t*12) : Math.round(t);
+      var res=F.calculateExtraPayment({principal:p,annualRatePercent:r,termMonths:months,
+        extraMonthly:em,extraOneTime:eo,oneTimeMonth:om});
+      var bal=res.yearRows.map(function(x){return x.remainingBalance;});
+      box.innerHTML = C.balanceLine([p].concat(bal),{title:'Balance with extra payments',
+          startLabel:'Start',endLabel:'Year '+res.yearRows.length})
+        + C.composition([{label:'Interest you still pay',value:res.newTotalInterest},
+                         {label:'Interest saved',value:Math.max(0,res.interestSaved)}],{title:'Interest'});
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['xpPrincipal', 'xpRate', 'xpTermValue', 'xpTermUnit', 'xpExtraMonthly', 'xpExtraOneTime', 'xpOneTimeMonth'].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',draw); e.addEventListener('change',draw);
+  });
+  draw();
+})();
+</script>
+<script>
+// CSV export. Rows are built from the engine at click time so the file always
+// matches the current inputs, and carries full precision rather than the
+// rounded strings shown on screen.
+(function(){
+  var F=window.FinanceTools, X=window.CsvExport;
+  if(!F||!X) return;
+  function n(id){var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function v(id){var e=document.getElementById(id); return e?e.value:'';}
+  X.attach('csvBtn', 'extra-payment-schedule', function(){
+    var p=n('xpPrincipal'), r=n('xpRate'), t=n('xpTermValue'),
+        em=n('xpExtraMonthly'), eo=n('xpExtraOneTime'), om=n('xpOneTimeMonth');
+    if([p,r,t,em,eo,om].some(isNaN)) throw new Error('bad input');
+    var months = v('xpTermUnit')==='years' ? Math.round(t*12) : Math.round(t);
+    var res=F.calculateExtraPayment({principal:p,annualRatePercent:r,termMonths:months,
+      extraMonthly:em,extraOneTime:eo,oneTimeMonth:om});
+    var rows=[['Year','Interest paid this year','Remaining balance']];
+    res.yearRows.forEach(function(x){ rows.push([x.year, x.interestThisYear, x.remainingBalance]); });
+    return { rows: rows, meta: ['Extra payment schedule - myloanmath.com','Balance: '+p,'Rate: '+r+'%',
+      'Extra per month: '+em,'Months saved: '+res.monthsSaved,'Interest saved: '+res.interestSaved]};
+  });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../extra-payment-calculator.html" target="_blank" rel="noopener">Extra Payment Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

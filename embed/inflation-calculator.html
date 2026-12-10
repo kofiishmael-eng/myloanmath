@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Inflation Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/inflation-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row"><div class="field"><label for="infAmount" data-help="The sum of money you want to test.">Amount</label><input type="text" id="infAmount" value="10000" inputmode="decimal"></div><div class="field"><label for="infRate" data-help="The annual inflation rate to apply. Your own rate depends on what you actually spend money on, which can differ sharply from the published figure.">Inflation rate (% per year)</label><input type="text" id="infRate" value="3" inputmode="decimal"></div></div>
+  <div class="row"><div class="field"><label for="infYears" data-help="How many years to apply it over.">Number of years</label><input type="text" id="infYears" value="20" inputmode="decimal"></div><div class="field"><label for="infDirection" data-help="Whether you want what a sum will be worth later, or what an older amount is worth in today’s money.">Direction</label><select id="infDirection"><option value="future" selected>What it will be worth in future</option><option value="past">What a past amount is worth today</option></select></div></div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Real value after inflation</div>
+    <div class="result-text" id="infOutput">-</div>
+    <div class="stat-grid" id="infStats"></div>
+  </div>
+  <div id="toolChart"></div>
+
+  <div class="actions"><button class="action" id="infCopyBtn" type="button">Copy result</button><button class="action" id="infShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <p class="note">Rate-based rather than driven by a published price index. You choose the rate, so you can judge the result against your own view rather than accepting an assumption buried in the code.</p>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("inflation-calculator.html", "Inflation Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function money(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function num(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var last = null;
+  function compute(){
+    var out=el('infOutput'), stats=el('infStats');
+    try{
+      var a=num(el('infAmount').value), r=num(el('infRate').value), y=num(el('infYears').value), dir=el('infDirection').value;
+      if([a,r,y].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
+      var res=mod.calculateInflation({amount:a, annualRatePercent:r, years:y, direction:dir});
+      out.textContent=money(res.equivalentAmount); out.classList.remove('error');
+      stats.innerHTML=
+        '<div class="stat"><div class="stat-label">'+(dir==='past'?'Worth today':'Real value then')+'</div><div class="stat-value">'+money(res.equivalentAmount)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">Needed to match today\'s buying power</div><div class="stat-value">'+money(res.nominalNeeded)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">Purchasing power lost</div><div class="stat-value">'+res.purchasingPowerLostPercent+'%</div></div>'+
+        '<div class="stat"><div class="stat-label">Cumulative inflation</div><div class="stat-value">'+res.totalInflationPercent+'%</div></div>';
+      last=money(a)+' at '+r+'% for '+y+' years: real value '+money(res.equivalentAmount)+', purchasing power lost '+res.purchasingPowerLostPercent+'%.';
+    }catch(e){ out.textContent='Check your numbers'; out.classList.add('error');
+      stats.innerHTML='<div class="stat" style="grid-column:1/-1;"><div class="stat-label">Problem</div><div class="stat-value" style="font-size:14px;">'+e.message+'</div></div>'; last=null; }
+  }
+  ['infAmount','infRate','infYears','infDirection'].forEach(function(id){ el(id).addEventListener('input',compute); el(id).addEventListener('change',compute); });
+
+  el('infCopyBtn').addEventListener('click', function(){
+    if(!last) return;
+    var btn=this, o=btn.textContent;
+    navigator.clipboard.writeText(last).then(function(){btn.textContent='Copied!';}).catch(function(){btn.textContent='Copy failed';});
+    setTimeout(function(){btn.textContent=o;},1600);
+  });
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({ buttonId: 'infShareBtn', fields: {"amount": "infAmount", "rate": "infRate", "years": "infYears", "dir": "infDirection"} });
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// Purchasing power draining away year by year.
+(function(){
+  var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
+  if (!F || !C || !box) return;
+  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+  function draw(){
+    try{
+      var a=n('infAmount'), r=n('infRate'), y=n('infYears');
+      if([a,r,y].some(isNaN)||y<=0) throw 0;
+      var vals=[], step=Math.max(1,Math.ceil(y/40));
+      for(var t=0;t<=y;t+=step) vals.push(a/Math.pow(1+r/100,t));
+      box.innerHTML = C.balanceLine(vals,{title:'Real value over time',
+        startLabel:'Today',endLabel:'In '+y+' years'})
+        + '<p class="uc-note">At '+r+'% a year, the same sum buys what <strong>'
+        + (a/Math.pow(1+r/100,y)).toLocaleString(undefined,{maximumFractionDigits:0})
+        + '</strong> buys today.</p>';
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['infAmount', 'infRate', 'infYears', 'infDirection'].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',draw); e.addEventListener('change',draw);
+  });
+  draw();
+})();
+</script>
+<div class="embed-bar">
+  <a href="../inflation-calculator.html" target="_blank" rel="noopener">Inflation Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

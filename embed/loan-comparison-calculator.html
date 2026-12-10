@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Loan Comparison Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/loan-comparison-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+<style>
+  .compare-grid{display:grid; grid-template-columns:1fr 1fr; gap:20px;}
+  @media (max-width:640px){ .compare-grid{grid-template-columns:1fr;} }
+  .compare-col{background:var(--card); border:1px solid var(--line); border-radius:8px; padding:18px; box-shadow:var(--shadow-card);}
+  .compare-col h3{font-family:var(--font-display); font-size:16px; margin:0 0 14px;}
+  .compare-col.winner{border-color:var(--accent); border-width:2px;}
+  .winner-badge{display:inline-block; font-family:var(--font-mono); font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.05em; background:var(--accent); color:#fff; padding:3px 10px; border-radius:10px; margin-bottom:10px;}
+</style>
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="compare-grid">
+    <div class="compare-col" id="loanAColumn">
+      <h2 class="compare-heading">Loan A</h2>
+      <div class="field" style="margin-bottom:12px;"><label for="loanAAmount" data-help="The amount borrowed under the first offer.">Amount</label><input type="text" id="loanAAmount" value="25000" inputmode="decimal"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanARate" data-help="The rate on the first offer. Compare APRs rather than rates where you have them, since APR includes fees.">Interest rate (%)</label><input type="text" id="loanARate" value="6.5" inputmode="decimal"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanATermValue" data-help="The term of the first offer.">Term</label><input type="text" id="loanATermValue" value="5" inputmode="decimal"></div>
+      <div class="field"><label for="loanATermUnit" data-help="Whether the first term is in years or months.">Term unit</label>
+        <select id="loanATermUnit"><option value="years" selected>Years</option><option value="months">Months</option></select>
+      </div>
+    </div>
+    <div class="compare-col" id="loanBColumn">
+      <h2 class="compare-heading">Loan B</h2>
+      <div class="field" style="margin-bottom:12px;"><label for="loanBAmount" data-help="The amount borrowed under the second offer.">Amount</label><input type="text" id="loanBAmount" value="25000" inputmode="decimal"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanBRate" data-help="The rate on the second offer.">Interest rate (%)</label><input type="text" id="loanBRate" value="7.25" inputmode="decimal"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanBTermValue" data-help="The term of the second offer. Different terms are exactly why comparing monthly payments alone misleads.">Term</label><input type="text" id="loanBTermValue" value="6" inputmode="decimal"></div>
+      <div class="field"><label for="loanBTermUnit" data-help="Whether the second term is in years or months.">Term unit</label>
+        <select id="loanBTermUnit"><option value="years" selected>Years</option><option value="months">Months</option></select>
+      </div>
+    </div>
+  </div>
+
+  <div class="compare-grid" style="margin-top:20px;">
+    <div class="compare-col" id="resultAColumn">
+      <div class="result-label">Loan A</div>
+      <div class="result-text" id="loanAOutput" style="font-size:18px;">-</div>
+      <div class="stat-grid" id="loanAStats" style="margin-top:12px;"></div>
+    </div>
+    <div class="compare-col" id="resultBColumn">
+      <div class="result-label">Loan B</div>
+      <div class="result-text" id="loanBOutput" style="font-size:18px;">-</div>
+      <div class="stat-grid" id="loanBStats" style="margin-top:12px;"></div>
+    </div>
+  </div>
+
+  <div class="result" style="margin-top:20px; background:var(--accent); border-color:var(--accent);">
+    <div class="result-label" style="color:#fff;">The difference</div>
+    <div class="result-text" id="compareSummary" style="color:#fff; font-size:16px;">-</div>
+  </div>
+</div>
+  <div id="toolChart"></div>
+
+<div class="actions"><button class="action" id="compareShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("loan-comparison-calculator.html", "Loan Comparison Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+
+  function computeOne(prefix){
+    var amount = parseNum(el(prefix + 'Amount').value);
+    var rate = parseNum(el(prefix + 'Rate').value);
+    var termVal = parseNum(el(prefix + 'TermValue').value);
+    var termUnit = el(prefix + 'TermUnit').value;
+    var termMonths = termUnit === 'years' ? termVal * 12 : termVal;
+    var out = el(prefix + 'Output'); var stats = el(prefix + 'Stats');
+    try {
+      if ([amount, rate, termVal].some(isNaN)) throw new Error('Enter valid numbers.');
+      var r = mod.calculateLoan({ principal: amount, annualRatePercent: rate, termMonths: termMonths });
+      out.textContent = fmtMoney(r.monthlyPayment) + ' / month'; out.classList.remove('error');
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Total interest</div><div class="stat-value">' + fmtMoney(r.totalInterest) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Total cost</div><div class="stat-value">' + fmtMoney(r.totalPayment) + '</div></div>';
+      return r;
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML='';
+      return null;
+    }
+  }
+
+  function compute(){
+    var a = computeOne('loanA');
+    var b = computeOne('loanB');
+    var summary = el('compareSummary');
+    var colA = el('resultAColumn'); var colB = el('resultBColumn');
+    colA.classList.remove('winner'); colB.classList.remove('winner');
+    var badgeA = colA.querySelector('.winner-badge'); if (badgeA) badgeA.remove();
+    var badgeB = colB.querySelector('.winner-badge'); if (badgeB) badgeB.remove();
+
+    if (!a || !b) { summary.textContent = 'Fix the errors above to see the comparison.'; return; }
+
+    var diff = Math.abs(a.totalPayment - b.totalPayment);
+    var monthlyDiff = Math.abs(a.monthlyPayment - b.monthlyPayment);
+
+    // Build the sentence from the winner's point of view. "Despite" only makes
+    // sense when the cheaper loan has the HIGHER monthly payment — using it when
+    // the winner is cheaper on both counts reads as a contradiction.
+    function summarize(winnerName, loserName, winner, loser){
+      var lead = winnerName + ' costs ' + fmtMoney(diff) + ' less in total than ' + loserName;
+      if (monthlyDiff < 0.005) return lead + ', at the same monthly payment.';
+      if (winner.monthlyPayment > loser.monthlyPayment) {
+        return lead + ', despite a monthly payment that is ' + fmtMoney(monthlyDiff) + ' higher per month.';
+      }
+      return lead + ' — and its monthly payment is ' + fmtMoney(monthlyDiff) + ' lower per month as well.';
+    }
+
+    if (diff < 0.005) {
+      summary.textContent = monthlyDiff < 0.005
+        ? 'Both loans cost exactly the same in total.'
+        : 'Both loans cost the same in total, but the monthly payments differ by ' + fmtMoney(monthlyDiff) + '.';
+    } else if (a.totalPayment < b.totalPayment) {
+      colA.classList.add('winner');
+      colA.insertAdjacentHTML('afterbegin', '<span class="winner-badge">Lower total cost</span>');
+      summary.textContent = summarize('Loan A', 'Loan B', a, b);
+    } else {
+      colB.classList.add('winner');
+      colB.insertAdjacentHTML('afterbegin', '<span class="winner-badge">Lower total cost</span>');
+      summary.textContent = summarize('Loan B', 'Loan A', b, a);
+    }
+  }
+  ['loanAAmount','loanARate','loanATermValue','loanATermUnit','loanBAmount','loanBRate','loanBTermValue','loanBTermUnit'].forEach(function(id){
+    el(id).addEventListener('input', compute);
+    el(id).addEventListener('change', compute);
+  });
+  compute();
+})();
+</script>
+<script>
+// Shareable / bookmarkable scenario. Runs after the calculator above has
+// registered its listeners, so applying URL values recalculates the page.
+if (window.ShareState) ShareState.init({
+  buttonId: 'compareShareBtn',
+  fields: {
+    'aamount': 'loanAAmount',
+    'arate': 'loanARate',
+    'aterm': 'loanATermValue',
+    'aunit': 'loanATermUnit',
+    'bamount': 'loanBAmount',
+    'brate': 'loanBRate',
+    'bterm': 'loanBTermValue',
+    'bunit': 'loanBTermUnit'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// Total cost of each offer, split into principal and interest.
+(function(){
+  var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
+  if (!F || !C || !box) return;
+  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+  function draw(){
+    try{
+      var aA=n('loanAAmount'),aR=n('loanARate'),aT=n('loanATermValue'),
+          bA=n('loanBAmount'),bR=n('loanBRate'),bT=n('loanBTermValue');
+      if([aA,aR,aT,bA,bR,bT].some(isNaN)) throw 0;
+      var am = v('loanATermUnit')==='years'?Math.round(aT*12):Math.round(aT);
+      var bm = v('loanBTermUnit')==='years'?Math.round(bT*12):Math.round(bT);
+      var a=F.calculateLoan({principal:aA,annualRatePercent:aR,termMonths:am});
+      var b=F.calculateLoan({principal:bA,annualRatePercent:bR,termMonths:bm});
+      box.innerHTML = C.stackedColumns(
+        [{label:'Loan A',parts:[aA,a.totalInterest]},{label:'Loan B',parts:[bA,b.totalInterest]}],
+        ['Amount borrowed','Interest'],{title:'Total cost of each loan'});
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['loanAAmount', 'loanARate', 'loanATermValue', 'loanATermUnit', 'loanBAmount', 'loanBRate', 'loanBTermValue', 'loanBTermUnit'].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',draw); e.addEventListener('change',draw);
+  });
+  draw();
+})();
+</script>
+<div class="embed-bar">
+  <a href="../loan-comparison-calculator.html" target="_blank" rel="noopener">Loan Comparison Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

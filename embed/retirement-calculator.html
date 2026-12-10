@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Retirement Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/retirement-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row"><div class="field"><label for="rtAge" data-help="Your age now.">Current age</label><input type="text" id="rtAge" value="40" inputmode="decimal"></div><div class="field"><label for="rtRetire" data-help="The age you plan to stop working and start drawing on the savings.">Retirement age</label><input type="text" id="rtRetire" value="65" inputmode="decimal"></div></div>
+  <div class="row"><div class="field"><label for="rtSavings" data-help="What you have already saved for retirement across all accounts.">Current savings</label><input type="text" id="rtSavings" value="150000" inputmode="decimal"></div><div class="field"><label for="rtMonthly" data-help="What you add each month between now and retirement.">Monthly contribution</label><input type="text" id="rtMonthly" value="1200" inputmode="decimal"></div></div>
+  <div class="row"><div class="field"><label for="rtReturn" data-help="Expected annual return while you are still contributing.">Return while saving (%)</label><input type="text" id="rtReturn" value="7" inputmode="decimal"></div><div class="field"><label for="rtReturnRet" data-help="Expected return once you are drawing down. Usually lower, since most people shift toward less volatile holdings as the horizon shortens.">Return in retirement (%)</label><input type="text" id="rtReturnRet" value="5" inputmode="decimal"></div></div>
+  <div class="row"><div class="field"><label for="rtSpend" data-help="What your lifestyle costs per year in today’s money. The tool inflates this to your retirement date automatically.">Annual spending in retirement (today's money)</label><input type="text" id="rtSpend" value="60000" inputmode="decimal"></div><div class="field"><label for="rtInflation" data-help="How fast you expect prices to rise. This is what turns a comfortable-looking pot into one that runs out.">Inflation rate (%)</label><input type="text" id="rtInflation" value="2.5" inputmode="decimal"></div></div>
+  <div class="row"><div class="field"><label for="rtLife" data-help="The age to plan until. Planning to a realistic age rather than an average one is the safer approach.">Plan until age</label><input type="text" id="rtLife" value="95" inputmode="decimal"></div></div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Balance at retirement</div>
+    <div class="result-text" id="rtOutput">-</div>
+    <div class="stat-grid" id="rtStats"></div>
+  </div>
+  <div id="toolChart"></div>
+
+  <div class="actions"><button class="action" id="rtCopyBtn" type="button">Copy result</button><button class="action" id="rtShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button><button class="action" id="csvBtn" type="button">Download CSV</button></div>
+  <p class="note">Spending is entered in today's money and inflated to your retirement date before drawdown begins. Excludes Social Security, pensions, and tax on withdrawals, all of which change the picture significantly.</p>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("retirement-calculator.html", "Retirement Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function money(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function num(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var last = null;
+  function compute(){
+    var out=el('rtOutput'), stats=el('rtStats');
+    try{
+      var v={};
+      ['rtAge','rtRetire','rtSavings','rtMonthly','rtReturn','rtReturnRet','rtSpend','rtInflation','rtLife'].forEach(function(id){ v[id]=num(el(id).value); });
+      if(Object.keys(v).some(function(k){return isNaN(v[k]);})) throw new Error('Enter valid numbers for all fields.');
+      var res=mod.retirementProjection({
+        currentAge:v.rtAge, retirementAge:v.rtRetire, currentSavings:v.rtSavings,
+        monthlyContribution:v.rtMonthly, annualReturnPercent:v.rtReturn,
+        returnInRetirementPercent:v.rtReturnRet, annualSpending:v.rtSpend,
+        inflationPercent:v.rtInflation, lifeExpectancy:v.rtLife });
+      out.textContent=money(res.balanceAtRetirement); out.classList.remove('error');
+      var lasts = res.ranOutAtAge===null;
+      stats.innerHTML=
+        '<div class="stat"><div class="stat-label">Balance at age '+v.rtRetire+'</div><div class="stat-value">'+money(res.balanceAtRetirement)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">You contributed</div><div class="stat-value">'+money(res.totalContributed)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">First year of spending</div><div class="stat-value">'+money(res.firstYearSpending)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">'+(lasts?'Left at age '+v.rtLife:'Savings run out at age')+'</div><div class="stat-value">'+(lasts?money(res.balanceAtLifeExpectancy):res.ranOutAtAge)+'</div></div>';
+      last = lasts
+        ? 'Retiring at '+v.rtRetire+' with '+money(res.balanceAtRetirement)+'; savings last to age '+v.rtLife+' with '+money(res.balanceAtLifeExpectancy)+' remaining.'
+        : 'Retiring at '+v.rtRetire+' with '+money(res.balanceAtRetirement)+'; savings run out at age '+res.ranOutAtAge+', '+res.shortfallYears+' years short.';
+    }catch(e){ out.textContent='Check your numbers'; out.classList.add('error');
+      stats.innerHTML='<div class="stat" style="grid-column:1/-1;"><div class="stat-label">Problem</div><div class="stat-value" style="font-size:14px;">'+e.message+'</div></div>'; last=null; }
+  }
+  ['rtAge','rtRetire','rtSavings','rtMonthly','rtReturn','rtReturnRet','rtSpend','rtInflation','rtLife'].forEach(function(id){ el(id).addEventListener('input',compute); el(id).addEventListener('change',compute); });
+
+  el('rtCopyBtn').addEventListener('click', function(){
+    if(!last) return;
+    var btn=this, o=btn.textContent;
+    navigator.clipboard.writeText(last).then(function(){btn.textContent='Copied!';}).catch(function(){btn.textContent='Copy failed';});
+    setTimeout(function(){btn.textContent=o;},1600);
+  });
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({ buttonId: 'rtShareBtn', fields: {"age": "rtAge", "retire": "rtRetire", "savings": "rtSavings", "monthly": "rtMonthly", "ret": "rtReturn", "retret": "rtReturnRet", "spend": "rtSpend", "inf": "rtInflation", "life": "rtLife"} });
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// The whole arc: saving up, then drawing down.
+(function(){
+  var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
+  if (!F || !C || !box) return;
+  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+  function draw(){
+    try{
+      var a=n('rtAge'),rt=n('rtRetire'),sv=n('rtSavings'),mo=n('rtMonthly'),
+          rr=n('rtReturn'),rrr=n('rtReturnRet'),sp=n('rtSpend'),inf=n('rtInflation'),lf=n('rtLife');
+      if([a,rt,sv,mo,rr,rrr,sp,inf,lf].some(isNaN)) throw 0;
+      var res=F.retirementProjection({currentAge:a,retirementAge:rt,currentSavings:sv,
+        monthlyContribution:mo,annualReturnPercent:rr,returnInRetirementPercent:rrr,
+        annualSpending:sp,inflationPercent:inf,lifeExpectancy:lf});
+      var step=Math.max(1,Math.ceil(res.rows.length/50));
+      var vals=res.rows.filter(function(_,i){return i%step===0;}).map(function(x){return x.balance;});
+      box.innerHTML = C.balanceLine(vals,{title:'Savings from now until age '+lf,
+        startLabel:'Age '+a,endLabel:'Age '+lf})
+        + '<p class="uc-note">' + (res.ranOutAtAge
+            ? 'The balance reaches zero at age <strong>'+res.ranOutAtAge+'</strong>.'
+            : 'The balance lasts to age <strong>'+lf+'</strong>.') + '</p>';
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['rtAge', 'rtRetire', 'rtSavings', 'rtMonthly', 'rtReturn', 'rtReturnRet', 'rtSpend', 'rtInflation', 'rtLife'].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',draw); e.addEventListener('change',draw);
+  });
+  draw();
+})();
+</script>
+<script>
+// CSV export. Rows are built from the engine at click time so the file always
+// matches the current inputs, and carries full precision rather than the
+// rounded strings shown on screen.
+(function(){
+  var F=window.FinanceTools, X=window.CsvExport;
+  if(!F||!X) return;
+  function n(id){var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function v(id){var e=document.getElementById(id); return e?e.value:'';}
+  X.attach('csvBtn', 'retirement-projection', function(){
+    var a=n('rtAge'),rt=n('rtRetire'),sv=n('rtSavings'),mo=n('rtMonthly'),
+        rr=n('rtReturn'),rrr=n('rtReturnRet'),sp=n('rtSpend'),inf=n('rtInflation'),lf=n('rtLife');
+    if([a,rt,sv,mo,rr,rrr,sp,inf,lf].some(isNaN)) throw new Error('bad input');
+    var res=F.retirementProjection({currentAge:a,retirementAge:rt,currentSavings:sv,
+      monthlyContribution:mo,annualReturnPercent:rr,returnInRetirementPercent:rrr,
+      annualSpending:sp,inflationPercent:inf,lifeExpectancy:lf});
+    var rows=[['Age','Phase','Balance']];
+    res.rows.forEach(function(x){ rows.push([x.age, x.phase, x.balance]); });
+    return { rows: rows, meta: ['Retirement projection - myloanmath.com','Current age: '+a,
+      'Retirement age: '+rt,'Balance at retirement: '+res.balanceAtRetirement,
+      'First year of spending: '+res.firstYearSpending,
+      (res.ranOutAtAge ? 'Savings run out at age: '+res.ranOutAtAge : 'Savings last to age '+lf),
+      'Excludes Social Security, pensions and tax on withdrawals']};
+  });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../retirement-calculator.html" target="_blank" rel="noopener">Retirement Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

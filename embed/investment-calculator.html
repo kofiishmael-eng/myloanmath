@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Investment Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/investment-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row"><div class="field"><label for="ivInitial" data-help="What you are starting with, before any monthly contributions.">Starting amount</label><input type="text" id="ivInitial" value="10000" inputmode="decimal"></div><div class="field"><label for="ivMonthly" data-help="What you add each month. Over shorter horizons this matters more than the return does.">Monthly contribution</label><input type="text" id="ivMonthly" value="500" inputmode="decimal"></div></div>
+  <div class="row"><div class="field"><label for="ivReturn" data-help="Expected annual return. This is an assumption, not a fact — try it two points either side and see how far the answer moves.">Annual return (%)</label><input type="text" id="ivReturn" value="7" inputmode="decimal"></div><div class="field"><label for="ivYears" data-help="How long the money stays invested.">Years invested</label><input type="text" id="ivYears" value="20" inputmode="decimal"></div></div>
+  <div class="row"><div class="field"><label for="ivInflation" data-help="Used to show what the final balance is worth in today’s money. A large nominal figure decades out buys considerably less than it appears to.">Inflation rate (%)</label><input type="text" id="ivInflation" value="2.5" inputmode="decimal"></div></div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Value at the end</div>
+    <div class="result-text" id="ivOutput">-</div>
+    <div class="stat-grid" id="ivStats"></div>
+  </div>
+  <div id="toolChart"></div>
+
+  <div class="actions"><button class="action" id="ivCopyBtn" type="button">Copy result</button><button class="action" id="ivShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button><button class="action" id="csvBtn" type="button">Download CSV</button></div>
+  <p class="note">A projection at a constant rate, not a forecast. Real returns arrive unevenly, and the order in which good and bad years fall changes the outcome — especially once you start withdrawing.</p>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("investment-calculator.html", "Investment Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function money(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function num(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var last = null;
+  function compute(){
+    var out=el('ivOutput'), stats=el('ivStats');
+    try{
+      var i=num(el('ivInitial').value), m=num(el('ivMonthly').value), r=num(el('ivReturn').value),
+          y=num(el('ivYears').value), inf=num(el('ivInflation').value);
+      if([i,m,r,y,inf].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
+      var res=mod.investmentProjection({initialAmount:i, monthlyContribution:m, annualReturnPercent:r, years:y, inflationPercent:inf});
+      out.textContent=money(res.finalBalance); out.classList.remove('error');
+      stats.innerHTML=
+        '<div class="stat"><div class="stat-label">You put in</div><div class="stat-value">'+money(res.totalContributed)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">Investment growth</div><div class="stat-value">'+money(res.totalGrowth)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">Final balance</div><div class="stat-value">'+money(res.finalBalance)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">Worth in today\'s money</div><div class="stat-value">'+money(res.realFinalBalance)+'</div></div>';
+      last='After '+y+' years: '+money(res.finalBalance)+' nominal, '+money(res.realFinalBalance)+' in today\'s money, of which '+money(res.totalGrowth)+' is growth.';
+    }catch(e){ out.textContent='Check your numbers'; out.classList.add('error');
+      stats.innerHTML='<div class="stat" style="grid-column:1/-1;"><div class="stat-label">Problem</div><div class="stat-value" style="font-size:14px;">'+e.message+'</div></div>'; last=null; }
+  }
+  ['ivInitial','ivMonthly','ivReturn','ivYears','ivInflation'].forEach(function(id){ el(id).addEventListener('input',compute); el(id).addEventListener('change',compute); });
+
+  el('ivCopyBtn').addEventListener('click', function(){
+    if(!last) return;
+    var btn=this, o=btn.textContent;
+    navigator.clipboard.writeText(last).then(function(){btn.textContent='Copied!';}).catch(function(){btn.textContent='Copy failed';});
+    setTimeout(function(){btn.textContent=o;},1600);
+  });
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({ buttonId: 'ivShareBtn', fields: {"initial": "ivInitial", "monthly": "ivMonthly", "ret": "ivReturn", "years": "ivYears", "inf": "ivInflation"} });
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// Contributions against growth, plus what the final figure is worth in today\u2019s money.
+(function(){
+  var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
+  if (!F || !C || !box) return;
+  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+  function draw(){
+    try{
+      var i=n('ivInitial'), m=n('ivMonthly'), r=n('ivReturn'), y=n('ivYears'), inf=n('ivInflation');
+      if([i,m,r,y,inf].some(isNaN)||y<=0) throw 0;
+      var res=F.investmentProjection({initialAmount:i,monthlyContribution:m,
+        annualReturnPercent:r,years:y,inflationPercent:inf});
+      var step=Math.max(1,Math.ceil(res.yearRows.length/12));
+      var rows=res.yearRows.filter(function(_,x){return x%step===0||x===res.yearRows.length-1;})
+        .map(function(x){return {label:'Yr '+x.year,parts:[x.contributed,Math.max(0,x.growth)]};});
+      box.innerHTML = C.stackedColumns(rows,['What you put in','Growth'],{title:'Balance over time'})
+        + C.composition([{label:'Worth in today\u2019s money',value:res.realFinalBalance},
+            {label:'Lost to inflation',value:Math.max(0,res.finalBalance-res.realFinalBalance)}],
+            {title:'Real value of the final balance'});
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['ivInitial', 'ivMonthly', 'ivReturn', 'ivYears', 'ivInflation'].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',draw); e.addEventListener('change',draw);
+  });
+  draw();
+})();
+</script>
+<script>
+// CSV export. Rows are built from the engine at click time so the file always
+// matches the current inputs, and carries full precision rather than the
+// rounded strings shown on screen.
+(function(){
+  var F=window.FinanceTools, X=window.CsvExport;
+  if(!F||!X) return;
+  function n(id){var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function v(id){var e=document.getElementById(id); return e?e.value:'';}
+  X.attach('csvBtn', 'investment-projection', function(){
+    var i=n('ivInitial'), m=n('ivMonthly'), r=n('ivReturn'), y=n('ivYears'), inf=n('ivInflation');
+    if([i,m,r,y,inf].some(isNaN)) throw new Error('bad input');
+    var res=F.investmentProjection({initialAmount:i,monthlyContribution:m,annualReturnPercent:r,
+      years:y,inflationPercent:inf});
+    var rows=[['Year','Total contributed','Growth','Balance']];
+    res.yearRows.forEach(function(x){ rows.push([x.year,x.contributed,x.growth,x.balance]); });
+    return { rows: rows, meta: ['Investment projection - myloanmath.com','Starting amount: '+i,
+      'Monthly contribution: '+m,'Assumed return: '+r+'%','Assumed inflation: '+inf+'%',
+      'Final balance: '+res.finalBalance,"In today's money: "+res.realFinalBalance,
+      'Projection at a constant rate - not a forecast']};
+  });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../investment-calculator.html" target="_blank" rel="noopener">Investment Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

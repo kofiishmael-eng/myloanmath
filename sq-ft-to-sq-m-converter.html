@@ -1,19 +1,33 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-XL6TXYDCLD"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-XL6TXYDCLD');
+</script>
 
 <meta charset="UTF-8">
-<meta name="robots" content="noindex,follow">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>Square Feet to Square Meters Converter &mdash; MyLoanMath</title>
-
+<title>Square Feet to Square Meters Converter — Floor Area</title>
+<meta name="description" content="Convert square feet to square metres and back, with the squared-factor trap, room size references and property listing conventions.">
 <link rel="canonical" href="https://myloanmath.com/sq-ft-to-sq-m-converter.html">
-
-<link rel="icon" type="image/svg+xml" href="../favicon.svg">
-<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
-<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
-<link rel="stylesheet" href="../style.css">
+<meta property="og:title" content="Square Feet to Square Meters Converter — Floor Area">
+<meta property="og:description" content="Convert square feet to square metres and back, with the squared-factor trap, room size references and property listing conventions.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://myloanmath.com/sq-ft-to-sq-m-converter.html">
+<meta property="og:image" content="https://myloanmath.com/assets/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
+<link rel="preconnect" href="https://pagead2.googlesyndication.com">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css">
 <style>
   .conv-swap{
     display:flex; align-items:center; justify-content:center; margin:6px 0;
@@ -34,25 +48,112 @@
   }
   .exact-box strong{font-family:var(--font-mono); font-size:13.5px;}
 </style>
-
-<style>
-  /* Embed chrome: strip the page down to the tool itself. */
-  body{background:var(--paper); padding:0; margin:0;}
-  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
-  .card{margin-bottom:12px;}
-  .embed-bar{
-    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
-    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
-    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why can I not use 0.3048 to convert square feet?", "acceptedAnswer": {"@type": "Answer", "text": "Because area scales with the square of length. The correct factor is 0.3048 squared, or 0.09290304. Using the linear factor gives an answer roughly three times too large."}}, {"@type": "Question", "name": "How many square feet is 100 square metres?", "acceptedAnswer": {"@type": "Answer", "text": "1,076.39 square feet. One square metre is 10.764 square feet, not 3.28."}}, {"@type": "Question", "name": "How much extra flooring should I order?", "acceptedAnswer": {"@type": "Answer", "text": "Trade practice is about 10% over the measured area for simple rectangular rooms and 15% or more for diagonal layouts, patterned tile or awkward shapes, to allow for cutting waste and breakage."}}]}</script>
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Unit Converters", "item": "https://myloanmath.com/unit-converters.html"}, {"@type": "ListItem", "position": 3, "name": "Square Feet to Square Meters Converter", "item": "https://myloanmath.com/sq-ft-to-sq-m-converter.html"}]}</script>
+<script type="application/ld+json">{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Square Feet to Square Meters Converter",
+  "url": "https://myloanmath.com/sq-ft-to-sq-m-converter.html",
+  "description": "Convert square feet to square metres and back, with the squared-factor trap, room size references and property listing conventions.",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "MyLoanMath",
+    "url": "https://myloanmath.com/"
   }
-  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
-  .embed-bar a:hover{text-decoration:underline;}
-</style>
+}</script>
 </head>
 <body>
-
+<a href="#main-heading" class="skip-link">Skip to content</a>
+<nav class="topnav" aria-label="Main">
+  <a class="brand" href="index.html"><svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
+    <rect width="64" height="64" rx="14" fill="#1F5C43"/>
+    <text x="32" y="45" font-family="Georgia, serif" font-size="36" font-weight="700" fill="#F2EFE4" text-anchor="middle">M</text>
+  </svg> myloanmath</a>
+  <details class="nav-disclosure">
+    <summary aria-label="Browse all calculators">Menu</summary>
+    <div class="links">
+      <a class="nav-home" href="index.html">Home</a>
+      <div class="nav-group"><span class="nav-group-title">Loans &amp; mortgages</span>
+        <a href="financial-calculators.html">All Financial Calculators</a>
+        <a href="loan-calculator.html">Loan Calculator</a>
+        <a href="auto-loan-calculator.html">Auto Loan Calculator</a>
+        <a href="mortgage-calculator.html">Mortgage Calculator</a>
+        <a href="loan-comparison-calculator.html">Loan Comparison</a>
+        <a href="amortization-calculator.html">Amortization Schedule</a>
+        <a href="interest-rate-calculator.html">Interest Rate Calculator</a>
+        <a href="extra-payment-calculator.html">Extra Payment</a>
+        <a href="refinance-calculator.html">Refinance Break-Even</a>
+        <a href="rent-vs-buy-calculator.html">Rent vs. Buy</a>
+        <a href="debt-payoff-calculator.html">Debt Payoff</a>
+      </div>
+      <div class="nav-group"><span class="nav-group-title">Income &amp; tax</span>
+        <a href="salary-calculator.html">Salary Calculator</a>
+        <a href="tax-calculator.html">Tax Calculator (US)</a>
+        <a href="canada-tax-calculator.html">Tax Calculator (Canada)</a>
+      </div>
+      <div class="nav-group"><span class="nav-group-title">Saving &amp; growth</span>
+        <a href="compound-interest-calculator.html">Compound Interest</a>
+        <a href="savings-goal-calculator.html">Savings Goal</a>
+        <a href="401k-calculator.html">401(k) Calculator</a>
+        <a href="investment-calculator.html">Investment Calculator</a>
+        <a href="retirement-calculator.html">Retirement Calculator</a>
+        <a href="inflation-calculator.html">Inflation Calculator</a>
+      </div>
+      <div class="nav-group"><span class="nav-group-title">Everyday math</span>
+        <a href="percentage-calculator.html">Percentage Calculator</a>
+        <a href="discount-calculator.html">Discount Calculator</a>
+        <a href="everyday-math-calculators.html">All Everyday Math</a>
+        <a href="tip-calculator.html">Tip Calculator</a>
+        <a href="sales-tax-calculator.html">Sales Tax Calculator</a>
+      </div>
+      <div class="nav-group"><span class="nav-group-title">Number to words</span>
+        <a href="numbers-to-words.html">Numbers to Words</a>
+        <a href="words-to-numbers.html">Words to Numbers</a>
+        <a href="currency-to-words.html">Currency to Words</a>
+      </div>
+      <div class="nav-group"><span class="nav-group-title">Reference</span>
+        <a href="blog.html">Blog</a>
+        <a href="glossary.html">Glossary</a>
+        <a href="financial-calendar.html">Financial Calendar</a>
+        <a href="which-calculator-do-i-need.html">Which Calculator?</a>
+        <a href="methodology.html">Methodology</a>
+        <a href="changelog.html">Corrections</a>
+        <a href="all-calculators.html">All Calculators A&ndash;Z</a>
+        <a href="embed-calculator.html">Embed a Calculator</a>
+        <a href="contact.html">Contact</a>
+      </div>
+    </div>
+  </details>
+  <form class="nav-search" action="index.html" method="get" role="search">
+    <label class="visually-hidden" for="navSearch">Search calculators</label>
+    <input type="search" id="navSearch" name="q" placeholder="Search calculators..." autocomplete="off">
+    <button type="submit" aria-label="Search">Go</button>
+  </form>
+</nav>
 <div class="wrap">
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the converter. Open your browser's console (F12) to see the error.</div>
+<nav class="crumbs" aria-label="Breadcrumb">
+  <a href="index.html">Home</a>
+  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
+  <a href="unit-converters.html">Unit Converters</a>
+  <span class="crumb-sep" aria-hidden="true">&rsaquo;</span>
+  <span aria-current="page">Square Feet to Square Meters Converter</span>
+</nav>
+<header class="page-head">
+  <div class="eyebrow">// myloanmath converter</div>
+  <h1 id="main-heading">Square Feet to Square Meters Converter</h1>
+  <p class="sub">Floor area in both units — and why you cannot use the linear foot-to-metre factor here.</p>
+</header>
 
 <div class="card">
   <div class="row"><div class="field"><label for="cvValue" data-help="The number you want to convert. Which unit it is in depends on the direction selected beside it.">Value</label><input type="text" id="cvValue" value="1000" inputmode="decimal"></div><div class="field"><label for="cvDir" data-help="Which way round to convert. The swap button below does the same thing in one click.">Convert</label><select id="cvDir"><option value="fwd">sq ft to sq m</option><option value="rev">sq m to sq ft</option></select></div></div>
@@ -73,13 +174,68 @@
   <table class="ref-table"><tr><th>sq ft</th><th>sq m</th><th>sq m</th><th>sq ft</th></tr><tr><td>100</td><td>9.2903</td><td>10</td><td>107.639</td></tr><tr><td>200</td><td>18.5806</td><td>20</td><td>215.278</td></tr><tr><td>500</td><td>46.4515</td><td>50</td><td>538.196</td></tr><tr><td>750</td><td>69.6773</td><td>75</td><td>807.293</td></tr><tr><td>1000</td><td>92.903</td><td>100</td><td>1076.39</td></tr><tr><td>1500</td><td>139.355</td><td>150</td><td>1614.59</td></tr><tr><td>2000</td><td>185.806</td><td>200</td><td>2152.78</td></tr><tr><td>2500</td><td>232.258</td><td>250</td><td>2690.98</td></tr></table>
 </div>
 
+<div class="ad-slot"><!-- AD SLOT: below the converter. Paste your AdSense ad unit code here once approved. --></div>
+
+<section class="content">
+<h2>The factor is squared, and that is the whole trap</h2>
+<div class="exact-box"><strong>1 sq ft = 0.09290304 m&sup2;</strong> exactly &mdash; which is 0.3048 &times; 0.3048</div>
+<p>A foot is 0.3048 metres, so people reach for that number when converting area. It gives an answer roughly three times too large, because area scales with the square of length. The correct factor is 0.3048 squared, about 0.0929 &mdash; and going the other way, one square metre is 10.764 square feet rather than 3.28.</p>
+<p>The intuition worth carrying: doubling a room's dimensions quadruples its floor area. A 10 by 10 room is 100 sq ft; a 20 by 20 room is 400, not 200. The same relationship makes the area conversion factor the square of the length one.</p>
+
+<h2>Room and property sizes worth knowing</h2>
+<p>A single bedroom of about 10 by 12 feet is 120 sq ft or 11.1 m&sup2;. A generous double at 14 by 16 is 224 sq ft or 20.8 m&sup2;. A typical American single-family home at 2,000 sq ft is 186 m&sup2;, while a typical new-build British house at around 76 m&sup2; is 818 sq ft &mdash; a genuinely large difference that the units alone can obscure.</p>
+<p>Apartment listings show the split clearly. A "700 square foot" American apartment is 65 m&sup2;, which a European listing would describe as a comfortable one-bedroom. Comparing property across the two systems without converting produces badly wrong impressions in both directions.</p>
+
+<h2>What counts as floor area varies more than the units do</h2>
+<p>A caution that matters more than the arithmetic: different countries and different listing standards measure floor area differently. Some include external wall thickness, some measure to the internal face. Some include balconies, garages, basements or loft space, and some exclude any area under a certain ceiling height.</p>
+<p>The consequence is that two identical buildings can be advertised with meaningfully different areas depending on the convention used, and a precise conversion of an imprecise figure gains you nothing. When comparing properties, the measurement basis is worth establishing before the units are.</p>
+
+<h2>Materials, and why you should over-order</h2>
+<p>Flooring, tiling, paint and turf are all sold by area, and the conversion above tells you how much surface you have. It does not tell you how much to buy. Cutting waste, pattern matching and breakage mean the standard trade advice is to add 10% for straightforward rectangular rooms and 15% or more for diagonal layouts, patterned tile or awkward shapes.</p>
+<p>Paint is quoted by coverage per litre or per gallon, and those figures assume a smooth sealed surface. Bare plaster, render or textured walls absorb considerably more. For larger land areas, the <a href="acres-to-hectares-converter.html">acres to hectares converter</a> handles the units used above roughly a quarter-acre.
+<h2>Frequently asked questions</h2>
+<div class="faq-item"><h3>Why can I not use 0.3048 to convert square feet?</h3><p>Because area scales with the square of length. The correct factor is 0.3048 squared, or 0.09290304. Using the linear factor gives an answer roughly three times too large.</p></div>
+<div class="faq-item"><h3>How many square feet is 100 square metres?</h3><p>1,076.39 square feet. One square metre is 10.764 square feet, not 3.28.</p></div>
+<div class="faq-item"><h3>How much extra flooring should I order?</h3><p>Trade practice is about 10% over the measured area for simple rectangular rooms and 15% or more for diagonal layouts, patterned tile or awkward shapes, to allow for cutting waste and breakage.</p></div>
+</section>
+
+<div class="related">
+  <p class="label">Related converters</p>
+  <div class="related-list">
+    <a href="unit-converters.html">All Unit Converters</a>
+      <a href="acres-to-hectares-converter.html">Acres to Hectares</a>
+      <a href="feet-to-meters-converter.html">Feet to Meters</a>
+      <a href="mm-to-inches-converter.html">mm to Inches</a>
+  </div>
 </div>
 
-<script src="../units.js"></script>
-<script src="../charts.js"></script>
-<script src="../recentTools.js"></script>
-<script src="../shareState.js"></script>
-<script src="../tooltips.js"></script>
+<p class="note" style="text-align:center; margin-top:22px;"><a href="embed-calculator.html">Get this calculator for your website</a> &mdash; free, one line of HTML, no sign-up.</p>
+<p class="note" style="text-align:center; margin-top:26px;">Conversion factors last verified 2026-08-02 against the definitions listed in our <a href="methodology.html">methodology</a>. Every correction we have made is public in the <a href="changelog.html">corrections log</a>.</p>
+
+<div class="calc-strip">
+  <p class="label"><a href="unit-converters.html" style="color:inherit;">Unit converters</a></p>
+  <div class="calc-strip-links"><a href="kg-to-lbs-converter.html">kg to lbs</a><a href="cm-to-inches-converter.html">cm to Inches</a><a href="mm-to-inches-converter.html">mm to Inches</a><a href="feet-to-meters-converter.html">Feet to Meters</a><a href="yards-to-meters-converter.html">Yards to Meters</a><a href="miles-to-km-converter.html">Miles to km</a><a href="grams-to-ounces-converter.html">Grams to Ounces</a><a href="stone-to-kg-converter.html">Stone to kg</a><a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a><a href="liters-to-gallons-converter.html">Liters to Gallons</a><a href="ml-to-fl-oz-converter.html">ml to fl oz</a><a href="cups-to-grams-converter.html">Cups to Grams</a><a href="sq-ft-to-sq-m-converter.html" aria-current="page">Sq Ft to Sq M</a><a href="acres-to-hectares-converter.html">Acres to Hectares</a><a href="mph-to-kph-converter.html">mph to km/h</a><a href="knots-to-mph-converter.html">Knots to mph</a><a href="mpg-to-l-100km-converter.html">mpg to L/100km</a><a href="psi-to-bar-converter.html">psi to bar</a><a href="calories-to-kilojoules-converter.html">Calories to kJ</a><a href="mb-to-gb-converter.html">MB to GB</a></div>
+</div>
+</div>
+<footer class="site-footer">
+  <div>
+    <a href="index.html">Home</a>
+    <a href="blog.html">Blog</a>
+    <a href="about.html">About</a>
+  </div>
+  <div style="margin-top:10px;">
+    <a href="contact.html">Contact</a>
+    <a href="privacy-policy.html">Privacy Policy</a>
+    <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
+  </div>
+  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
+  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
+</footer>
+<script src="units.js"></script>
+<script src="charts.js"></script>
+<script src="recentTools.js"></script>
+<script src="shareState.js"></script>
+<script src="tooltips.js"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("sq-ft-to-sq-m-converter.html", "Square Feet to Square Meters Converter");</script>
 <script>
 (function(){
@@ -150,30 +306,6 @@ document.addEventListener('click', function(e){
     B = sys.value === 'uk' ? 'square foot' : 'square foot';
     draw();
   });
-})();
-</script>
-<div class="embed-bar">
-  <a href="../sq-ft-to-sq-m-converter.html" target="_blank" rel="noopener">Square Feet to Square Meters Converter</a>
-  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
-</div>
-<script>
-(function(){
-  // Cross-origin frames cannot size themselves, so post the height out and let
-  // the host resize us. Purely optional: the iframe has a sensible fixed height
-  // if the host ignores these messages.
-  function send(){
-    try{
-      var h = Math.ceil(document.documentElement.scrollHeight);
-      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
-    }catch(e){}
-  }
-  window.addEventListener('load', send);
-  window.addEventListener('resize', send);
-  if (window.MutationObserver) {
-    new MutationObserver(function(){ setTimeout(send, 40); })
-      .observe(document.body, { childList:true, subtree:true, characterData:true });
-  }
-  setInterval(send, 1200);
 })();
 </script>
 </body>

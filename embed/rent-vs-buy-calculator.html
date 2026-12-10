@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Rent vs. Buy Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/rent-vs-buy-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .verdict{border-radius:8px; padding:20px 22px; margin-bottom:6px; color:#fff;}
+  .verdict.buy{background:var(--accent);}
+  .verdict.rent{background:var(--brass);}
+  .verdict.tie{background:var(--ink-soft);}
+  .verdict .result-label{color:rgba(255,255,255,0.78);}
+  .verdict .big{font-family:var(--font-mono); font-size:29px; font-weight:700; line-height:1.15; margin-top:6px;}
+  .verdict .small{margin-top:8px; font-size:14.5px; line-height:1.55;}
+
+  .flip{background:var(--brass-soft); border-left:3px solid var(--brass); border-radius:6px; padding:14px 16px; margin-top:14px;}
+  .flip .k{font-family:var(--font-mono); font-size:22px; font-weight:700; color:var(--brass);}
+
+  .sens{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:11.5px; margin-top:12px;}
+  .sens th,.sens td{padding:7px 5px; text-align:center; border:1px solid var(--line);}
+  .sens th{background:var(--paper-dark, #E9E5D6); font-weight:700; font-size:10.5px; letter-spacing:0.03em;}
+  .sens td.b{background:rgba(31,92,67,0.13); color:var(--accent); font-weight:700;}
+  .sens td.r{background:rgba(122,93,42,0.15); color:var(--brass); font-weight:700;}
+  .sens caption{caption-side:top; text-align:left; font-size:12.5px; color:var(--ink-soft); padding-bottom:8px; line-height:1.5;}
+  .assump-note{font-size:12.5px; color:var(--brass); background:var(--brass-soft); border-radius:5px; padding:9px 12px; margin-bottom:14px; line-height:1.6;}
+  @media (max-width:560px){ .sens{font-size:10px;} .sens th,.sens td{padding:5px 2px;} .verdict .big{font-size:23px;} }
+</style>
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="result-label" style="color:var(--accent);">Your situation</div>
+  <div class="row">
+    <div class="field"><label for="rbPrice" data-help="The purchase price of the home you are considering.">Home price</label><input type="text" id="rbPrice" value="450000" inputmode="decimal"></div>
+    <div class="field"><label for="rbRent" data-help="What renting a comparable place would cost each month.">Comparable monthly rent</label><input type="text" id="rbRent" value="2400" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rbDown" data-help="Percentage paid upfront. Below 20% adds PMI, which the model charges until the loan reaches 80% of the price.">Down payment (%)</label><input type="text" id="rbDown" value="20" inputmode="decimal"></div>
+    <div class="field"><label for="rbRate" data-help="The mortgage rate you would get.">Mortgage rate (%)</label><input type="text" id="rbRate" value="6.5" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rbTerm" data-help="Length of the mortgage in years.">Mortgage term (years)</label><input type="text" id="rbTerm" value="30" inputmode="decimal"></div>
+    <div class="field"><label for="rbYears" data-help="How long you expect to stay. This matters enormously — buying costs roughly 8% in round-trip transaction fees, spread over however long you own.">Years you expect to stay</label><input type="text" id="rbYears" value="7" inputmode="decimal"></div>
+  </div>
+
+  <div class="verdict" id="rbVerdict" aria-live="polite" aria-atomic="true">
+    <div class="result-label">After the period you entered</div>
+    <div class="big" id="rbVerdictText">-</div>
+    <div class="small" id="rbVerdictDetail"></div>
+  </div>
+
+  <div class="flip" id="rbFlipBox">
+    <div class="result-label" style="color:var(--brass);">The answer flips at</div>
+    <div class="k" id="rbFlip">-</div>
+    <p class="note" id="rbFlipText" style="margin-top:6px; margin-bottom:0;"></p>
+  </div>
+
+  <div class="stat-grid" id="rbStats" style="margin-top:16px;"></div>
+  <div class="actions"><button class="action" id="rbCopyBtn" type="button">Copy result</button><button class="action" id="rbShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button><button class="action" id="csvBtn" type="button">Download CSV</button></div>
+</div>
+
+<div class="card">
+  <div class="result-label" style="color:var(--accent);">Assumptions</div>
+  <p class="assump-note">These are not facts &mdash; they are guesses about the future, and they decide the answer above. The defaults are ordinary long-run figures, not predictions for your market. Change them and watch the verdict move.</p>
+  <div class="row">
+    <div class="field"><label for="rbAppreciation" data-help="How fast you expect the home to gain value. This single assumption decides the answer more than any other, which is why the tool reports the rate at which the two options come out level.">Home appreciation (% / year)</label><input type="text" id="rbAppreciation" value="3" inputmode="decimal"></div>
+    <div class="field"><label for="rbReturn" data-help="What the money would earn if invested instead of used as a deposit. The genuine opportunity cost of buying.">Investment return (% / year)</label><input type="text" id="rbReturn" value="7" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rbRentGrowth" data-help="How fast rents rise each year in your area.">Rent growth (% / year)</label><input type="text" id="rbRentGrowth" value="3" inputmode="decimal"></div>
+    <div class="field"><label for="rbPropertyTax" data-help="Annual property tax as a share of the home value. Charged against the current value, so it rises as the home appreciates.">Property tax (% of value / year)</label><input type="text" id="rbPropertyTax" value="1.1" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rbMaintenance" data-help="Annual upkeep as a share of value. Around 1% is a common planning figure. It arrives unevenly — nothing for years, then a roof.">Maintenance (% of value / year)</label><input type="text" id="rbMaintenance" value="1" inputmode="decimal"></div>
+    <div class="field"><label for="rbInsurance" data-help="Annual homeowners insurance premium.">Home insurance (per year)</label><input type="text" id="rbInsurance" value="1800" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rbHoa" data-help="Monthly HOA or condo fee, if the property has one.">HOA / condo fee (per month)</label><input type="text" id="rbHoa" value="0" inputmode="decimal"></div>
+    <div class="field"><label for="rbPmi" data-help="Annual PMI as a share of the loan, charged while the balance exceeds 80% of the purchase price.">PMI (% of loan / year, if under 20% down)</label><input type="text" id="rbPmi" value="0.5" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rbBuyCosts" data-help="Purchase costs as a share of price — lender fees, appraisal, title work, typically 2 to 5%.">Costs to buy (% of price)</label><input type="text" id="rbBuyCosts" value="2" inputmode="decimal"></div>
+    <div class="field"><label for="rbSellCosts" data-help="Selling costs as a share of price, typically around 6% including agent commission. Combined with buying costs this is the round trip a short stay has to overcome.">Costs to sell (% of price)</label><input type="text" id="rbSellCosts" value="6" inputmode="decimal"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="result-label" style="color:var(--accent);">Where the answer flips</div>
+  <table class="sens" id="rbSensTable">
+    <caption>Winner at each combination of home appreciation and investment return, holding everything else as entered. If your verdict sits next to a colour change, it is not a robust answer.</caption>
+  </table>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("rent-vs-buy-calculator.html", "Rent vs. Buy Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function fmtShort(n){
+    var a = Math.abs(n);
+    if (a >= 1000000) return (n/1000000).toFixed(1) + 'M';
+    if (a >= 1000) return Math.round(n/1000) + 'k';
+    return String(Math.round(n));
+  }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+
+  var FIELDS = ['rbPrice','rbRent','rbDown','rbRate','rbTerm','rbYears','rbAppreciation','rbReturn',
+                'rbRentGrowth','rbPropertyTax','rbMaintenance','rbInsurance','rbHoa','rbPmi','rbBuyCosts','rbSellCosts'];
+  var lastResult = null;
+
+  function gather(){
+    var v = {};
+    FIELDS.forEach(function(id){ v[id] = parseNum(el(id).value); });
+    if (Object.keys(v).some(function(k){ return isNaN(v[k]); })) throw new Error('Enter valid numbers for all fields.');
+    return {
+      homePrice: v.rbPrice, downPaymentPercent: v.rbDown, mortgageRatePercent: v.rbRate,
+      mortgageTermYears: v.rbTerm, monthlyRent: v.rbRent, yearsStaying: v.rbYears,
+      homeAppreciationPercent: v.rbAppreciation, rentGrowthPercent: v.rbRentGrowth,
+      investmentReturnPercent: v.rbReturn, propertyTaxPercent: v.rbPropertyTax,
+      maintenancePercent: v.rbMaintenance, annualHomeInsurance: v.rbInsurance,
+      monthlyHoa: v.rbHoa, buyingCostsPercent: v.rbBuyCosts, sellingCostsPercent: v.rbSellCosts,
+      pmiAnnualPercent: v.rbPmi
+    };
+  }
+
+  function renderSensitivity(args, years){
+    var appreciations = [0, 1, 2, 3, 4, 5, 6];
+    var returns = [3, 5, 7, 9, 11];
+    var html = '<caption>Winner at each combination of home appreciation and investment return, holding everything else as entered. ' +
+               'If your verdict sits next to a colour change, it is not a robust answer.</caption>' +
+               '<tr><th>Appreciation \\ Return</th>';
+    returns.forEach(function(r){ html += '<th>' + r + '%</th>'; });
+    html += '</tr>';
+    appreciations.forEach(function(a){
+      html += '<tr><th>' + a + '%</th>';
+      returns.forEach(function(r){
+        var out;
+        try {
+          out = mod.calculateRentVsBuy(Object.assign({}, args, { homeAppreciationPercent: a, investmentReturnPercent: r }));
+        } catch(e) { html += '<td>-</td>'; return; }
+        var cls = out.betterOption === 'buy' ? 'b' : (out.betterOption === 'rent' ? 'r' : '');
+        var label = out.betterOption === 'tie' ? 'tie' : (out.betterOption === 'buy' ? 'Buy' : 'Rent');
+        html += '<td class="' + cls + '">' + label + '<br>' + fmtShort(Math.abs(out.advantage)) + '</td>';
+      });
+      html += '</tr>';
+    });
+    el('rbSensTable').innerHTML = html;
+  }
+
+  function compute(){
+    var verdict = el('rbVerdict'), vText = el('rbVerdictText'), vDetail = el('rbVerdictDetail');
+    var stats = el('rbStats');
+    try {
+      var args = gather();
+      var r = mod.calculateRentVsBuy(args);
+      lastResult = r;
+
+      verdict.className = 'verdict ' + r.betterOption;
+      var yrs = args.yearsStaying;
+      if (r.betterOption === 'tie') {
+        vText.textContent = 'Too close to call';
+        vDetail.textContent = 'Over ' + yrs + ' years the two land within a dollar of each other on these assumptions.';
+      } else {
+        vText.textContent = (r.betterOption === 'buy' ? 'Buying' : 'Renting') + ' comes out ' + fmtMoney(Math.abs(r.advantage)) + ' ahead';
+        vDetail.textContent = 'After ' + yrs + ' years: buying leaves you with ' + fmtMoney(r.buyNetWorth) +
+          ', renting and investing the difference leaves you with ' + fmtMoney(r.rentNetWorth) + '.';
+      }
+
+      var flip = mod.rentVsBuyBreakEvenAppreciation(args);
+      if (flip === null) {
+        el('rbFlip').textContent = 'It does not flip';
+        el('rbFlipText').textContent = 'Across any plausible appreciation rate from -10% to +20% a year, ' +
+          (r.betterOption === 'buy' ? 'buying' : 'renting') + ' stays ahead on these assumptions. That is a rare and fairly robust result.';
+      } else {
+        el('rbFlip').textContent = flip.toFixed(2) + '% a year';
+        el('rbFlipText').textContent = 'If homes appreciate faster than ' + flip.toFixed(2) + '% a year, buying wins; slower than that, renting wins. ' +
+          'You have assumed ' + args.homeAppreciationPercent + '%. The real question is not which number this calculator prints — it is whether you believe your market beats ' +
+          flip.toFixed(2) + '% a year over ' + yrs + ' years.';
+      }
+
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Monthly mortgage (P&amp;I)</div><div class="stat-value">' + fmtMoney(r.monthlyMortgagePayment) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Cash needed upfront</div><div class="stat-value">' + fmtMoney(r.downPayment + r.purchaseCosts) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Home value after ' + yrs + ' years</div><div class="stat-value">' + fmtMoney(r.finalHomeValue) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Mortgage still owed</div><div class="stat-value">' + fmtMoney(r.remainingMortgage) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Total interest paid</div><div class="stat-value">' + fmtMoney(r.totalInterestPaid) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Total rent paid</div><div class="stat-value">' + fmtMoney(r.totalRentPaid) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Ownership costs that build no equity</div><div class="stat-value">' + fmtMoney(r.totalOwnershipCost) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Cost to sell</div><div class="stat-value">' + fmtMoney(r.sellingCosts) + '</div></div>';
+
+      renderSensitivity(args, yrs);
+    } catch(e) {
+      verdict.className = 'verdict tie';
+      vText.textContent = 'Check your numbers';
+      vDetail.textContent = e.message;
+      el('rbFlip').textContent = '-';
+      el('rbFlipText').textContent = '';
+      stats.innerHTML = '';
+      el('rbSensTable').innerHTML = '';
+      lastResult = null;
+    }
+  }
+
+  FIELDS.forEach(function(id){
+    el(id).addEventListener('input', compute);
+    el(id).addEventListener('change', compute);
+  });
+
+  el('rbCopyBtn').addEventListener('click', function(){
+    if (!lastResult) return;
+    var t = 'Rent vs buy over ' + el('rbYears').value + ' years: ' +
+      (lastResult.betterOption === 'tie' ? 'too close to call' :
+        (lastResult.betterOption === 'buy' ? 'buying' : 'renting') + ' ahead by ' + fmtMoney(Math.abs(lastResult.advantage))) +
+      ' (buy ' + fmtMoney(lastResult.buyNetWorth) + ' vs rent ' + fmtMoney(lastResult.rentNetWorth) + ').';
+    var btn = this, original = btn.textContent;
+    navigator.clipboard.writeText(t).then(function(){ btn.textContent='Copied!'; }).catch(function(){ btn.textContent='Copy failed'; });
+    setTimeout(function(){ btn.textContent = original; }, 1600);
+  });
+
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({
+  buttonId: 'rbShareBtn',
+  fields: {
+    'price': 'rbPrice', 'rent': 'rbRent', 'down': 'rbDown', 'rate': 'rbRate',
+    'term': 'rbTerm', 'years': 'rbYears', 'appr': 'rbAppreciation', 'ret': 'rbReturn',
+    'rentgrowth': 'rbRentGrowth', 'proptax': 'rbPropertyTax', 'maint': 'rbMaintenance',
+    'ins': 'rbInsurance', 'hoa': 'rbHoa', 'pmi': 'rbPmi', 'buycost': 'rbBuyCosts', 'sellcost': 'rbSellCosts'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// CSV export. Rows are built from the engine at click time so the file always
+// matches the current inputs, and carries full precision rather than the
+// rounded strings shown on screen.
+(function(){
+  var F=window.FinanceTools, X=window.CsvExport;
+  if(!F||!X) return;
+  function n(id){var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function v(id){var e=document.getElementById(id); return e?e.value:'';}
+  X.attach('csvBtn', 'rent-vs-buy-projection', function(){
+    var v2=function(id){return n(id);};
+    var price=v2('rbPrice'), rent=v2('rbRent'), down=v2('rbDown'), rate=v2('rbRate'),
+        term=v2('rbTerm'), years=v2('rbYears');
+    if([price,rent,down,rate,term,years].some(isNaN)) throw new Error('bad input');
+    var res=F.calculateRentVsBuy({homePrice:price, downPaymentPercent:down,
+      mortgageRatePercent:rate, mortgageTermYears:term, monthlyRent:rent, yearsStaying:years,
+      homeAppreciationPercent:v2('rbAppreciation'), rentGrowthPercent:v2('rbRentGrowth'),
+      investmentReturnPercent:v2('rbReturn'), propertyTaxPercent:v2('rbPropertyTax'),
+      maintenancePercent:v2('rbMaintenance'), annualHomeInsurance:v2('rbInsurance'),
+      monthlyHoa:v2('rbHoa'), buyingCostsPercent:v2('rbBuyCosts'),
+      sellingCostsPercent:v2('rbSellCosts'), pmiAnnualPercent:v2('rbPmi')});
+    var rows=[['Year','Home value','Mortgage balance','Net worth if buying','Net worth if renting']];
+    res.yearRows.forEach(function(x){
+      rows.push([x.year,x.homeValue,x.mortgageBalance,x.buyNetWorth,x.rentNetWorth]);
+    });
+    return { rows: rows, meta: ['Rent vs buy projection - myloanmath.com','Home price: '+price,
+      'Monthly rent: '+rent,'Years staying: '+years,
+      'Result: '+(res.betterOption==='tie'?'too close to call':res.betterOption+' ahead by '+Math.abs(res.advantage)),
+      'Every figure follows from the assumptions entered - not a forecast']};
+  });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../rent-vs-buy-calculator.html" target="_blank" rel="noopener">Rent vs. Buy Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

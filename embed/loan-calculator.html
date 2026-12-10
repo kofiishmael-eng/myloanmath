@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Loan Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/loan-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="loanPrincipal" data-help="The amount you are borrowing, after any deposit or trade-in.">Loan amount</label><input type="text" id="loanPrincipal" value="200000" inputmode="decimal"></div>
+    <div class="field"><label for="loanRate" data-help="The interest rate on the loan, not the APR. APR also includes lender fees, so it is usually a little higher.">Annual interest rate (%)</label><input type="text" id="loanRate" value="6" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="loanTermValue" data-help="How long the loan runs. Term length usually affects total cost more than a modest rate difference does.">Loan term</label><input type="text" id="loanTermValue" value="30" inputmode="decimal"></div>
+    <div class="field" style="max-width:160px;"><label for="loanTermUnit" data-help="Whether the term above is in years or months.">Term unit</label>
+      <select id="loanTermUnit"><option value="years" selected>Years</option><option value="months">Months</option></select>
+    </div>
+  </div>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Monthly payment</div>
+    <div class="result-text" id="loanOutput">-</div>
+    <div class="stat-grid" id="loanStats"></div>
+  </div>
+  <div class="actions"><button class="action" id="loanScheduleBtn" type="button">Show yearly breakdown</button><button class="action" id="loanCopyBtn" type="button">Copy result</button><button class="action" id="loanShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button><button class="action" id="csvBtn" type="button">Download CSV</button></div>
+  <div id="scheduleChart" style="display:none; margin-bottom:16px;"></div>
+  <div class="schedule-wrap" id="scheduleWrap" style="display:none;"><table class="schedule-table" id="scheduleTable"></table></div>
+  <p class="note">Uses the standard amortization formula. The final year's numbers may differ by a few cents from a pure formula calculation because real lenders round each monthly payment, and this calculator does too.</p>
+</div>
+
+<div class="tip-box">
+  <span class="tip-icon">💡</span>
+  <div><span class="tip-label">Pro tip</span><p>Making extra payments toward your principal — even small, occasional ones — can meaningfully cut your total interest paid, since it shrinks the balance that future interest is calculated on.</p></div>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("loan-calculator.html", "Loan Calculator");</script>
+
+<script>
+
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var scheduleVisible = false;
+  function compute(){
+    var principal = parseNum(el('loanPrincipal').value);
+    var rate = parseNum(el('loanRate').value);
+    var termValue = parseNum(el('loanTermValue').value);
+    var unit = el('loanTermUnit').value;
+    var termMonths = unit === 'years' ? termValue*12 : termValue;
+    var out = el('loanOutput'); var stats = el('loanStats');
+    try {
+      if (isNaN(principal) || isNaN(rate) || isNaN(termValue)) throw new Error('Enter valid numbers for loan amount, rate, and term.');
+      var result = mod.calculateLoan({ principal: principal, annualRatePercent: rate, termMonths: termMonths });
+      out.textContent = fmtMoney(result.monthlyPayment) + ' / month';
+      out.classList.remove('error');
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Total paid</div><div class="stat-value">' + fmtMoney(result.totalPayment) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Total interest</div><div class="stat-value">' + fmtMoney(result.totalInterest) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Number of payments</div><div class="stat-value">' + result.numberOfPayments + '</div></div>';
+      if (scheduleVisible) { renderSchedule(principal, rate, termMonths); }
+      else { el('scheduleWrap').style.display='none'; if (el('scheduleChart')) el('scheduleChart').style.display='none'; }
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML='';
+      el('scheduleWrap').style.display='none'; scheduleVisible=false;
+      if (el('scheduleChart')) el('scheduleChart').style.display='none';
+    }
+  }
+  function renderSchedule(principal, rate, termMonths){
+    var years = mod.amortizationScheduleByYear({ principal: principal, annualRatePercent: rate, termMonths: termMonths });
+    var rows = '<tr><th>Year</th><th>Principal paid</th><th>Interest paid</th><th>Remaining balance</th></tr>';
+    years.forEach(function(y){ rows += '<tr><td>'+y.year+'</td><td>'+fmtMoney(y.principalPaid)+'</td><td>'+fmtMoney(y.interestPaid)+'</td><td>'+fmtMoney(y.remainingBalance)+'</td></tr>'; });
+    el('scheduleTable').innerHTML = rows; el('scheduleWrap').style.display='block';
+    renderBalanceChart(years, principal);
+  }
+  function renderBalanceChart(years, principal){
+    var container = el('scheduleChart');
+    if (!container) return;
+    var w = 640, h = 220, padL = 60, padB = 30, padT = 16, padR = 16;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+    var maxVal = principal;
+    var n = years.length;
+    var barW = Math.max(2, (plotW / n) * 0.7);
+    var gap = (plotW / n) - barW;
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:auto; font-family:var(--font-mono);" role="img" aria-label="Remaining loan balance by year">';
+    // Y-axis gridlines and labels (4 lines)
+    for (var g = 0; g <= 4; g++) {
+      var val = maxVal * (g / 4);
+      var y = padT + plotH - (plotH * (g / 4));
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="var(--ink-soft)">' + fmtMoney(val).split('.')[0] + '</text>';
+    }
+    // Bars: remaining balance per year
+    years.forEach(function(yr, i) {
+      var barH = (yr.remainingBalance / maxVal) * plotH;
+      var x = padL + i * (barW + gap) + gap / 2;
+      var y = padT + plotH - barH;
+      svg += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" fill="var(--accent)" opacity="0.85"><title>Loan Calculator &mdash; MyLoanMath</title></rect>';
+      if (n <= 15 || i % Math.ceil(n / 15) === 0) {
+        svg += '<text x="' + (x + barW / 2) + '" y="' + (h - padB + 14) + '" text-anchor="middle" font-size="9" fill="var(--ink-soft)">' + yr.year + '</text>';
+      }
+    });
+    svg += '</svg>';
+    container.innerHTML = '<div class="result-label" style="margin-bottom:8px;">Remaining balance by year</div>' + svg;
+    container.style.display = 'block';
+  }
+  ['loanPrincipal','loanRate','loanTermValue','loanTermUnit'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  el('loanScheduleBtn').addEventListener('click', function(){
+    scheduleVisible = !scheduleVisible;
+    el('loanScheduleBtn').textContent = scheduleVisible ? 'Hide yearly breakdown' : 'Show yearly breakdown';
+    compute();
+  });
+  el('loanCopyBtn').addEventListener('click', function(){
+    var stats = el('loanStats').querySelectorAll('.stat');
+    var lines = ['Loan Calculator — myloanmath.com', ''];
+    lines.push('Loan amount: ' + el('loanPrincipal').value);
+    lines.push('Interest rate: ' + el('loanRate').value + '%');
+    lines.push('Term: ' + el('loanTermValue').value + ' ' + el('loanTermUnit').value);
+    lines.push('');
+    lines.push('Monthly payment: ' + el('loanOutput').textContent);
+    stats.forEach(function(s){
+      lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent);
+    });
+    var text = lines.join('\n');
+    var btn = el('loanCopyBtn');
+    function showCopied(){ var original='Copy result'; btn.textContent='Copied!'; setTimeout(function(){ btn.textContent=original; }, 1800); }
+    function showFailed(){ btn.textContent='Copy failed — try manually'; setTimeout(function(){ btn.textContent='Copy result'; }, 2200); }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(showCopied).catch(function(){
+        // Fallback for browsers where the async Clipboard API exists but is blocked (e.g. permissions)
+        try { fallbackCopy(text); showCopied(); } catch(e) { showFailed(); }
+      });
+    } else {
+      // Fallback for older browsers with no Clipboard API at all
+      try { fallbackCopy(text); showCopied(); } catch(e) { showFailed(); }
+    }
+  });
+  function fallbackCopy(text){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  compute();
+})();
+
+</script>
+<script>
+// Shareable / bookmarkable scenario. Runs after the calculator above has
+// registered its listeners, so applying URL values recalculates the page.
+if (window.ShareState) ShareState.init({
+  buttonId: 'loanShareBtn',
+  fields: {
+    'amount': 'loanPrincipal',
+    'rate': 'loanRate',
+    'term': 'loanTermValue',
+    'unit': 'loanTermUnit'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// CSV export. Rows are built from the engine at click time so the file always
+// matches the current inputs, and carries full precision rather than the
+// rounded strings shown on screen.
+(function(){
+  var F=window.FinanceTools, X=window.CsvExport;
+  if(!F||!X) return;
+  function n(id){var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function v(id){var e=document.getElementById(id); return e?e.value:'';}
+  X.attach('csvBtn', 'loan-schedule', function(){
+    var p=n('loanPrincipal'), r=n('loanRate'), t=n('loanTermValue');
+    if([p,r,t].some(isNaN)) throw new Error('bad input');
+    var months = v('loanTermUnit')==='years' ? Math.round(t*12) : Math.round(t);
+    var s=F.amortizationScheduleMonthly({principal:p, annualRatePercent:r, termMonths:months});
+    var rows=[['Payment','Payment amount','Interest','Principal','Remaining balance']];
+    s.rows.forEach(function(x){ rows.push([x.month,x.payment,x.interestPortion,x.principalPortion,x.remainingBalance]); });
+    return { rows: rows, meta: ['Loan schedule - myloanmath.com','Amount: '+p,'Rate: '+r+'%',
+      'Term: '+months+' months','Monthly payment: '+s.monthlyPayment,'Total interest: '+s.totalInterest]};
+  });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../loan-calculator.html" target="_blank" rel="noopener">Loan Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

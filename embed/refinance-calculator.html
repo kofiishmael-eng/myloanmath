@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Refinance Break-Even Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/refinance-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="result-label" style="color:var(--accent);">Your current loan</div>
+  <div class="row">
+    <div class="field"><label for="rfBalance" data-help="What you currently owe, not the original loan amount.">Current balance</label><input type="text" id="rfBalance" value="280000" inputmode="decimal"></div>
+    <div class="field"><label for="rfCurrentRate" data-help="The rate on your existing loan.">Current interest rate (%)</label><input type="text" id="rfCurrentRate" value="7.5" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rfRemainingValue" data-help="Years left on the current loan. This matters as much as the rate — refinancing back to a full term is what makes a cheaper-looking loan cost more.">Years remaining</label><input type="text" id="rfRemainingValue" value="24" inputmode="decimal"></div>
+  </div>
+
+  <div class="result-label" style="color:var(--accent); margin-top:22px;">The refinance you're considering</div>
+  <div class="row">
+    <div class="field"><label for="rfNewRate" data-help="The rate being offered on the new loan.">New interest rate (%)</label><input type="text" id="rfNewRate" value="6" inputmode="decimal"></div>
+    <div class="field"><label for="rfNewTerm" data-help="The term of the new loan. Resetting a part-paid loan to a fresh full term lowers the payment while raising the total.">New loan term (years)</label><input type="text" id="rfNewTerm" value="30" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rfClosingCosts" data-help="Fees charged to complete the refinance. Dividing these by the monthly saving gives the break-even month.">Closing costs</label><input type="text" id="rfClosingCosts" value="6000" inputmode="decimal"></div>
+    <div class="field"><label for="rfRollIn" data-help="Rolling costs into the loan avoids paying cash upfront, but you then borrow and pay interest on them for the whole term.">Pay closing costs</label><select id="rfRollIn"><option value="0" selected>Upfront, in cash</option><option value="1">Roll into the new loan</option></select></div>
+  </div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Break-even point</div>
+    <div class="result-text" id="rfOutput">-</div>
+    <div class="stat-grid" id="rfStats"></div>
+  </div>
+  <div id="toolChart"></div>
+
+  <div class="actions"><button class="action" id="rfCopyBtn" type="button">Copy result</button><button class="action" id="rfShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <p class="note">Compares the remaining cost of your current loan against the full cost of the new one. Assumes both are fixed-rate and that you make no extra payments on either.</p>
+</div>
+
+<div class="card" id="rfWarningCard" style="display:none; background:var(--brass-soft); border-color:var(--brass); border-left:3px solid var(--brass);">
+  <div class="result-label" style="color:var(--brass);" id="rfWarningTitle">Lower payment, higher total cost</div>
+  <p class="note" id="rfWarningText" style="margin-top:6px;"></p>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("refinance-calculator.html", "Refinance Break-Even Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function duration(months){
+    var y = Math.floor(months/12), m = months%12;
+    if (y===0) return m + (m===1?' month':' months');
+    if (m===0) return y + (y===1?' year':' years');
+    return y + (y===1?' year':' years') + ', ' + m + (m===1?' month':' months');
+  }
+  var lastResult = null;
+
+  function compute(){
+    var balance = parseNum(el('rfBalance').value);
+    var curRate = parseNum(el('rfCurrentRate').value);
+    var remainingYears = parseNum(el('rfRemainingValue').value);
+    var newRate = parseNum(el('rfNewRate').value);
+    var newTermYears = parseNum(el('rfNewTerm').value);
+    var costs = parseNum(el('rfClosingCosts').value);
+    var rollIn = el('rfRollIn').value === '1';
+    var out = el('rfOutput'), stats = el('rfStats');
+    var warnCard = el('rfWarningCard'), warnText = el('rfWarningText');
+
+    try {
+      if ([balance, curRate, remainingYears, newRate, newTermYears, costs].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
+      var r = mod.calculateRefinanceBreakEven({
+        currentBalance: balance, currentRatePercent: curRate,
+        remainingMonths: Math.round(remainingYears*12),
+        newRatePercent: newRate, newTermMonths: Math.round(newTermYears*12),
+        closingCosts: costs, rollCostsIntoLoan: rollIn
+      });
+      lastResult = r;
+
+      if (r.monthlySaving <= 0) {
+        out.textContent = 'Never — the payment goes up';
+      } else if (r.breakEvenMonths === 0) {
+        out.textContent = 'Immediate — nothing paid upfront';
+      } else {
+        out.textContent = duration(r.breakEvenMonths);
+      }
+      out.classList.remove('error');
+
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Current monthly payment</div><div class="stat-value">' + fmtMoney(r.currentMonthlyPayment) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">New monthly payment</div><div class="stat-value">' + fmtMoney(r.newMonthlyPayment) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Monthly ' + (r.monthlySaving >= 0 ? 'saving' : 'increase') + '</div><div class="stat-value">' + fmtMoney(Math.abs(r.monthlySaving)) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Cost of keeping current loan</div><div class="stat-value">' + fmtMoney(r.currentTotalRemaining) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Cost of refinancing</div><div class="stat-value">' + fmtMoney(r.newTotalCost) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Lifetime ' + (r.lifetimeSaving >= 0 ? 'saving' : 'extra cost') + '</div><div class="stat-value">' + fmtMoney(Math.abs(r.lifetimeSaving)) + '</div></div>';
+
+      if (r.lowerPaymentHigherCost) {
+        warnCard.style.display = 'block';
+        el('rfWarningTitle').textContent = 'Lower payment, higher total cost';
+        warnText.textContent = 'Your monthly payment drops by ' + fmtMoney(r.monthlySaving) +
+          ', and you recover the closing costs after ' + duration(r.breakEvenMonths) + '. But this refinance extends the loan by ' +
+          duration(r.termExtendedBy) + ', so over the full term you would pay ' + fmtMoney(Math.abs(r.lifetimeSaving)) +
+          ' more than staying put. That can still be the right call if the lower payment is what you need right now — but it is a cash-flow decision, not a saving.';
+      } else if (r.monthlySaving < 0 && r.lifetimeSaving > 0) {
+        // The mirror case: shortening the term raises the payment but can save
+        // a great deal overall. Break-even reads "never", which understates it.
+        warnCard.style.display = 'block';
+        el('rfWarningTitle').textContent = 'Higher payment, much lower total cost';
+        warnText.textContent = 'This refinance raises your monthly payment by ' + fmtMoney(Math.abs(r.monthlySaving)) +
+          ', so there is no break-even month in the usual sense — you never recover closing costs through a smaller bill. ' +
+          'But it shortens the loan by ' + duration(Math.abs(r.termExtendedBy)) + ', and over the full term you would pay ' +
+          fmtMoney(r.lifetimeSaving) + ' less than staying put. Judge this one on total cost, not on the break-even figure.';
+      } else {
+        warnCard.style.display = 'none';
+      }
+    } catch(e) {
+      out.textContent = 'Check your numbers'; out.classList.add('error');
+      stats.innerHTML = '<div class="stat" style="grid-column:1/-1;"><div class="stat-label">Problem</div><div class="stat-value" style="font-size:14px;">' + e.message + '</div></div>';
+      warnCard.style.display = 'none';
+      lastResult = null;
+    }
+  }
+
+  ['rfBalance','rfCurrentRate','rfRemainingValue','rfNewRate','rfNewTerm','rfClosingCosts','rfRollIn'].forEach(function(id){
+    el(id).addEventListener('input', compute);
+    el(id).addEventListener('change', compute);
+  });
+
+  el('rfCopyBtn').addEventListener('click', function(){
+    if (!lastResult) return;
+    var t = 'Refinance: payment ' + fmtMoney(lastResult.currentMonthlyPayment) + ' -> ' + fmtMoney(lastResult.newMonthlyPayment) +
+            (lastResult.breakEvenMonths === null ? '' : ', break-even ' + duration(lastResult.breakEvenMonths)) +
+            ', lifetime ' + (lastResult.lifetimeSaving >= 0 ? 'saving ' : 'extra cost ') + fmtMoney(Math.abs(lastResult.lifetimeSaving)) + '.';
+    var btn = this, original = btn.textContent;
+    navigator.clipboard.writeText(t).then(function(){ btn.textContent='Copied!'; }).catch(function(){ btn.textContent='Copy failed'; });
+    setTimeout(function(){ btn.textContent = original; }, 1600);
+  });
+
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({
+  buttonId: 'rfShareBtn',
+  fields: {
+    'balance': 'rfBalance',
+    'rate': 'rfCurrentRate',
+    'left': 'rfRemainingValue',
+    'newrate': 'rfNewRate',
+    'newterm': 'rfNewTerm',
+    'costs': 'rfClosingCosts',
+    'roll': 'rfRollIn'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// The remaining cost of each path, side by side.
+(function(){
+  var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
+  if (!F || !C || !box) return;
+  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+  function draw(){
+    try{
+      var b=n('rfBalance'), cr=n('rfCurrentRate'), ry=n('rfRemainingValue'),
+          nr=n('rfNewRate'), nt=n('rfNewTerm'), cc=n('rfClosingCosts');
+      if([b,cr,ry,nr,nt,cc].some(isNaN)) throw 0;
+      var res=F.calculateRefinanceBreakEven({currentBalance:b,currentRatePercent:cr,
+        remainingMonths:Math.round(ry*12),newRatePercent:nr,newTermMonths:Math.round(nt*12),
+        closingCosts:cc,rollCostsIntoLoan:v('rfRollIn')==='1'});
+      box.innerHTML = C.stackedColumns(
+        [{label:'Keep current loan',parts:[b,res.currentInterestRemaining]},
+         {label:'Refinance',parts:[res.newPrincipal,res.newInterestTotal]}],
+        ['Balance','Interest'],{title:'Remaining cost of each option'});
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['rfBalance', 'rfCurrentRate', 'rfRemainingValue', 'rfNewRate', 'rfNewTerm', 'rfClosingCosts', 'rfRollIn'].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',draw); e.addEventListener('change',draw);
+  });
+  draw();
+})();
+</script>
+<div class="embed-bar">
+  <a href="../refinance-calculator.html" target="_blank" rel="noopener">Refinance Break-Even Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

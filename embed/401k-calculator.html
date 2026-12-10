@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>401(k) Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/401k-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="k401CurrentAge" data-help="Your age now. The gap between this and your retirement age is how long contributions have to compound.">Current age</label><input type="text" id="k401CurrentAge" value="30" inputmode="decimal"></div>
+    <div class="field"><label for="k401RetireAge" data-help="The age you expect to stop contributing. Working two or three years longer moves this projection more than almost any other change.">Retirement age</label><input type="text" id="k401RetireAge" value="65" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="k401Balance" data-help="What is already in the account. It compounds alongside every future contribution.">Current 401(k) balance</label><input type="text" id="k401Balance" value="15000" inputmode="decimal"></div>
+    <div class="field"><label for="k401Salary" data-help="Your gross annual salary, before tax. Contributions are usually a percentage of this.">Annual salary</label><input type="text" id="k401Salary" value="75000" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="k401Contribution" data-help="The percentage of salary you contribute each pay period.">Your contribution (% of salary)</label><input type="text" id="k401Contribution" value="6" inputmode="decimal"></div>
+    <div class="field"><label for="k401Return" data-help="Expected annual return on the balance. An assumption, not a forecast.">Expected annual return (%)</label><input type="text" id="k401Return" value="7" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="k401MatchPercent" data-help="How much of your contribution your employer matches. 50% means they add 50 cents per dollar you put in.">Employer match (% of your contribution)</label><input type="text" id="k401MatchPercent" value="100" inputmode="decimal"></div>
+    <div class="field"><label for="k401MatchLimit" data-help="The share of your salary the match applies up to. Contributing less than this leaves part of your pay unclaimed.">Match applies up to (% of salary)</label><input type="text" id="k401MatchLimit" value="6" inputmode="decimal"></div>
+  </div>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Projected balance at retirement</div>
+    <div class="result-text" id="k401Output">-</div>
+    <div class="stat-grid" id="k401Stats"></div>
+  </div>
+  <div id="k401Chart" style="display:none; margin:16px 0;"></div>
+  <div class="actions"><button class="action" id="k401CopyBtn" type="button">Copy result</button><button class="action" id="k401ShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <p class="note">Salary is held flat for the full projection (no assumed raises) and contributions compound annually rather than per-paycheck — both are simplifying assumptions. Your contribution is automatically capped at the correct IRS limit for your age each year.</p>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("401k-calculator.html", "401(k) Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var lastResult = null;
+
+  function compute(){
+    var currentAge = parseNum(el('k401CurrentAge').value);
+    var retireAge = parseNum(el('k401RetireAge').value);
+    var balance = parseNum(el('k401Balance').value);
+    var salary = parseNum(el('k401Salary').value);
+    var contribPct = parseNum(el('k401Contribution').value);
+    var returnPct = parseNum(el('k401Return').value);
+    var matchPct = parseNum(el('k401MatchPercent').value);
+    var matchLimitPct = parseNum(el('k401MatchLimit').value);
+    var out = el('k401Output'); var stats = el('k401Stats');
+    try {
+      if ([currentAge, retireAge, balance, salary, contribPct, returnPct, matchPct, matchLimitPct].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
+      var r = mod.calculate401kProjection({
+        currentAge: currentAge, retirementAge: retireAge, currentBalance: balance, annualSalary: salary,
+        employeeContributionPercent: contribPct, employerMatchPercent: matchPct, employerMatchLimitPercent: matchLimitPct, annualReturnPercent: returnPct
+      });
+      lastResult = r;
+      out.textContent = fmtMoney(r.finalBalance); out.classList.remove('error');
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Your contributions</div><div class="stat-value">' + fmtMoney(r.totalEmployeeContributions) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Employer contributions</div><div class="stat-value">' + fmtMoney(r.totalEmployerContributions) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Investment growth</div><div class="stat-value">' + fmtMoney(r.totalGrowth) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Years invested</div><div class="stat-value">' + r.yearsInvested + '</div></div>';
+      renderGrowthChart(r.yearRows, r.finalBalance);
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; lastResult = null;
+      if (el('k401Chart')) el('k401Chart').style.display='none';
+    }
+  }
+  ['k401CurrentAge','k401RetireAge','k401Balance','k401Salary','k401Contribution','k401Return','k401MatchPercent','k401MatchLimit'].forEach(function(id){ el(id).addEventListener('input', compute); });
+  function renderGrowthChart(yearRows, maxVal){
+    var container = el('k401Chart');
+    if (!container || !yearRows || !yearRows.length) return;
+    var w = 640, h = 220, padL = 70, padB = 30, padT = 16, padR = 16;
+    var plotW = w - padL - padR, plotH = h - padT - padB;
+    var n = yearRows.length;
+    var barW = Math.max(1, (plotW / n) * 0.7);
+    var gap = (plotW / n) - barW;
+    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%; height:auto; font-family:var(--font-mono);" role="img" aria-label="401(k) balance growth by age">';
+    for (var g = 0; g <= 4; g++) {
+      var val = maxVal * (g / 4);
+      var y = padT + plotH - (plotH * (g / 4));
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (w - padR) + '" y2="' + y + '" stroke="var(--line)" stroke-width="1"/>';
+      svg += '<text x="' + (padL - 8) + '" y="' + (y + 4) + '" text-anchor="end" font-size="10" fill="var(--ink-soft)">' + fmtMoney(val).split('.')[0] + '</text>';
+    }
+    yearRows.forEach(function(yr, i) {
+      var barH = maxVal > 0 ? (yr.yearEndBalance / maxVal) * plotH : 0;
+      var x = padL + i * (barW + gap) + gap / 2;
+      var y = padT + plotH - barH;
+      svg += '<rect x="' + x + '" y="' + y + '" width="' + barW + '" height="' + barH + '" fill="var(--accent)" opacity="0.85"><title>401(k) Calculator &mdash; MyLoanMath</title></rect>';
+      if (n <= 15 || i % Math.ceil(n / 15) === 0) {
+        svg += '<text x="' + (x + barW / 2) + '" y="' + (h - padB + 14) + '" text-anchor="middle" font-size="9" fill="var(--ink-soft)">' + yr.age + '</text>';
+      }
+    });
+    svg += '</svg>';
+    container.innerHTML = '<div class="result-label" style="margin-bottom:8px;">Balance growth by age</div>' + svg;
+    container.style.display = 'block';
+  }
+  el('k401CopyBtn').addEventListener('click', function(){
+    if (!lastResult) return;
+    var lines = ['401(k) Calculator — myloanmath.com', '', 'Current age: ' + el('k401CurrentAge').value, 'Retirement age: ' + el('k401RetireAge').value, ''];
+    lines.push('Projected balance: ' + fmtMoney(lastResult.finalBalance));
+    lines.push('Your contributions: ' + fmtMoney(lastResult.totalEmployeeContributions));
+    lines.push('Employer contributions: ' + fmtMoney(lastResult.totalEmployerContributions));
+    lines.push('Investment growth: ' + fmtMoney(lastResult.totalGrowth));
+    copyToClipboard(lines.join('\n'), el('k401CopyBtn'));
+  });
+  compute();
+})();
+function copyToClipboard(text, btn){
+  function showCopied(){ btn.textContent='Copied!'; setTimeout(function(){ btn.textContent='Copy result'; }, 1800); }
+  function showFailed(){ btn.textContent='Copy failed — try manually'; setTimeout(function(){ btn.textContent='Copy result'; }, 2200); }
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showCopied).catch(function(){ try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); } });
+  } else {
+    try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); }
+  }
+}
+</script>
+<script>
+// Shareable / bookmarkable scenario. Runs after the calculator above has
+// registered its listeners, so applying URL values recalculates the page.
+if (window.ShareState) ShareState.init({
+  buttonId: 'k401ShareBtn',
+  fields: {
+    'age': 'k401CurrentAge',
+    'retire': 'k401RetireAge',
+    'balance': 'k401Balance',
+    'salary': 'k401Salary',
+    'contrib': 'k401Contribution',
+    'return': 'k401Return',
+    'match': 'k401MatchPercent',
+    'matchcap': 'k401MatchLimit'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<div class="embed-bar">
+  <a href="../401k-calculator.html" target="_blank" rel="noopener">401(k) Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

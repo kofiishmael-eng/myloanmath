@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Acres to Hectares Converter &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/acres-to-hectares-converter.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+<style>
+  .conv-swap{
+    display:flex; align-items:center; justify-content:center; margin:6px 0;
+  }
+  .conv-swap button{
+    font-family:var(--font-mono); font-size:12px; font-weight:600; padding:8px 16px;
+    border:1px solid var(--line); border-radius:20px; background:var(--card);
+    color:var(--ink-soft); cursor:pointer; min-height:38px;
+  }
+  .conv-swap button:hover{border-color:var(--brass); color:var(--ink);}
+  .ref-table{width:100%; border-collapse:collapse; font-family:var(--font-mono); font-size:12.5px; margin-top:10px;}
+  .ref-table th,.ref-table td{padding:7px 10px; border:1px solid var(--line); text-align:right;}
+  .ref-table th{background:var(--brass-soft); color:var(--brass); font-weight:700; font-size:11px; letter-spacing:0.04em;}
+  .ref-table td:first-child, .ref-table th:first-child{text-align:left;}
+  .exact-box{
+    background:var(--accent-soft); border-left:3px solid var(--accent); border-radius:6px;
+    padding:14px 16px; margin:16px 0; font-size:14px; line-height:1.65;
+  }
+  .exact-box strong{font-family:var(--font-mono); font-size:13.5px;}
+</style>
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the converter. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row"><div class="field"><label for="cvValue" data-help="The number you want to convert. Which unit it is in depends on the direction selected beside it.">Value</label><input type="text" id="cvValue" value="10" inputmode="decimal"></div><div class="field"><label for="cvDir" data-help="Which way round to convert. The swap button below does the same thing in one click.">Convert</label><select id="cvDir"><option value="fwd">acres to hectares</option><option value="rev">hectares to acres</option></select></div></div>
+  <div class="conv-swap"><button type="button" id="cvSwap">Swap direction</button></div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label" id="cvLabel">Result</div>
+    <div class="result-text" id="cvOutput">-</div>
+  </div>
+  <div id="cvChart"></div>
+
+  <div class="actions"><button class="action" id="cvCopyBtn" type="button">Copy result</button><button class="action" id="cvShareBtn" type="button">Copy link to this conversion</button><button class="print-btn" data-print type="button">Print</button></div>
+  <p class="note">Uses the exact factor 1 acre = 0.40468564224 hectares. The dropdown starts on hectares to acres — use the swap button if entering acres.</p>
+</div>
+
+<div class="card">
+  <div class="result-label" style="color:var(--accent);">Quick reference</div>
+  <table class="ref-table"><tr><th>acres</th><th>hectares</th><th>hectares</th><th>acres</th></tr><tr><td>1</td><td>0.4047</td><td>1</td><td>2.4711</td></tr><tr><td>2.471</td><td>1</td><td>1</td><td>2.4711</td></tr><tr><td>5</td><td>2.0234</td><td>2</td><td>4.9421</td></tr><tr><td>10</td><td>4.0469</td><td>5</td><td>12.3553</td></tr><tr><td>25</td><td>10.1171</td><td>10</td><td>24.7105</td></tr><tr><td>50</td><td>20.2343</td><td>20</td><td>49.4211</td></tr><tr><td>100</td><td>40.4686</td><td>40</td><td>98.8422</td></tr><tr><td>247.1</td><td>99.9978</td><td>100</td><td>247.105</td></tr></table>
+</div>
+
+</div>
+
+<script src="../units.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("acres-to-hectares-converter.html", "Acres to Hectares Converter");</script>
+<script>
+(function(){
+  var U = window.UnitTools;
+  if (!U) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function num(s){ s=String(s).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function fmt(n){ return U.smartRound(n, 6).toLocaleString(undefined, {maximumFractionDigits:6}); }
+  var last=null;
+  function compute(){
+    var out=el('cvOutput'), lab=el('cvLabel');
+    try{
+      var v=num(el('cvValue').value); if(isNaN(v)) throw new Error('Enter a valid number.');
+      var rev = el('cvDir').value==='rev';
+      var from = rev ? 'acres' : 'hectares', to = rev ? 'hectares' : 'acres';
+      var r = U.convertLinear('ha_acre', v, rev);
+      lab.textContent = fmt(v)+' '+from+' equals';
+      out.textContent = fmt(r)+' '+to;
+      out.classList.remove('error');
+      last = fmt(v)+' '+from+' = '+fmt(r)+' '+to;
+    }catch(e){ out.textContent='Check your number'; out.classList.add('error'); lab.textContent='Result'; last=null; }
+  }
+  ['cvValue','cvDir'].forEach(function(id){ el(id).addEventListener('input',compute); el(id).addEventListener('change',compute); });
+  el('cvSwap').addEventListener('click', function(){
+    var d=el('cvDir'); d.value = d.value==='fwd' ? 'rev' : 'fwd'; compute();
+  });
+
+  el('cvCopyBtn').addEventListener('click', function(){
+    if(!last) return; var b=this,o=b.textContent;
+    navigator.clipboard.writeText(last).then(function(){b.textContent='Copied!';}).catch(function(){b.textContent='Copy failed';});
+    setTimeout(function(){b.textContent=o;},1600);
+  });
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({ buttonId: 'cvShareBtn', fields: {"v": "cvValue", "dir": "cvDir"} });
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// Unit-comparison chart. Deliberately separate from the converter's own logic:
+// it listens to the same inputs and draws independently, so a fault here can
+// never stop the conversion itself working.
+(function(){
+  var U = window.UnitTools, C = window.Charts, box = document.getElementById('cvChart');
+  if (!U || !C || !box) return;
+  var KEY = 'ha_acre', A = 'hectare', B = 'acre';
+  function draw(){
+    try{
+      // how much of B is one A worth
+      var perA = U.convertLinear(KEY, 1);
+      box.innerHTML = C.unitCompare(
+        { label: '1 ' + A, value: 1, display: '1 ' + A },
+        { label: '1 ' + B, value: 1 / perA, display: U.smartRound(1 / perA, 4) + ' ' + A },
+        {}
+      );
+    }catch(e){ box.innerHTML = ''; }
+  }
+  draw();
+  var sys = document.getElementById('cvSystem');
+  if (sys) sys.addEventListener('change', function(){
+    KEY = sys.value === 'uk' ? 'ha_acre' : 'ha_acre';
+    B = sys.value === 'uk' ? 'acre' : 'acre';
+    draw();
+  });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../acres-to-hectares-converter.html" target="_blank" rel="noopener">Acres to Hectares Converter</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

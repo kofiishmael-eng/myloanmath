@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Federal Income Tax Calculator (2026) &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/tax-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="tax-year-badge">
+  <span class="dot"></span>
+  <span><strong>Tax year 2026</strong> (IRS Revenue Procedure 2025-32) &middot; Figures last verified July 19, 2026. Tax brackets change annually — always confirm current figures for filing.</span>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="taxIncome" data-help="Gross annual income before any deductions.">Gross annual income</label><input type="text" id="taxIncome" value="85000" inputmode="decimal"></div>
+    <div class="field" style="max-width:240px;"><label for="taxFilingStatus" data-help="Your filing status determines both the bracket thresholds and the standard deduction.">Filing status</label>
+      <select id="taxFilingStatus">
+        <option value="single" selected>Single</option>
+        <option value="marriedJointly">Married Filing Jointly</option>
+        <option value="headOfHousehold">Head of Household</option>
+        <option value="marriedSeparately">Married Filing Separately</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="taxAdditionalDeductions" data-help="Deductions beyond the standard deduction. Leave at zero if you take the standard deduction, which most filers now do.">Additional deductions (optional, beyond the standard deduction)</label><input type="text" id="taxAdditionalDeductions" value="0" inputmode="decimal"></div>
+    <div class="field" style="max-width:240px;"><label for="taxState" data-help="Your state of residence. Nine states levy no income tax on wages at all.">State (optional)</label>
+      <select id="taxState">
+        <option value="">— Federal only —</option>
+      </select>
+    </div>
+  </div>
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Estimated federal tax owed</div>
+    <div class="result-text" id="taxOutput">-</div>
+    <div class="stat-grid" id="taxStats"></div>
+  </div>
+  <div class="result" id="stateResultBox" style="display:none;">
+    <div class="result-label" id="stateResultLabel">Estimated state tax owed</div>
+    <div class="result-text" id="stateOutput">-</div>
+    <p class="note" id="stateNote"></p>
+  </div>
+  <div class="result" id="combinedResultBox" style="display:none; background:var(--accent); border-color:var(--accent);">
+    <div class="result-label" style="color:#fff;">Estimated total tax (federal + state)</div>
+    <div class="result-text" id="combinedOutput" style="color:#fff;">-</div>
+  </div>
+
+  <div class="row" style="margin-top:20px;">
+    <div class="field" style="max-width:220px;">
+      <label for="taxPayFrequency" data-help="How often you are paid. Changes only how the annual figures are divided up, not the tax itself.">Also break it down by</label>
+      <select id="taxPayFrequency">
+        <option value="52">Weekly</option>
+        <option value="26" selected>Biweekly</option>
+        <option value="12">Monthly</option>
+      </select>
+    </div>
+  </div>
+  <div class="opts">
+    <label class="opt"><input type="checkbox" id="includeFICA" aria-label="Include FICA (Social Security and Medicare)"> Also subtract Social Security &amp; Medicare (FICA) for a real paycheck estimate</label>
+  </div>
+  <div class="result" id="ficaResultBox" style="display:none;">
+    <div class="result-label">Estimated payroll taxes (FICA)</div>
+    <div class="result-text" id="ficaOutput">-</div>
+    <div class="stat-grid" id="ficaStats"></div>
+  </div>
+  <div class="result" style="background:var(--brass-soft); border-color:var(--brass); border-left:3px solid var(--brass);">
+    <div class="result-label" style="color:var(--brass);" id="netAnnualLabel">Net income — full year</div>
+    <div class="result-text" id="netAnnualOutput">-</div>
+    <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--brass);">
+      <div class="result-label" style="color:var(--brass);" id="netPayLabel">Net income — biweekly</div>
+      <div class="result-text" id="netPayOutput" style="font-size:16px;">-</div>
+    </div>
+    <p class="note" id="netPayNote"></p>
+  </div>
+  <div id="toolChart"></div>
+
+  <div class="actions"><button class="action" id="taxBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="taxCopyBtn" type="button">Copy result</button><button class="action" id="taxShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <div class="schedule-wrap" id="taxBreakdownWrap" style="display:none;"><table class="schedule-table" id="taxBreakdownTable"></table></div>
+  <p class="note">Federal income tax only — does not include state tax, FICA/Social Security, Medicare, or tax credits. Assumes the standard deduction (not itemized). Figures use IRS tax year 2026 brackets (Revenue Procedure 2025-32). For your actual filing, consult a CPA or tax professional — this is an estimate, not tax advice.</p>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("tax-calculator.html", "Tax Calculator (US - IRS)");</script>
+
+<script>
+
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var breakdownVisible = false;
+
+  // Populate state dropdown, alphabetically, from the verified data set
+  var stateSelect = el('taxState');
+  Object.keys(mod.STATE_TAX_2026).sort(function(a,b){
+    return mod.STATE_TAX_2026[a].name.localeCompare(mod.STATE_TAX_2026[b].name);
+  }).forEach(function(code){
+    var s = mod.STATE_TAX_2026[code];
+    var opt = document.createElement('option');
+    opt.value = code;
+    var tag = s.type === 'pending' ? ' (coming soon)' : (s.type === 'none' ? ' (no income tax)' : '');
+    opt.textContent = s.name + tag;
+    stateSelect.appendChild(opt);
+  });
+
+  function compute(){
+    var income = parseNum(el('taxIncome').value);
+    var status = el('taxFilingStatus').value;
+    var extra = parseNum(el('taxAdditionalDeductions').value);
+    var stateCode = el('taxState').value;
+    var out = el('taxOutput'); var stats = el('taxStats');
+    try {
+      if (isNaN(income) || isNaN(extra)) throw new Error('Enter valid numbers for income and deductions.');
+      var r = mod.calculateFederalIncomeTax({ grossIncome: income, filingStatus: status, additionalDeductions: extra });
+      out.textContent = fmtMoney(r.totalTax); out.classList.remove('error');
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Taxable income</div><div class="stat-value">' + fmtMoney(r.taxableIncome) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Effective rate</div><div class="stat-value">' + r.effectiveRatePercent + '%</div></div>' +
+        '<div class="stat"><div class="stat-label">Marginal rate</div><div class="stat-value">' + r.marginalRatePercent + '%</div></div>' +
+        '<div class="stat"><div class="stat-label">Standard deduction</div><div class="stat-value">' + fmtMoney(r.standardDeduction) + '</div></div>';
+      if (breakdownVisible) renderBreakdown(r.breakdown);
+
+      // State tax
+      var stateBox = el('stateResultBox'); var combinedBox = el('combinedResultBox');
+      var totalTaxDeducted = r.totalTax;
+      var taxScopeLabel = 'federal';
+      if (stateCode) {
+        var stateResult = mod.calculateStateTax(stateCode, r.taxableIncome, status);
+        stateBox.style.display = 'block';
+        el('stateResultLabel').textContent = 'Estimated ' + stateResult.stateName + ' state tax owed';
+        el('stateNote').textContent = stateResult.note;
+        if (stateResult.available) {
+          el('stateOutput').textContent = fmtMoney(stateResult.stateTax);
+          el('stateOutput').classList.remove('error');
+          combinedBox.style.display = 'block';
+          el('combinedOutput').textContent = fmtMoney(r.totalTax + stateResult.stateTax);
+          totalTaxDeducted = r.totalTax + stateResult.stateTax;
+          taxScopeLabel = 'federal + ' + stateResult.stateName + ' state';
+        } else {
+          el('stateOutput').textContent = 'Not yet available';
+          combinedBox.style.display = 'none';
+        }
+      } else {
+        stateBox.style.display = 'none';
+        combinedBox.style.display = 'none';
+      }
+
+      // FICA (payroll taxes)
+      var ficaBox = el('ficaResultBox');
+      var ficaAmount = 0;
+      var includeFICA = el('includeFICA').checked;
+      if (includeFICA) {
+        var fica = mod.calculateFICA(income, status);
+        ficaBox.style.display = 'block';
+        el('ficaOutput').textContent = fmtMoney(fica.totalFICA);
+        el('ficaStats').innerHTML =
+          '<div class="stat"><div class="stat-label">Social Security</div><div class="stat-value">' + fmtMoney(fica.socialSecurityTax) + '</div></div>' +
+          '<div class="stat"><div class="stat-label">Medicare</div><div class="stat-value">' + fmtMoney(fica.medicareTax) + '</div></div>' +
+          (fica.additionalMedicareTax > 0 ? '<div class="stat"><div class="stat-label">Additional Medicare</div><div class="stat-value">' + fmtMoney(fica.additionalMedicareTax) + '</div></div>' : '');
+        ficaAmount = fica.totalFICA;
+      } else {
+        ficaBox.style.display = 'none';
+      }
+
+      // Net income pay-period breakdown
+      var netAnnual = Math.max(0, income - totalTaxDeducted - ficaAmount);
+      var periodsPerYear = parseInt(el('taxPayFrequency').value, 10);
+      var periodLabel = periodsPerYear === 52 ? 'weekly' : (periodsPerYear === 26 ? 'biweekly' : 'monthly');
+      var netPerPeriod = netAnnual / periodsPerYear;
+      el('netAnnualLabel').textContent = includeFICA ? 'Net paycheck income — full year' : 'Net income — full year';
+      el('netAnnualOutput').textContent = fmtMoney(netAnnual);
+      el('netAnnualOutput').classList.remove('error');
+      el('netPayLabel').textContent = (includeFICA ? 'Net paycheck income — ' : 'Net income — ') + periodLabel;
+      el('netPayOutput').textContent = fmtMoney(netPerPeriod) + ' / ' + periodLabel.replace('ly', '');
+      el('netPayOutput').classList.remove('error');
+      el('netPayNote').textContent = includeFICA
+        ? 'Income after ' + taxScopeLabel + ' income tax and FICA (Social Security + Medicare) — this is a genuine estimate of your real paycheck deposit, before any employer benefit deductions like health insurance or 401(k) contributions.'
+        : 'Income after ' + taxScopeLabel + ' income tax only. Check the box above to also subtract FICA for a more realistic paycheck estimate.';
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML='';
+      el('taxBreakdownWrap').style.display='none'; breakdownVisible=false;
+      el('stateResultBox').style.display='none'; el('combinedResultBox').style.display='none';
+      el('ficaResultBox').style.display='none';
+      el('netAnnualOutput').textContent = '—';
+      el('netPayOutput').textContent = '—'; el('netPayNote').textContent = '';
+    }
+  }
+  function renderBreakdown(breakdown){
+    var rows = '<tr><th>Bracket rate</th><th>Amount taxed at this rate</th><th>Tax owed at this rate</th></tr>';
+    breakdown.forEach(function(b){ rows += '<tr><td>'+b.ratePercent+'%</td><td>'+fmtMoney(b.amountTaxed)+'</td><td>'+fmtMoney(b.taxOwed)+'</td></tr>'; });
+    el('taxBreakdownTable').innerHTML = rows; el('taxBreakdownWrap').style.display='block';
+  }
+  ['taxIncome','taxFilingStatus','taxAdditionalDeductions','taxState','taxPayFrequency','includeFICA'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  el('taxBreakdownBtn').addEventListener('click', function(){
+    breakdownVisible = !breakdownVisible;
+    el('taxBreakdownBtn').textContent = breakdownVisible ? 'Hide bracket-by-bracket breakdown' : 'Show bracket-by-bracket breakdown';
+    compute();
+  });
+  el('taxCopyBtn').addEventListener('click', function(){
+    var lines = ['IRS Tax Calculator — myloanmath.com', '', 'Gross income: ' + el('taxIncome').value, 'Filing status: ' + el('taxFilingStatus').options[el('taxFilingStatus').selectedIndex].text, ''];
+    lines.push('Federal tax owed: ' + el('taxOutput').textContent);
+    el('taxStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
+    if (el('stateResultBox').style.display !== 'none') {
+      lines.push('');
+      lines.push(document.getElementById('stateResultLabel').textContent + ': ' + el('stateOutput').textContent);
+    }
+    if (el('combinedResultBox').style.display !== 'none') {
+      lines.push('Total tax (federal + state): ' + el('combinedOutput').textContent);
+    }
+    if (el('includeFICA').checked && el('ficaResultBox') && el('ficaResultBox').style.display !== 'none') {
+      lines.push('');
+      lines.push('FICA (Social Security + Medicare): ' + el('ficaOutput').textContent);
+    }
+    lines.push('');
+    lines.push('Net income — full year: ' + el('netAnnualOutput').textContent);
+    lines.push(el('netPayLabel').textContent + ': ' + el('netPayOutput').textContent);
+    copyToClipboard(lines.join('\n'), el('taxCopyBtn'));
+  });
+  compute();
+})();
+function copyToClipboard(text, btn){
+  function showCopied(){ btn.textContent='Copied!'; setTimeout(function(){ btn.textContent='Copy result'; }, 1800); }
+  function showFailed(){ btn.textContent='Copy failed — try manually'; setTimeout(function(){ btn.textContent='Copy result'; }, 2200); }
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showCopied).catch(function(){ try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); } });
+  } else {
+    try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); }
+  }
+}
+</script>
+<script>
+// Shareable / bookmarkable scenario. Runs after the calculator above has
+// registered its listeners, so applying URL values recalculates the page.
+if (window.ShareState) ShareState.init({
+  buttonId: 'taxShareBtn',
+  fields: {
+    'income': 'taxIncome',
+    'status': 'taxFilingStatus',
+    'deductions': 'taxAdditionalDeductions',
+    'state': 'taxState',
+    'frequency': 'taxPayFrequency',
+    'fica': 'includeFICA'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// Where the income actually goes. Computed from the engine directly rather than
+// scraped from the stat grid — these pages show rates and deductions there,
+// not tax amounts, so scraping found nothing to chart.
+(function(){
+  var F=window.FinanceTools, C=window.Charts, box=document.getElementById('toolChart');
+  if(!F||!C||!box) return;
+  function n(id){var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function draw(){
+    try{
+      var inc=n('taxIncome'); if(isNaN(inc)||inc<=0) throw 0;
+      var status=document.getElementById('taxFilingStatus').value;
+      var extra=n('taxAdditionalDeductions'); if(isNaN(extra)) extra=0;
+      var fed=F.calculateFederalIncomeTax({grossIncome:inc, filingStatus:status, additionalDeductions:extra});
+      var parts=[{label:'Federal tax',value:fed.totalTax}];
+      var stEl=document.getElementById('taxState');
+      if(stEl && stEl.value){
+        var s=F.calculateStateTax(stEl.value, fed.taxableIncome, status);
+        if(s.available && s.stateTax>0) parts.push({label:s.stateName+' tax',value:s.stateTax});
+      }
+      var fica=document.getElementById('includeFICA');
+      if(fica && fica.checked){
+        var fi=F.calculateFICA(inc,status);
+        if(fi.totalFICA>0) parts.push({label:'FICA',value:fi.totalFICA});
+      }
+      var taken=parts.reduce(function(a,b){return a+b.value;},0);
+      parts.push({label:'Take-home',value:Math.max(0,inc-taken)});
+      box.innerHTML=C.composition(parts,{title:'Where your income goes'});
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['taxIncome','taxFilingStatus','taxAdditionalDeductions','taxState','taxPayFrequency','includeFICA']
+    .forEach(function(id){var e=document.getElementById(id); if(!e) return;
+      e.addEventListener('input',draw); e.addEventListener('change',draw);});
+  draw();
+})();
+</script>
+<div class="embed-bar">
+  <a href="../tax-calculator.html" target="_blank" rel="noopener">Federal Income Tax Calculator (2026)</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

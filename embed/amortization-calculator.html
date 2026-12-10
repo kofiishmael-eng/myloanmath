@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Amortization Schedule Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/amortization-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row"><div class="field"><label for="amPrincipal" data-help="The amount borrowed. For an existing loan, use the current balance rather than the original amount.">Loan amount</label><input type="text" id="amPrincipal" value="300000" inputmode="decimal"></div><div class="field"><label for="amRate" data-help="The annual interest rate on the loan, not the APR. APR also includes fees charged at closing.">Annual interest rate (%)</label><input type="text" id="amRate" value="6.5" inputmode="decimal"></div></div>
+  <div class="row"><div class="field"><label for="amTermValue" data-help="How long the loan runs from this point.">Loan term</label><input type="text" id="amTermValue" value="30" inputmode="decimal"></div><div class="field"><label for="amTermUnit" data-help="Whether the term is in years or months.">Term unit</label><select id="amTermUnit"><option value="years" selected>Years</option><option value="months">Months</option></select></div></div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Monthly payment</div>
+    <div class="result-text" id="amOutput">-</div>
+    <div class="stat-grid" id="amStats"></div>
+  </div>
+  <div id="toolChart"></div>
+
+  <div class="actions"><button class="action" id="amCopyBtn" type="button">Copy result</button><button class="action" id="amShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button><button class="action" id="csvBtn" type="button">Download CSV</button></div>
+  <p class="note">Interest each month is the remaining balance times the monthly rate, with the final payment trimmed to clear the balance exactly. This is how a servicer computes it, so totals can differ by a few dollars from formula-based figures.</p>
+</div>
+<div class="card">
+  <div class="result-label" style="color:var(--accent);">Full schedule</div>
+  <p class="note" id="amCrossover" style="margin-top:6px;"></p>
+  <div class="schedule-wrap"><table class="schedule-table" id="amTable"></table></div>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../export.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("amortization-calculator.html", "Amortization Schedule Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function money(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function num(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var last = null;
+  function compute(){
+    var out=el('amOutput'), stats=el('amStats'), tbl=el('amTable'), cross=el('amCrossover');
+    try{
+      var p=num(el('amPrincipal').value), r=num(el('amRate').value), t=num(el('amTermValue').value);
+      if([p,r,t].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
+      var months = el('amTermUnit').value==='years' ? Math.round(t*12) : Math.round(t);
+      var res=mod.amortizationScheduleMonthly({principal:p, annualRatePercent:r, termMonths:months});
+      out.textContent=money(res.monthlyPayment)+' / month'; out.classList.remove('error');
+      stats.innerHTML=
+        '<div class="stat"><div class="stat-label">Number of payments</div><div class="stat-value">'+res.numberOfPayments+'</div></div>'+
+        '<div class="stat"><div class="stat-label">Total interest</div><div class="stat-value">'+money(res.totalInterest)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">Total repaid</div><div class="stat-value">'+money(p+res.totalInterest)+'</div></div>'+
+        '<div class="stat"><div class="stat-label">Interest as % of loan</div><div class="stat-value">'+Math.round(res.totalInterest/p*100)+'%</div></div>';
+      cross.textContent = res.crossoverMonth
+        ? 'Your payment is mostly interest until month '+res.crossoverMonth+' of '+res.numberOfPayments+', which is the first payment where more goes to principal than to interest.'
+        : 'Every payment on this loan puts more toward principal than interest.';
+      var h='<tr><th>#</th><th>Payment</th><th>Interest</th><th>Principal</th><th>Balance</th></tr>';
+      res.rows.forEach(function(x){
+        h+='<tr><td>'+x.month+'</td><td>'+money(x.payment)+'</td><td>'+money(x.interestPortion)+'</td><td>'+money(x.principalPortion)+'</td><td>'+money(x.remainingBalance)+'</td></tr>';
+      });
+      tbl.innerHTML=h;
+      last=money(p)+' at '+r+'% over '+months+' months: '+money(res.monthlyPayment)+'/month, '+money(res.totalInterest)+' total interest.';
+    }catch(e){ out.textContent='Check your numbers'; out.classList.add('error'); tbl.innerHTML=''; cross.textContent='';
+      stats.innerHTML='<div class="stat" style="grid-column:1/-1;"><div class="stat-label">Problem</div><div class="stat-value" style="font-size:14px;">'+e.message+'</div></div>'; last=null; }
+  }
+  ['amPrincipal','amRate','amTermValue','amTermUnit'].forEach(function(id){ el(id).addEventListener('input',compute); el(id).addEventListener('change',compute); });
+
+  el('amCopyBtn').addEventListener('click', function(){
+    if(!last) return;
+    var btn=this, o=btn.textContent;
+    navigator.clipboard.writeText(last).then(function(){btn.textContent='Copied!';}).catch(function(){btn.textContent='Copy failed';});
+    setTimeout(function(){btn.textContent=o;},1600);
+  });
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({ buttonId: 'amShareBtn', fields: {"amount": "amPrincipal", "rate": "amRate", "term": "amTermValue", "unit": "amTermUnit"} });
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// Falling balance plus the principal/interest split over the whole loan.
+(function(){
+  var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
+  if (!F || !C || !box) return;
+  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+  function draw(){
+    try{
+      var p=n('amPrincipal'), r=n('amRate'), t=n('amTermValue');
+      if([p,r,t].some(isNaN)) throw 0;
+      var months = v('amTermUnit')==='years' ? Math.round(t*12) : Math.round(t);
+      var s=F.amortizationScheduleMonthly({principal:p, annualRatePercent:r, termMonths:months});
+      var step=Math.max(1,Math.floor(s.rows.length/60));
+      var bal=s.rows.filter(function(_,i){return i%step===0;}).map(function(x){return x.remainingBalance;});
+      bal.push(0);
+      box.innerHTML = C.balanceLine(bal,{title:'Loan balance',startLabel:'Payment 1',endLabel:'Payment '+s.numberOfPayments})
+        + C.composition([{label:'Principal',value:p},{label:'Interest',value:s.totalInterest}],{title:'Total cost'});
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['amPrincipal', 'amRate', 'amTermValue', 'amTermUnit'].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',draw); e.addEventListener('change',draw);
+  });
+  draw();
+})();
+</script>
+<script>
+// CSV export. Rows are built from the engine at click time so the file always
+// matches the current inputs, and carries full precision rather than the
+// rounded strings shown on screen.
+(function(){
+  var F=window.FinanceTools, X=window.CsvExport;
+  if(!F||!X) return;
+  function n(id){var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function v(id){var e=document.getElementById(id); return e?e.value:'';}
+  X.attach('csvBtn', 'amortization-schedule', function(){
+    var p=n('amPrincipal'), r=n('amRate'), t=n('amTermValue');
+    if([p,r,t].some(isNaN)) throw new Error('bad input');
+    var months = v('amTermUnit')==='years' ? Math.round(t*12) : Math.round(t);
+    var s=F.amortizationScheduleMonthly({principal:p, annualRatePercent:r, termMonths:months});
+    var rows=[['Payment','Payment amount','Interest','Principal','Cumulative interest','Remaining balance']];
+    s.rows.forEach(function(x){
+      rows.push([x.month, x.payment, x.interestPortion, x.principalPortion, x.cumulativeInterest, x.remainingBalance]);
+    });
+    return { rows: rows, meta: [
+      'Amortization schedule - myloanmath.com',
+      'Loan amount: '+p, 'Annual rate: '+r+'%', 'Term: '+months+' months',
+      'Monthly payment: '+s.monthlyPayment, 'Total interest: '+s.totalInterest
+    ]};
+  });
+})();
+</script>
+<div class="embed-bar">
+  <a href="../amortization-calculator.html" target="_blank" rel="noopener">Amortization Schedule Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

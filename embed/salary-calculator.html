@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Salary Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/salary-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="salAnnual" data-help="Your gross annual salary, before tax and deductions.">Annual salary</label><input type="text" id="salAnnual" value="65000" inputmode="decimal"></div>
+    <div class="field" style="max-width:200px;"><label for="salFrequency" data-help="How often you are paid. Divides the annual figures into per-period amounts.">Paid</label>
+      <select id="salFrequency">
+        <option value="52">Weekly</option>
+        <option value="26" selected>Biweekly</option>
+        <option value="24">Semi-monthly</option>
+        <option value="12">Monthly</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field" style="max-width:220px;"><label for="salFilingStatus" data-help="Filing status sets your bracket thresholds and standard deduction.">Filing status</label>
+      <select id="salFilingStatus">
+        <option value="single">Single</option>
+        <option value="marriedJointly">Married Filing Jointly</option>
+        <option value="headOfHousehold">Head of Household</option>
+        <option value="marriedSeparately">Married Filing Separately</option>
+      </select>
+    </div>
+    <div class="field" style="max-width:240px;"><label for="salState" data-help="State of residence, which determines whether state income tax applies at all.">State</label>
+      <select id="salState">
+        <option value="">— Federal + FICA only —</option>
+      </select>
+    </div>
+  </div>
+  <div class="result" style="background:var(--accent); border-color:var(--accent);">
+    <div class="result-label" style="color:#fff;" id="salPeriodLabel">Take-home pay — biweekly</div>
+    <div class="result-text" id="salPeriodOutput" style="color:#fff;">-</div>
+  </div>
+  <div class="stat-grid" id="salStats"></div>
+  <div id="toolChart"></div>
+
+  <div class="actions"><button class="action" id="salCopyBtn" type="button">Copy result</button><button class="action" id="salShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <p class="note">Subtracts federal income tax, state tax (if applicable), and FICA (Social Security + Medicare) from each paycheck. Does not yet include pre-tax deductions like 401(k) contributions or health insurance premiums, which would reduce take-home pay further.</p>
+</div>
+
+</div>
+
+<script src="../numberToWords.js"></script>
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("salary-calculator.html", "Salary Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  var lastResult = null;
+
+  // Populate state dropdown from the same verified data used on the tax calculator
+  var stateSelect = el('salState');
+  Object.keys(mod.STATE_TAX_2026).sort(function(a,b){
+    return mod.STATE_TAX_2026[a].name.localeCompare(mod.STATE_TAX_2026[b].name);
+  }).forEach(function(code){
+    var s = mod.STATE_TAX_2026[code];
+    var opt = document.createElement('option');
+    opt.value = code;
+    var tag = s.type === 'pending' ? ' (coming soon)' : (s.type === 'none' ? ' (no income tax)' : '');
+    opt.textContent = s.name + tag;
+    stateSelect.appendChild(opt);
+  });
+
+  function compute(){
+    var annual = parseNum(el('salAnnual').value);
+    var status = el('salFilingStatus').value;
+    var stateCode = el('salState').value;
+    var periodsPerYear = parseInt(el('salFrequency').value, 10);
+    var periodLabel = periodsPerYear === 52 ? 'weekly' : periodsPerYear === 26 ? 'biweekly' : periodsPerYear === 24 ? 'semi-monthly' : 'monthly';
+    var out = el('salPeriodOutput'); var stats = el('salStats');
+    try {
+      if (isNaN(annual)) throw new Error('Enter a valid annual salary.');
+      var fed = mod.calculateFederalIncomeTax({ grossIncome: annual, filingStatus: status });
+      var fica = mod.calculateFICA(annual, status);
+      var stateTax = 0; var stateNote = '';
+      if (stateCode) {
+        var stateResult = mod.calculateStateTax(stateCode, fed.taxableIncome, status);
+        if (stateResult.available) { stateTax = stateResult.stateTax; }
+        else { stateNote = stateResult.stateName + ' not yet available — showing federal + FICA only for now.'; }
+      }
+      var totalDeductions = fed.totalTax + fica.totalFICA + stateTax;
+      var annualNet = Math.max(0, annual - totalDeductions);
+      var perPeriod = annualNet / periodsPerYear;
+      lastResult = { fed: fed, fica: fica, stateTax: stateTax, annualNet: annualNet, perPeriod: perPeriod, periodLabel: periodLabel };
+
+      el('salPeriodLabel').textContent = 'Take-home pay — ' + periodLabel;
+      out.textContent = fmtMoney(perPeriod); out.classList.remove('error');
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Federal tax (annual)</div><div class="stat-value">' + fmtMoney(fed.totalTax) + '</div></div>' +
+        (stateTax > 0 ? '<div class="stat"><div class="stat-label">State tax (annual)</div><div class="stat-value">' + fmtMoney(stateTax) + '</div></div>' : '') +
+        '<div class="stat"><div class="stat-label">FICA (annual)</div><div class="stat-value">' + fmtMoney(fica.totalFICA) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Take-home pay (annual)</div><div class="stat-value">' + fmtMoney(annualNet) + '</div></div>';
+      if (stateNote) { stats.innerHTML += '<p class="note" style="grid-column:1/-1;">' + stateNote + '</p>'; }
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; lastResult = null;
+    }
+  }
+  ['salAnnual','salFrequency','salFilingStatus','salState'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  el('salCopyBtn').addEventListener('click', function(){
+    if (!lastResult) return;
+    var lines = ['Salary Calculator — myloanmath.com', '', 'Annual salary: ' + el('salAnnual').value, ''];
+    lines.push('Take-home pay (' + lastResult.periodLabel + '): ' + fmtMoney(lastResult.perPeriod));
+    lines.push('Take-home pay (annual): ' + fmtMoney(lastResult.annualNet));
+    lines.push('Federal tax: ' + fmtMoney(lastResult.fed.totalTax));
+    if (lastResult.stateTax > 0) lines.push('State tax: ' + fmtMoney(lastResult.stateTax));
+    lines.push('FICA: ' + fmtMoney(lastResult.fica.totalFICA));
+    copyToClipboard(lines.join('\n'), el('salCopyBtn'));
+  });
+  compute();
+})();
+function copyToClipboard(text, btn){
+  function showCopied(){ btn.textContent='Copied!'; setTimeout(function(){ btn.textContent='Copy result'; }, 1800); }
+  function showFailed(){ btn.textContent='Copy failed — try manually'; setTimeout(function(){ btn.textContent='Copy result'; }, 2200); }
+  function fallbackCopy(){
+    var ta = document.createElement('textarea');
+    ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+    document.body.appendChild(ta); ta.focus(); ta.select();
+    document.execCommand('copy'); document.body.removeChild(ta);
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(showCopied).catch(function(){ try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); } });
+  } else {
+    try { fallbackCopy(); showCopied(); } catch(e) { showFailed(); }
+  }
+}
+</script>
+<script>
+// Shareable / bookmarkable scenario. Runs after the calculator above has
+// registered its listeners, so applying URL values recalculates the page.
+if (window.ShareState) ShareState.init({
+  buttonId: 'salShareBtn',
+  fields: {
+    'salary': 'salAnnual',
+    'frequency': 'salFrequency',
+    'status': 'salFilingStatus',
+    'state': 'salState'
+  }
+});
+</script>
+<script>
+// Print buttons: one delegated handler for the whole site.
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<script>
+// Gross salary split into each deduction and the remainder.
+(function(){
+  var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
+  if (!F || !C || !box) return;
+  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
+    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
+  function draw(){
+    try{
+      var inc=n('salAnnual'); if(isNaN(inc)||inc<=0) throw 0;
+      var st=document.querySelectorAll('.stat');
+      var parts=[], take=inc;
+      Array.prototype.forEach.call(st,function(s){
+        var lab=s.querySelector('.stat-label'), val=s.querySelector('.stat-value');
+        if(!lab||!val) return;
+        var t=lab.textContent.trim(), num=parseFloat(val.textContent.replace(/[^0-9.\-]/g,''));
+        if(isNaN(num)||num<=0) return;
+        if(/federal tax|provincial|state tax|FICA|CPP|EI/i.test(t) && !/rate|%/i.test(t)){
+          parts.push({label:t,value:num}); take-=num;
+        }
+      });
+      if(!parts.length) throw 0;
+      parts.push({label:'Take-home',value:Math.max(0,take)});
+      box.innerHTML = C.composition(parts,{title:'Where your income goes'});
+    }catch(e){ box.innerHTML=''; }
+  }
+  ['salAnnual', 'salFrequency', 'salFilingStatus', 'salState'].forEach(function(id){
+    var e=document.getElementById(id); if(!e) return;
+    e.addEventListener('input',draw); e.addEventListener('change',draw);
+  });
+  draw();
+})();
+</script>
+<div class="embed-bar">
+  <a href="../salary-calculator.html" target="_blank" rel="noopener">Salary Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>
