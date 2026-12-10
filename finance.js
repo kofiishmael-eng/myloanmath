@@ -940,7 +940,7 @@ const STATE_TAX_2026 = {
   ID: { name: 'Idaho', type: 'flat', rate: 5.3 },
   IL: { name: 'Illinois', type: 'flat', rate: 4.95 },
   IN: { name: 'Indiana', type: 'flat', rate: 2.95 },
-  IA: { name: 'Iowa', type: 'flat', rate: 3.9 },
+  IA: { name: 'Iowa', type: 'flat', rate: 3.8 },
   KS: {
     name: 'Kansas', type: 'graduated', headOfHouseholdApproximated: true,
     bracketsByStatus: {
@@ -1411,6 +1411,45 @@ const STATE_WAGE_RULES_2026 = {
     source: 'Colorado Department of Revenue: Individual Income Tax Guide (flat 4.40% of federal taxable income)',
     compute({ federalTaxable }) {
       return { tax: Math.max(0, federalTaxable || 0) * 0.044, note: 'Colorado starts from federal taxable income (after the federal standard deduction) and applies a flat 4.40%. Colorado additions and subtractions, such as the pension and Social Security subtraction, and Denver and Aurora occupational privilege taxes are not included.' };
+    },
+  },
+  SC: {
+    source: 'South Carolina Department of Revenue, SC Information Letter #26-20 (Act 110 of 2026)',
+    compute({ agi, status }) {
+      const p = status === 'marriedJointly' ? [30000, 80000, 110000] : status === 'headOfHousehold' ? [22500, 60000, 82500] : [15000, 40000, 55000];
+      const reduction = agi > p[1] ? Math.floor(Math.min(p[0], p[0] * (agi - p[1]) / p[2]) / 10) * 10 : 0;
+      const sciad = Math.max(0, p[0] - reduction);
+      const ti = Math.max(0, agi - sciad);
+      const tax = ti < 30000 ? ti * 0.0199 : ti * 0.0521 - 966;
+      return { tax, note: `From 2026 South Carolina starts from federal AGI and subtracts its own South Carolina Income Adjusted Deduction (${sciad.toLocaleString()} here; it phases out as income rises), then taxes 1.99% below $30,000 and 5.21% minus $966 above (Act 110 of 2026).` };
+    },
+  },
+  ND: {
+    source: 'North Dakota Office of State Tax Commissioner, 2026 Form ND-1ES tax rate schedules',
+    compute({ federalTaxable, status }) {
+      const t = { single: [49575, 250400], marriedJointly: [82800, 304850], marriedSeparately: [41400, 152425], headOfHousehold: [66400, 277600] }[status] || [49575, 250400];
+      const ti = Math.max(0, federalTaxable || 0);
+      return { tax: bracketTax(ti, [{ rate: 0, upTo: t[0] }, { rate: 1.95, upTo: t[1] }, { rate: 2.5, upTo: Infinity }]), note: `North Dakota starts from federal taxable income: 0% up to ${t[0].toLocaleString()}, 1.95% up to ${t[1].toLocaleString()} and 2.5% above (2026 schedule for this filing status).` };
+    },
+  },
+  IA: {
+    source: 'Iowa Department of Revenue: 2026 rate announcement (October 21, 2025) and 2026 IA 1040ES worksheet',
+    compute({ federalTaxable }) {
+      return { tax: Math.max(0, federalTaxable || 0) * 0.038, note: 'Iowa starts from federal taxable income and applies a flat 3.8% in 2026. Iowa modifications (for example, retirement income is exempt) and school district surtaxes are not included.' };
+    },
+  },
+  ID: {
+    source: 'Idaho State Tax Commission: individual income tax rate schedule and Idaho Code 63-3024 (5.3%)',
+    compute({ federalTaxable, status }) {
+      const zero = status === 'marriedJointly' ? 9622 : 4811;
+      return { tax: Math.max(0, (federalTaxable || 0) - zero) * 0.053, note: `Idaho starts from federal taxable income and charges 5.3% above the first ${zero.toLocaleString()}, which is taxed at 0%. That 0% amount is Idaho's latest published figure (2025); the 2026 amount is indexed and slightly higher, so this may overstate tax by a few dollars. The $10 grocery credit per person is not included.` };
+    },
+  },
+  MT: {
+    source: 'Montana Department of Revenue: HB 337 2026–2027 individual income tax changes',
+    compute({ federalTaxable, status }) {
+      const cut = status === 'marriedJointly' ? 95000 : status === 'headOfHousehold' ? 71250 : 47500;
+      return { tax: bracketTax(Math.max(0, federalTaxable || 0), [{ rate: 4.7, upTo: cut }, { rate: 5.65, upTo: Infinity }]), note: `Montana starts from federal taxable income and charges 4.7% up to ${cut.toLocaleString()} and 5.65% above in 2026 (long-term capital gains have lower rates, not modeled).` };
     },
   },
   OH: {

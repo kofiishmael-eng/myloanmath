@@ -334,3 +334,18 @@ test('Colorado: 4.4% of federal taxable income', () => {
   near(F.calculateStateTax('CO', 83900, 'single', { grossIncome: 100000 }).stateTax, 83900 * 0.044, 0.01);
   assert.equal(F.calculateStateTax('CO', 83900, 'single', { grossIncome: 100000 }).method, 'state-rules-2026');
 });
+test('South Carolina 2026 (Act 110): SCIAD phase-out rounded to $10, 1.99% / 5.21% − $966', () => {
+  near(own('SC', 50000).stateTax, (50000 - 12280) * 0.0521 - 966, 0.01);
+  near(own('SC', 100000).stateTax, 100000 * 0.0521 - 966, 0.01);
+  near(own('SC', 35000).stateTax, 20000 * 0.0199, 0.01);
+});
+const fti = (st, ti, s = 'single') => F.calculateStateTax(st, ti, s, { grossIncome: ti + 16100 });
+test('North Dakota 2026: 0% / 1.95% / 2.5% on federal taxable income', () => {
+  near(fti('ND', 83900).stateTax, (83900 - 49575) * 0.0195, 0.01);
+  near(fti('ND', 300000).stateTax, 3916.09 + (300000 - 250400) * 0.025, 0.01);
+});
+test('Iowa 2026: 3.8% of federal taxable income', () => near(fti('IA', 83900).stateTax, 83900 * 0.038, 0.01));
+test('Idaho: 5.3% above the 0% band', () => near(fti('ID', 83900).stateTax, (83900 - 4811) * 0.053, 0.01));
+test('Montana 2026: head of household threshold $71,250', () => {
+  near(fti('MT', 83900, 'headOfHousehold').stateTax, 71250 * 0.047 + 12650 * 0.0565, 0.01);
+});
