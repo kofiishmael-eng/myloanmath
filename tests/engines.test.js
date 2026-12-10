@@ -200,11 +200,11 @@ test('state tax: no-tax states return zero; flat states apply the rate', () => {
   assert.equal(F.calculateStateTax('PA', 80000, 'single').stateTax, 2456);   // 3.07%
 });
 
-test('state tax: Massachusetts 4% surtax applies only above the threshold', () => {
+test('state tax (legacy path): Massachusetts 4% surtax applies only above the 2026 threshold of $1,107,750', () => {
   const low = F.calculateStateTax('MA', 100000, 'single').stateTax;
   near(low, 5000, 0.01);
   const high = F.calculateStateTax('MA', 1200000, 'single').stateTax;
-  near(high, 1083150 * 0.05 + (1200000 - 1083150) * 0.09, 0.01);
+  near(high, 1107750 * 0.05 + (1200000 - 1107750) * 0.09, 0.01);
 });
 
 test('state tax: graduated brackets are monotonic and never exceed the top rate', () => {
@@ -223,4 +223,67 @@ test('state tax: graduated brackets are monotonic and never exceed the top rate'
 test('state tax rejects negative income and unknown states', () => {
   assert.throws(() => F.calculateStateTax('ZZ', 1000, 'single'));
   assert.throws(() => F.calculateStateTax('CA', -1, 'single'));
+});
+
+// ---- state tax from each state's own starting point (2026) -------------------
+// Hand-worked from the official 2026 schedules; inputs are a single filer with
+// $100,000 of wages, 2026 federal income tax $13,170 and FICA $7,650.
+const wage = (st, agi = 100000, extra = {}) => F.calculateStateTax(st, 0, extra.status || 'single', { grossIncome: agi, federalIncomeTax: 13170, ficaPaid: 7650, ...extra }).stateTax;
+
+test('California 2026: ($100,000 − $5,900) → $3,310.88 + 9.3% × $18,903, less the $158 credit = $4,910.86', () => {
+  assert.equal(wage('CA'), 4910.86);
+});
+test('California 2026 schedule reproduces the FTB cumulative figure $3,310.88 at $75,197 of taxable income', () => {
+  near(wage('CA', 75197 + 5900) + 158, 3310.88, 0.01);
+});
+test('New York 2026: ($100,000 − $8,000) through the 2026 brackets = $4,859.75', () => {
+  assert.equal(wage('NY'), 4859.75);
+});
+test('Illinois 2026: 4.95% × ($100,000 − $2,925) = $4,805.21; no exemption above $250,000', () => {
+  assert.equal(wage('IL'), 4805.21);
+  near(wage('IL', 260000), 260000 * 0.0495, 0.01);
+});
+test('Massachusetts 2026: 5% × ($100,000 − $4,400 − $2,000 FICA deduction) = $4,680; 4% surtax above $1,107,750', () => {
+  assert.equal(wage('MA'), 4680);
+  near(wage('MA', 1500000, { ficaPaid: 40000 }), (1500000 - 6400) * 0.05 + (1500000 - 6400 - 1107750) * 0.04, 0.01);
+});
+test('Oregon 2026: $100,000 − $8,750 federal subtraction − $2,900 = $88,350 taxable; tax less $260 credit ≈ $7,151', () => {
+  near(wage('OR'), 7151.63, 0.01);
+});
+test('Oregon federal subtraction phases out between $125,000 and $145,000; exemption credit ends above $100,000', () => {
+  const at = (agi) => F.calculateStateTax('OR', 0, 'single', { grossIncome: agi, federalIncomeTax: 30000 });
+  // at $150,000 no subtraction: tax on $147,100
+  const t150 = 678.5 + (125000 - 11400) * 0.0875 + (147100 - 125000) * 0.099;
+  near(at(150000).stateTax, t150, 0.01);
+  // at $127,000 the cap is 80% of $8,750 = $7,000, so taxable income is $117,100 (no credit above $100,000)
+  const t127 = 678.5 + (127000 - 7000 - 2900 - 11400) * 0.0875;
+  near(at(127000).stateTax, t127, 0.01);
+});
+test('Oregon head of household uses the joint chart (J), not the single chart', () => {
+  const hoh = F.calculateStateTax('OR', 0, 'headOfHousehold', { grossIncome: 100000, federalIncomeTax: 10000 }).stateTax;
+  const ti = 100000 - 8750 - 4650;
+  near(hoh, 9100 * 0.0475 + (22800 - 9100) * 0.0675 + (ti - 22800) * 0.0875 - 260, 0.01);
+});
+test('Arizona: 2.5% × ($100,000 − $15,750) = $2,106.25', () => {
+  assert.equal(wage('AZ'), 2106.25);
+});
+test('no-income-tax states stay at zero with the wage-based method; unverified states are flagged approximate', () => {
+  for (const s of ['TX', 'FL', 'WA', 'TN', 'NH']) assert.equal(wage(s), 0, s);
+  const pa = F.calculateStateTax('PA', 83900, 'single', { grossIncome: 100000 });
+  assert.equal(pa.method, 'federal-taxable-approximation');
+});
+
+// New York tax benefit recapture, single filer, 2026 IT-2105-I worksheets.
+test('New York recapture: $150,000 uses worksheet 1 (fraction 0.847) = $8,291.06', () => {
+  // regular tax on $142,000 = $7,809.75; 5.90% flat = $8,378; 7,809.75 + 568.25 × 0.847
+  near(F.calculateStateTax('NY', 0, 'single', { grossIncome: 150000 }).stateTax, 8291.06, 0.01);
+});
+test('New York recapture: at $200,000 (income ≥ $157,650) tax is a flat 5.90% of taxable income', () => {
+  near(F.calculateStateTax('NY', 0, 'single', { grossIncome: 200000 }).stateTax, 192000 * 0.059, 0.01);
+});
+test('New York recapture: $250,000 uses worksheet 2 = regular + $567 + $2,047 × 0.692 = $15,945.97', () => {
+  near(F.calculateStateTax('NY', 0, 'single', { grossIncome: 250000 }).stateTax, 13962.45 + 567 + 2047 * 0.692, 0.01);
+});
+test('New York below $107,650 has no recapture', () => {
+  assert.equal(F.calculateStateTax('NY', 0, 'single', { grossIncome: 100000 }).stateTax, 4859.75);
 });

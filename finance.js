@@ -895,22 +895,19 @@ const STATE_TAX_2026 = {
   AR: { name: 'Arkansas', type: 'graduated', bracketsApplyToAllStatuses: true, brackets: [{ rate: 2, upTo: 4600 }, { rate: 3.9, upTo: Infinity }] },
   CA: {
     name: 'California', type: 'graduated',
-    // Verified against the California Franchise Tax Board's own published rate
-    // schedule (ftb.ca.gov, 2025-540-tax-rate-schedules.pdf) — cross-checked
-    // against the FTB's own cumulative-tax formula ($3,201.97 at $72,724 for
-    // single filers), which matched exactly. Uses the most recently published
-    // FTB brackets (tax year 2025); California has confirmed the 2026 rate
-    // structure is unchanged but has not yet published final 2026 inflation-
-    // indexed dollar thresholds (expected fall 2026) — noted directly to users.
+    // Tax year 2026 schedules X, Y and Z, standard deductions and exemption
+    // credits as published by the Franchise Tax Board in FTB Tax News,
+    // October 2026 ("2026 Indexing"). Cross-check: the FTB's own cumulative
+    // figure at the top of the 8% bracket is $3,310.88 at $75,197 (single),
+    // which these brackets reproduce.
     bracketsByStatus: {
-      single: [{ rate: 1, upTo: 11079 }, { rate: 2, upTo: 26264 }, { rate: 4, upTo: 41452 }, { rate: 6, upTo: 57542 }, { rate: 8, upTo: 72724 }, { rate: 9.3, upTo: 371479 }, { rate: 10.3, upTo: 445771 }, { rate: 11.3, upTo: 742953 }, { rate: 12.3, upTo: Infinity }],
-      marriedJointly: [{ rate: 1, upTo: 22158 }, { rate: 2, upTo: 52528 }, { rate: 4, upTo: 82904 }, { rate: 6, upTo: 115084 }, { rate: 8, upTo: 145448 }, { rate: 9.3, upTo: 742958 }, { rate: 10.3, upTo: 891542 }, { rate: 11.3, upTo: 1485906 }, { rate: 12.3, upTo: Infinity }],
-      headOfHousehold: [{ rate: 1, upTo: 22173 }, { rate: 2, upTo: 52530 }, { rate: 4, upTo: 67716 }, { rate: 6, upTo: 83805 }, { rate: 8, upTo: 98990 }, { rate: 9.3, upTo: 505208 }, { rate: 10.3, upTo: 606251 }, { rate: 11.3, upTo: 1010417 }, { rate: 12.3, upTo: Infinity }],
-      marriedSeparately: [{ rate: 1, upTo: 11079 }, { rate: 2, upTo: 26264 }, { rate: 4, upTo: 41452 }, { rate: 6, upTo: 57542 }, { rate: 8, upTo: 72724 }, { rate: 9.3, upTo: 371479 }, { rate: 10.3, upTo: 445771 }, { rate: 11.3, upTo: 742953 }, { rate: 12.3, upTo: Infinity }],
+      single: [{ rate: 1, upTo: 11456 }, { rate: 2, upTo: 27157 }, { rate: 4, upTo: 42861 }, { rate: 6, upTo: 59498 }, { rate: 8, upTo: 75197 }, { rate: 9.3, upTo: 384109 }, { rate: 10.3, upTo: 460927 }, { rate: 11.3, upTo: 768213 }, { rate: 12.3, upTo: Infinity }],
+      marriedJointly: [{ rate: 1, upTo: 22912 }, { rate: 2, upTo: 54314 }, { rate: 4, upTo: 85722 }, { rate: 6, upTo: 118996 }, { rate: 8, upTo: 150394 }, { rate: 9.3, upTo: 768218 }, { rate: 10.3, upTo: 921854 }, { rate: 11.3, upTo: 1536426 }, { rate: 12.3, upTo: Infinity }],
+      headOfHousehold: [{ rate: 1, upTo: 22927 }, { rate: 2, upTo: 54316 }, { rate: 4, upTo: 70018 }, { rate: 6, upTo: 86654 }, { rate: 8, upTo: 102356 }, { rate: 9.3, upTo: 522385 }, { rate: 10.3, upTo: 626864 }, { rate: 11.3, upTo: 1044771 }, { rate: 12.3, upTo: Infinity }],
+      marriedSeparately: [{ rate: 1, upTo: 11456 }, { rate: 2, upTo: 27157 }, { rate: 4, upTo: 42861 }, { rate: 6, upTo: 59498 }, { rate: 8, upTo: 75197 }, { rate: 9.3, upTo: 384109 }, { rate: 10.3, upTo: 460927 }, { rate: 11.3, upTo: 768213 }, { rate: 12.3, upTo: Infinity }],
     },
-    standardDeduction: { single: 5706, marriedJointly: 11412, headOfHousehold: 11412, marriedSeparately: 5706 },
-    surcharge: { threshold: 1000000, rate: 1 }, // Mental Health Services Tax: +1% on taxable income over $1M, computed separately per FTB's own formula table
-    dataVintageNote: "Uses California's most recently published brackets (tax year 2025) — the FTB has not yet released final 2026 inflation-adjusted thresholds (expected fall 2026). The rate structure itself is confirmed unchanged.",
+    standardDeduction: { single: 5900, marriedJointly: 11800, headOfHousehold: 11800, marriedSeparately: 5900 },
+    surcharge: { threshold: 1000000, rate: 1 }, // Mental Health Services Tax: +1% on taxable income over $1M
   },
   CO: { name: 'Colorado', type: 'flat', rate: 4.4 },
   CT: {
@@ -986,7 +983,7 @@ const STATE_TAX_2026 = {
     },
     standardDeduction: { single: 2550, marriedJointly: 5150, headOfHousehold: 5150, marriedSeparately: 2550 },
   },
-  MA: { name: 'Massachusetts', type: 'graduated', bracketsApplyToAllStatuses: true, brackets: [{ rate: 5, upTo: 1083150 }, { rate: 9, upTo: Infinity }] },
+  MA: { name: 'Massachusetts', type: 'graduated', bracketsApplyToAllStatuses: true, brackets: [{ rate: 5, upTo: 1107750 }, { rate: 9, upTo: Infinity }] }, // 4% surtax above $1,107,750 for tax year 2026 (Mass. DOR tax rates page)
   MI: { name: 'Michigan', type: 'flat', rate: 4.25 },
   MN: {
     name: 'Minnesota', type: 'graduated',
@@ -1089,15 +1086,15 @@ const STATE_TAX_2026 = {
     },
   },
   OR: {
-    name: 'Oregon', type: 'graduated', headOfHouseholdApproximated: true,
+    name: 'Oregon', type: 'graduated',
+    // 2026 rate charts S and J from Oregon DOR Publication OR-ESTIMATE (2026).
+    // Chart J covers married filing jointly AND head of household.
     bracketsByStatus: {
       single: [{ rate: 4.75, upTo: 4550 }, { rate: 6.75, upTo: 11400 }, { rate: 8.75, upTo: 125000 }, { rate: 9.9, upTo: Infinity }],
       marriedJointly: [{ rate: 4.75, upTo: 9100 }, { rate: 6.75, upTo: 22800 }, { rate: 8.75, upTo: 250000 }, { rate: 9.9, upTo: Infinity }],
       // Married-separately filers use the undoubled (single) schedule.
       marriedSeparately: [{ rate: 4.75, upTo: 4550 }, { rate: 6.75, upTo: 11400 }, { rate: 8.75, upTo: 125000 }, { rate: 9.9, upTo: Infinity }],
-      // Head-of-household thresholds are not published in the source used
-      // here; single-filer thresholds stand in and this is disclosed below.
-      headOfHousehold: [{ rate: 4.75, upTo: 4550 }, { rate: 6.75, upTo: 11400 }, { rate: 8.75, upTo: 125000 }, { rate: 9.9, upTo: Infinity }],
+      headOfHousehold: [{ rate: 4.75, upTo: 9100 }, { rate: 6.75, upTo: 22800 }, { rate: 8.75, upTo: 250000 }, { rate: 9.9, upTo: Infinity }],
     },
   },
   PA: { name: 'Pennsylvania', type: 'flat', rate: 3.07 },
@@ -1144,7 +1141,7 @@ const STATE_TAX_2026 = {
   DC: { name: 'Washington DC', type: 'graduated', bracketsApplyToAllStatuses: true, brackets: [{ rate: 4, upTo: 10000 }, { rate: 6, upTo: 40000 }, { rate: 6.5, upTo: 60000 }, { rate: 8.5, upTo: 250000 }, { rate: 9.25, upTo: 500000 }, { rate: 9.75, upTo: 1000000 }, { rate: 10.75, upTo: Infinity }] },
 };
 
-function calculateStateTax(stateCode, taxableIncome, filingStatus) {
+function calculateStateTaxFromFederalTaxable(stateCode, taxableIncome, filingStatus) {
   const state = STATE_TAX_2026[stateCode];
   if (!state) throw new Error(`Unrecognized state code: ${stateCode}`);
   if (!(taxableIncome >= 0)) throw new Error('Taxable income cannot be negative.');
@@ -1222,6 +1219,149 @@ function calculateStateTax(stateCode, taxableIncome, filingStatus) {
   }
   // pending
   return { stateName: state.name, stateTax: null, available: false, note: `${state.name}'s graduated bracket schedule is still being verified against official sources and isn't available yet. Your federal estimate above is still accurate.` };
+}
+
+/**
+ * State income tax computed from each state's own starting point.
+ *
+ * Most states do not tax "federal taxable income": they start from federal
+ * adjusted gross income (wages, for the salary calculator) and subtract their
+ * OWN deduction or exemption. Applying a state's rates to federal taxable
+ * income gives the federal standard deduction to states that don't allow it
+ * (understating Illinois tax by about $650 at $100,000 in 2026) and, where the
+ * state also subtracts its own deduction, takes a deduction twice
+ * (California by about $1,500). The rules below were verified for tax year
+ * 2026 against each state's revenue department; states not listed still use
+ * the federal-taxable-income approximation and say so in their note.
+ */
+const FILING_JOINT = (st) => st === 'marriedJointly';
+function bracketTax(income, brackets) {
+  let tax = 0, last = 0;
+  for (const b of brackets) {
+    if (income > last) tax += (Math.min(income, b.upTo) - last) * (b.rate / 100);
+    last = b.upTo;
+    if (income <= b.upTo) break;
+  }
+  return tax;
+}
+// Oregon federal tax subtraction: up to $8,750 ($4,375 married filing separately)
+// for 2026, reduced in 20% steps as AGI rises through $125,000–$145,000 (single,
+// separate) or $250,000–$290,000 (joint, head of household). Oregon DOR
+// Publication OR-ESTIMATE 2026 and Publication OR-17.
+function oregonFederalSubtractionCap(agi, status) {
+  const max = status === 'marriedSeparately' ? 4375 : 8750;
+  const joint = status === 'marriedJointly' || status === 'headOfHousehold';
+  const start = joint ? 250000 : 125000, step = joint ? 10000 : 5000;
+  if (agi < start) return max;
+  const steps = Math.floor((agi - start) / step) + 1;
+  return Math.max(0, max * (1 - 0.2 * steps));
+}
+const STATE_WAGE_RULES_2026 = {
+  CA: {
+    source: 'California Franchise Tax Board, FTB Tax News October 2026 (2026 indexing)',
+    compute({ agi, status }) {
+      const st = STATE_TAX_2026.CA, s2 = st.bracketsByStatus[status] ? status : 'single';
+      const ti = Math.max(0, agi - st.standardDeduction[s2]);
+      let tax = bracketTax(ti, st.bracketsByStatus[s2]) + Math.max(0, ti - 1000000) * 0.01;
+      const credit = FILING_JOINT(status) ? 316 : 158;
+      tax = Math.max(0, tax - credit);
+      return { tax, note: `California taxes your income after its own $${st.standardDeduction[s2].toLocaleString()} standard deduction (2026), using the 2026 rate schedule, less the $${credit} personal exemption credit. High earners gradually lose that credit, which isn't modeled; the 1% Mental Health Services Tax over $1 million is included. Does not include California SDI (1.3% of wages in 2026), which is withheld separately.` };
+    },
+  },
+  NY: {
+    source: 'New York State Department of Taxation and Finance, 2026 rate schedules',
+    compute({ agi, status }) {
+      const st = STATE_TAX_2026.NY, s2 = st.bracketsByStatus[status] ? status : 'single';
+      const ti = Math.max(0, agi - st.standardDeduction[s2]);
+      let tax = bracketTax(ti, st.bracketsByStatus[s2]);
+      // Tax benefit recapture (Tax Law 601(d-1)) for single and married-separate
+      // filers, per the 2026 IT-2105-I tax computation worksheets. The phase-in
+      // fraction is rounded to four decimals, as the worksheets instruct.
+      const frac = (x) => Math.round(Math.min(1, Math.max(0, x / 50000)) * 10000) / 10000;
+      let recapture = 'none';
+      const singleLike = s2 === 'single' || s2 === 'marriedSeparately';
+      if (singleLike && agi > 107650 && agi <= 25000000) {
+        if (ti <= 215400) {
+          const flat = ti * 0.059;
+          tax = agi >= 157650 ? flat : tax + (flat - tax) * frac(agi - 107650);
+          recapture = 'modeled';
+        } else if (ti <= 1077550 && agi > 215400) {
+          tax = tax + 567 + 2047 * frac(agi - 215400);
+          recapture = 'modeled';
+        } else recapture = 'not-modeled';
+      } else if (!singleLike && agi > 107650) recapture = 'not-modeled';
+      const recNote = recapture === 'modeled'
+        ? ' Above $107,650 of income New York withdraws the benefit of its lower brackets (the "tax benefit recapture"); that is included, using the 2026 worksheets.'
+        : recapture === 'not-modeled'
+          ? ' Above $107,650 of income New York gradually withdraws the benefit of its lower brackets (the "tax benefit recapture"); for this filing status or income that is not modeled yet, so the figure may be somewhat low.'
+          : '';
+      return { tax, note: `New York taxes your income after its own $${st.standardDeduction[s2].toLocaleString()} standard deduction, using the 2026 brackets.${recNote} New York City and Yonkers residents also pay local income tax, which isn't included.` };
+    },
+  },
+  IL: {
+    source: 'Illinois Department of Revenue, Informational Bulletin FY 2026-15',
+    compute({ agi, status }) {
+      const joint = FILING_JOINT(status);
+      const exemption = agi > (joint ? 500000 : 250000) ? 0 : 2925 * (joint ? 2 : 1);
+      return { tax: Math.max(0, agi - exemption) * 0.0495, note: `Illinois charges a flat 4.95% on income after a $2,925 personal exemption per person for 2026 (no exemption above $250,000 of income, or $500,000 for joint filers). Illinois does not allow a standard deduction.` };
+    },
+  },
+  MA: {
+    source: 'Massachusetts Department of Revenue: tax rates, personal exemptions, and the Social Security/Medicare deduction',
+    compute({ agi, status, ficaPaid }) {
+      const exemption = status === 'marriedJointly' ? 8800 : status === 'headOfHousehold' ? 6800 : 4400;
+      const ficaDeduction = Math.min(2000, Math.max(0, ficaPaid || 0));
+      const ti = Math.max(0, agi - exemption - ficaDeduction);
+      const tax = ti * 0.05 + Math.max(0, ti - 1107750) * 0.04;
+      return { tax, note: `Massachusetts taxes wages at 5% after a $${exemption.toLocaleString()} personal exemption and a deduction for Social Security and Medicare withheld (up to $2,000 per earner), plus a 4% surtax on income above $1,107,750 in 2026.` };
+    },
+  },
+  OR: {
+    source: 'Oregon Department of Revenue, Publication OR-ESTIMATE (2026) and OR-17',
+    compute({ agi, status, federalIncomeTax }) {
+      const st = STATE_TAX_2026.OR, s2 = st.bracketsByStatus[status] ? status : 'single';
+      const sd = status === 'marriedJointly' ? 5800 : status === 'headOfHousehold' ? 4650 : 2900;
+      const fedSub = Math.min(Math.max(0, federalIncomeTax || 0), oregonFederalSubtractionCap(agi, status));
+      const ti = Math.max(0, agi - fedSub - sd);
+      let tax = bracketTax(ti, st.bracketsByStatus[s2]);
+      const joint = status === 'marriedJointly' || status === 'headOfHousehold';
+      const creditAllowed = agi <= (joint ? 200000 : 100000);
+      const credit = creditAllowed ? 260 * (status === 'marriedJointly' ? 2 : 1) : 0;
+      tax = Math.max(0, tax - credit);
+      return { tax, note: `Oregon subtracts up to $${Math.round(fedSub).toLocaleString()} of your federal income tax and a $${sd.toLocaleString()} standard deduction before applying its 2026 rates${credit ? `, then a $${credit} exemption credit` : ' (the exemption credit ends above $' + (joint ? '200,000' : '100,000') + ' of income)'}. Oregon's 0.1% statewide transit tax, Paid Leave Oregon contributions and Portland-area local income taxes aren't included.` };
+    },
+  },
+  AZ: {
+    source: 'Arizona Department of Revenue, Form 140 (standard deduction) and 2026 Form 140ES (2.5% rate)',
+    compute({ agi, status }) {
+      const sd = status === 'marriedJointly' ? 31500 : status === 'headOfHousehold' ? 23625 : 15750;
+      return { tax: Math.max(0, agi - sd) * 0.025, note: `Arizona charges a flat 2.5% on income after its standard deduction, which matches the federal one. The latest amount Arizona has published is $${sd.toLocaleString()} (2025); its 2026 estimated-tax worksheet tells filers to use that figure.` };
+    },
+  },
+};
+
+/**
+ * calculateStateTax(stateCode, federalTaxableIncome, filingStatus, opts)
+ * opts.grossIncome (federal AGI; wages for the salary calculator) switches on
+ * the verified per-state computation where one exists. opts.federalIncomeTax
+ * (Oregon's subtraction) and opts.ficaPaid (Massachusetts deduction) refine it.
+ * Without opts, or for states not yet verified, the original approximation
+ * from federal taxable income is used and the note says so.
+ */
+function calculateStateTax(stateCode, taxableIncome, filingStatus, opts) {
+  const rule = STATE_WAGE_RULES_2026[stateCode];
+  const agi = opts && Number.isFinite(opts.grossIncome) ? opts.grossIncome : null;
+  if (rule && agi !== null) {
+    if (!(agi >= 0)) throw new Error('Income cannot be negative.');
+    const r = rule.compute({ agi, status: filingStatus, federalIncomeTax: opts.federalIncomeTax, ficaPaid: opts.ficaPaid });
+    return { stateName: STATE_TAX_2026[stateCode].name, stateTax: round2(r.tax), available: true, note: r.note, method: 'state-rules-2026', source: rule.source };
+  }
+  const res = calculateStateTaxFromFederalTaxable(stateCode, taxableIncome, filingStatus);
+  if (res.available && res.stateTax > 0 && agi !== null) {
+    res.note += ' Estimated by applying the rates to federal taxable income; this state\'s own deductions and exemptions are still being verified, so the figure is approximate.';
+    res.method = 'federal-taxable-approximation';
+  }
+  return res;
 }
 
 // ---------------------------------------------------------------------

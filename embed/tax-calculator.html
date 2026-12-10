@@ -112,7 +112,7 @@
 </div>
 
 <script src="../numberToWords.js?v=a2080f3262"></script>
-<script src="../finance.js?v=1026770a6d"></script>
+<script src="../finance.js?v=3ab0700839"></script>
 <script src="../charts.js?v=0b2bdf3dba"></script>
 <script src="../recentTools.js?v=6570ab093f"></script>
 <script src="../shareState.js?v=53f31711da"></script>
@@ -164,7 +164,7 @@
       var totalTaxDeducted = r.totalTax;
       var taxScopeLabel = 'federal';
       if (stateCode) {
-        var stateResult = mod.calculateStateTax(stateCode, r.taxableIncome, status);
+        var stateResult = mod.calculateStateTax(stateCode, r.taxableIncome, status, { grossIncome: income, federalIncomeTax: r.totalTax, ficaPaid: mod.calculateFICA(income, status).totalFICA });
         stateBox.style.display = 'block';
         el('stateResultLabel').textContent = 'Estimated ' + stateResult.stateName + ' state tax owed';
         el('stateNote').textContent = stateResult.note;
@@ -312,7 +312,7 @@ document.addEventListener('click', function(e){
       var parts=[{label:'Federal tax',value:fed.totalTax}];
       var stEl=document.getElementById('taxState');
       if(stEl && stEl.value){
-        var s=F.calculateStateTax(stEl.value, fed.taxableIncome, status);
+        var s=F.calculateStateTax(stEl.value, fed.taxableIncome, status, {grossIncome:inc, federalIncomeTax:fed.totalTax, ficaPaid:F.calculateFICA(inc,status).totalFICA});
         if(s.available && s.stateTax>0) parts.push({label:s.stateName+' tax',value:s.stateTax});
       }
       var fica=document.getElementById('includeFICA');

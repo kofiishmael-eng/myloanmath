@@ -76,7 +76,7 @@
 </div>
 
 <script src="../numberToWords.js?v=a2080f3262"></script>
-<script src="../finance.js?v=1026770a6d"></script>
+<script src="../finance.js?v=3ab0700839"></script>
 <script src="../charts.js?v=0b2bdf3dba"></script>
 <script src="../recentTools.js?v=6570ab093f"></script>
 <script src="../shareState.js?v=53f31711da"></script>
@@ -117,7 +117,7 @@
       var fica = mod.calculateFICA(annual, status);
       var stateTax = 0; var stateNote = '';
       if (stateCode) {
-        var stateResult = mod.calculateStateTax(stateCode, fed.taxableIncome, status);
+        var stateResult = mod.calculateStateTax(stateCode, fed.taxableIncome, status, { grossIncome: annual, federalIncomeTax: fed.totalTax, ficaPaid: fica.totalFICA });
         if (stateResult.available) { stateTax = stateResult.stateTax; }
         else { stateNote = stateResult.stateName + ' not yet available — showing federal + FICA only for now.'; }
       }
