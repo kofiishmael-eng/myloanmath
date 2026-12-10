@@ -1310,6 +1310,64 @@ function calculateRRSPRefund(input) {
   };
 }
 
+/**
+ * TFSA vs RRSP.
+ *
+ * Compares the same amount of pre-tax income saved two ways:
+ *  - RRSP: the whole amount goes in (the deduction refunds the tax on it),
+ *    grows, and is taxed as income when withdrawn.
+ *  - TFSA: the amount minus the tax on it goes in, grows, and comes out tax-free.
+ * The tax now is the exact RRSP refund from calculateRRSPRefund. The tax later
+ * is the extra tax from adding equal yearly withdrawals to the user's other
+ * retirement income, using this year's CRA rates in today's dollars (so the
+ * return is a real, after-inflation return and brackets are assumed indexed).
+ * Not modelled: OAS recovery tax, GIS and other income-tested benefits, the
+ * pension income and age credits, and growth during the withdrawal years
+ * (which affects both accounts equally in real terms).
+ * TFSA annual dollar limits: CRA limits table, checked 2026-12-10.
+ */
+const TFSA_DOLLAR_LIMITS = { 2025: 7000, 2026: 7000, 2027: 7500 };
+
+function calculateTfsaVsRrsp(input) {
+  const { income, amount, province, years, realReturnPercent, retirementIncome, withdrawalYears } = input;
+  const taxYear = resolveTaxYear(input.taxYear);
+  if (!(years >= 0 && years <= 70)) throw new Error('Enter years until retirement between 0 and 70.');
+  if (!(realReturnPercent > -10 && realReturnPercent < 20)) throw new Error('Enter an annual return between -10% and 20%.');
+  if (!(retirementIncome >= 0)) throw new Error('Enter your other retirement income (0 if none).');
+  if (!(withdrawalYears >= 1 && withdrawalYears <= 50 && Number.isInteger(withdrawalYears))) throw new Error('Enter the number of years you will withdraw over, from 1 to 50.');
+
+  const refund = calculateRRSPRefund({ income, contribution: amount, province, taxYear });
+  const growth = Math.pow(1 + realReturnPercent / 100, years);
+
+  const rrspContribution = amount;
+  const tfsaContribution = round2(amount - refund.refund);
+  const rrspValue = round2(rrspContribution * growth);
+  const tfsaValue = round2(tfsaContribution * growth);
+
+  const annual = rrspValue / withdrawalYears;
+  const base = canadaTotalIncomeTax(retirementIncome, 0, province, taxYear).total;
+  const withW = canadaTotalIncomeTax(retirementIncome + annual, 0, province, taxYear).total;
+  const rrspTax = round2((withW - base) * withdrawalYears);
+  const rrspAfterTax = round2(rrspValue - rrspTax);
+
+  const taxRateNowPercent = amount > 0 ? round2(refund.refund / amount * 100) : 0;
+  const taxRateLaterPercent = rrspValue > 0 ? round2(rrspTax / rrspValue * 100) : 0;
+  const difference = round2(rrspAfterTax - tfsaValue);
+  const winner = Math.abs(difference) < 0.5 ? 'tie' : (difference > 0 ? 'RRSP' : 'TFSA');
+
+  return {
+    taxYear, province, winner, difference,
+    rrspContribution: round2(rrspContribution), tfsaContribution,
+    rrspValue, tfsaValue, rrspTax, rrspAfterTax,
+    taxRateNowPercent, taxRateLaterPercent,
+    annualWithdrawal: round2(annual),
+    deductedNow: refund.deducted,
+    tfsaLimit: TFSA_DOLLAR_LIMITS[taxYear] || null,
+    rrspLimit: RRSP_DOLLAR_LIMITS[taxYear] || null,
+  };
+}
+
+
 // ---------------------------------------------------------------------
 
 /**
@@ -2535,7 +2593,7 @@ function calculateMortgageDetailed(input) {
 
 // ---------------------------------------------------------------------
 
-const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
+const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = FinanceTools;

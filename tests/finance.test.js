@@ -233,3 +233,25 @@ test('RRSP: new room for next year = min(18% of income, next year limit 35,390 f
 test('RRSP: no refund when income is already below the basic personal amount', () => {
   near(rrsp({ income: 10000, contribution: 2000, province: 'ON', taxYear: 2027 }).refund, 0);
 });
+
+// ------------------------------------------------------------- TFSA vs RRSP ----
+// Hand-worked: ON 2026, $5,000 saved from $80,000 income; refund 1482.50 (29.65%).
+const tvr = (o) => F.calculateTfsaVsRrsp({ income: 80000, amount: 5000, province: 'ON', taxYear: 2026, years: 0, realReturnPercent: 0, withdrawalYears: 1, ...o });
+test('TFSA vs RRSP: same tax rate now and later is a tie (3517.50 each)', () => {
+  const r = tvr({ retirementIncome: 80000 });
+  near(r.tfsaContribution, 3517.5); near(r.rrspAfterTax, 3517.5); assert.strictEqual(r.winner, 'tie');
+});
+test('TFSA vs RRSP: lower retirement income favours RRSP; $5,000 on top of $30,000 = 14% + 5.05% = 952.50', () => {
+  const r = tvr({ retirementIncome: 30000 });
+  near(r.rrspTax, 952.5); near(r.difference, 530); assert.strictEqual(r.winner, 'RRSP');
+});
+test('TFSA vs RRSP: withdrawals spread over years are taxed year by year (2 x 476.25)', () => {
+  near(tvr({ retirementIncome: 30000, withdrawalYears: 2 }).rrspTax, 952.5);
+});
+test('TFSA vs RRSP: both accounts grow by (1.05)^10 = 1.628895', () => {
+  const r = tvr({ retirementIncome: 30000, years: 10, realReturnPercent: 5 });
+  near(r.rrspValue, 8144.47); near(r.tfsaValue, 5729.64);
+});
+test('TFSA vs RRSP: higher retirement income favours TFSA', () => {
+  assert.strictEqual(tvr({ income: 50000, retirementIncome: 150000 }).winner, 'TFSA');
+});

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>TFSA vs RRSP Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/tfsa-vs-rrsp-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="tax-year-badge">
+  <span class="dot"></span>
+  <span>Tax figures are the Canada Revenue Agency&rsquo;s own for the year you choose (Quebec: Revenu Qu&eacute;bec, 2026). TFSA limit $7,000 for 2026 and $7,500 for 2027; RRSP limit $33,810 and $35,390. Verified December 10, 2026.</span>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field" style="max-width:260px;"><label for="tvProvince" data-help="Where you live now. The calculator assumes you retire in the same province.">Province or territory</label><select id="tvProvince"></select></div>
+    <div class="field" style="max-width:160px;"><label for="tvYear" data-help="The tax year whose rates are used, for both your tax now and in retirement (in today's dollars).">Tax year</label>
+      <select id="tvYear"><option value="2026">2026</option><option value="2027">2027</option></select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="tvIncome" data-help="Your income this year, before any RRSP deduction.">Income now (CAD)</label><input type="text" id="tvIncome" value="80000" inputmode="decimal"></div>
+    <div class="field"><label for="tvAmount" data-help="The amount of your pre-tax income you want to save. In the RRSP it all goes in and you get the tax back as a refund. In the TFSA you pay the tax first, so less goes in.">Amount to save, before tax (CAD)</label><input type="text" id="tvAmount" value="5000" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="tvYears" data-help="How long the money stays invested before you start withdrawing.">Years until retirement</label><input type="text" id="tvYears" value="25" inputmode="numeric"></div>
+    <div class="field"><label for="tvReturn" data-help="Expected yearly return after inflation. Everything is shown in today's dollars, so use a real return (for example 4% if you expect 6% with 2% inflation).">Annual return after inflation (%)</label><input type="text" id="tvReturn" value="4" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="tvRetIncome" data-help="Your expected yearly income in retirement from other sources, in today's dollars: CPP, OAS, workplace pensions and other RRSP or RRIF withdrawals. Not counting this savings.">Other retirement income per year (today&rsquo;s $)</label><input type="text" id="tvRetIncome" value="40000" inputmode="decimal"></div>
+    <div class="field"><label for="tvWithdraw" data-help="How many years you will spread the RRSP withdrawals over. Spreading them keeps each year's withdrawal in a lower bracket.">Years of withdrawals</label><input type="text" id="tvWithdraw" value="20" inputmode="numeric"></div>
+  </div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Better choice for this money</div>
+    <div class="result-text" id="tvOutput">-</div>
+    <div class="stat-grid" id="tvStats"></div>
+    <p class="note" id="tvNote"></p>
+  </div>
+  <div class="actions"><button class="action" id="tvShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <p class="note">Values are in today&rsquo;s dollars after inflation, with tax brackets assumed to rise with inflation. Your tax now is the exact refund an RRSP deduction would give. Your tax later is the extra tax from adding equal yearly withdrawals to your other retirement income at the chosen year&rsquo;s rates. Not included: the OAS recovery tax (clawback), GIS and other income-tested benefits, which can make RRSP withdrawals cost more than shown, and the pension and age credits, which can make them cost less. This is an estimate, not financial advice.</p>
+</div>
+</div>
+
+<script src="../finance.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../usage.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("tfsa-vs-rrsp-calculator.html", "TFSA vs RRSP Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod || !mod.calculateTfsaVsRrsp) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function money(n){ return '$' + n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function num(id){ var s=String(el(id).value).trim().replace(/[,$%\s]/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+
+  var provs = mod.PROVINCE_TAX_2027, sel = el('tvProvince');
+  Object.keys(provs).sort(function(a,b){ return provs[a].name.localeCompare(provs[b].name); }).forEach(function(code){
+    var o = document.createElement('option'); o.value = code; o.textContent = provs[code].name; if (code === 'ON') o.selected = true; sel.appendChild(o);
+  });
+  el('tvYear').value = String(mod.SUPPORTED_TAX_YEARS.indexOf(new Date().getFullYear()) !== -1 ? new Date().getFullYear() : mod.defaultTaxYear(new Date()));
+
+  function compute(){
+    var out = el('tvOutput'), stats = el('tvStats'), note = el('tvNote');
+    try {
+      var v = { income: num('tvIncome'), amount: num('tvAmount'), years: num('tvYears'), realReturnPercent: num('tvReturn'),
+        retirementIncome: num('tvRetIncome'), withdrawalYears: num('tvWithdraw') };
+      for (var k in v) if (isNaN(v[k])) throw new Error('Enter a number in every field.');
+      v.province = el('tvProvince').value; v.taxYear = parseInt(el('tvYear').value, 10);
+      var r = mod.calculateTfsaVsRrsp(v);
+      out.classList.remove('error');
+      out.textContent = r.winner === 'tie' ? 'About the same' : r.winner + ', by ' + money(Math.abs(r.difference));
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">RRSP after tax</div><div class="stat-value">' + money(r.rrspAfterTax) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">TFSA (tax-free)</div><div class="stat-value">' + money(r.tfsaValue) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Tax rate now</div><div class="stat-value">' + r.taxRateNowPercent.toFixed(1) + '%</div></div>' +
+        '<div class="stat"><div class="stat-label">Tax rate on withdrawals</div><div class="stat-value">' + r.taxRateLaterPercent.toFixed(1) + '%</div></div>' +
+        '<div class="stat"><div class="stat-label">RRSP contribution</div><div class="stat-value">' + money(r.rrspContribution) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Equivalent TFSA contribution</div><div class="stat-value">' + money(r.tfsaContribution) + '</div></div>';
+      var msgs = ['The RRSP grows to ' + money(r.rrspValue) + ' and is withdrawn at about ' + money(r.annualWithdrawal) + ' a year, with ' + money(r.rrspTax) + ' of tax in total. The TFSA grows to ' + money(r.tfsaValue) + ' and comes out tax-free. This assumes the RRSP refund is saved, not spent.'];
+      if (r.tfsaLimit && r.tfsaContribution > r.tfsaLimit) msgs.push('The TFSA amount is above the ' + r.taxYear + ' annual limit of ' + money(r.tfsaLimit) + '; you would need unused room from earlier years.');
+      if (r.rrspLimit && r.rrspContribution > r.rrspLimit) msgs.push('The RRSP amount is above the ' + r.taxYear + ' dollar limit of ' + money(r.rrspLimit) + '.');
+      if (r.taxRateNowPercent === 0) msgs.push('At this income you pay no income tax now, so an RRSP deduction saves nothing this year; a TFSA is usually better.');
+      note.textContent = msgs.join(' ');
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; note.textContent='';
+    }
+  }
+  ['tvProvince','tvYear','tvIncome','tvAmount','tvYears','tvReturn','tvRetIncome','tvWithdraw'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  window.__tvCompute = compute;
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({
+  buttonId: 'tvShareBtn',
+  fields: { 'prov': 'tvProvince', 'year': 'tvYear', 'income': 'tvIncome', 'save': 'tvAmount', 'yrs': 'tvYears', 'ret': 'tvReturn', 'later': 'tvRetIncome', 'wd': 'tvWithdraw' }
+});
+if (window.__tvCompute) window.__tvCompute();
+</script>
+<script>
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<div class="embed-bar">
+  <a href="../tfsa-vs-rrsp-calculator.html" target="_blank" rel="noopener">TFSA vs RRSP Calculator</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>
