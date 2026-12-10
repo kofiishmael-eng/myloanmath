@@ -186,3 +186,22 @@ test('CA accelerated bi-weekly pays the monthly payment ÷ 2 and finishes years 
 test('CA monthly-compounding option gives the US-style payment', () => {
   near(caMort({ annualRatePercent: 5, compounding: 'monthly' }).payment, 1753.77);
 });
+
+// ------------------------------------------- Provincial tax (CRA T4127, Jan 2027) ----
+// Expected values are worked by hand with CRA's own annual formula: T4 = V x A - KP - K1P
+// (KP from Tables 8.1 / 8.22, K1P = lowest rate x basic personal amount), then Ontario
+// surtax V1, Ontario reduction S, Ontario Health Premium V2, BC reduction S. CRA's KP
+// constants are rounded to whole dollars, hence the $1 tolerance.
+const prov = (p, a, y) => F.getProvinceTaxStatus(p, a, y).provinceTax;
+test('ON 2027 $60,000: 3234 - 669.68 credit + $600 health premium = 3164.32', () => near(prov('ON', 60000, 2027), 3164.32, 1));
+test('ON 2027 $150,000: surtax 2572.22 and $750 premium on 11602.32 basic = 14924.54', () => near(prov('ON', 150000, 2027), 14924.54, 1));
+test('ON 2027 $20,000: Ontario tax reduction 271.68 leaves 68.64, no premium', () => near(prov('ON', 20000, 2027), 68.64, 1));
+test('BC 2027 $30,000: BC tax reduction 532.29 on 939.90 basic = 407.61', () => near(prov('BC', 30000, 2027), 407.61, 1));
+test('MB 2027 $300,000: basic personal amount halved to 7,890 = 45780.88', () => near(prov('MB', 300000, 2027), 45780.88, 1));
+test('MB 2026 uses frozen brackets 47,000 / 100,000: $60,000 = 5028.76', () => near(prov('MB', 60000, 2026), 5028.76, 1));
+test('YT 2027 $60,000 uses the federal BPA (16,879): 3840 - 1080.26 = 2759.74', () => near(prov('YT', 60000, 2027), 2759.74, 1));
+test('NL 2027 $50,000 with the new 15,495 BPA = 3224.93', () => near(prov('NL', 50000, 2027), 3224.93, 1));
+test('PE has no surtax: $250,000 in 2027 = 0.2 x 250000 - 8464 - 1425 = 40111', () => near(prov('PE', 250000, 2027), 40111, 1));
+test('No province returns negative tax at zero income', () => {
+  for (const y of [2026, 2027]) for (const p of Object.keys(F.PROVINCE_TAX_2027)) assert.ok(prov(p, 0, y) >= 0, p + ' ' + y);
+});

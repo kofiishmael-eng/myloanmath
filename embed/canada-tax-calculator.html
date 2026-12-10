@@ -37,7 +37,7 @@
 
 <div class="tax-year-badge">
   <span class="dot"></span>
-  <span><strong>Current tax year</strong> &middot; federal, CPP and EI figures follow the calendar year: 2026 until 31 December 2026, then 2027 (CRA 2.6% indexation). Provincial figures are 2026 rates. Always confirm current figures for filing.</span>
+  <span><strong>Current tax year</strong> &middot; federal, CPP and EI figures follow the calendar year: 2026 until 31 December 2026, then 2027 (CRA 2.6% indexation). Provincial figures are official CRA rates for the same year (Quebec: 2026). Always confirm current figures for filing.</span>
 </div>
 
 <div class="card">
@@ -100,7 +100,7 @@
   <div class="actions"><button class="action" id="craBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="craCopyBtn" type="button">Copy result</button><button class="action" id="craShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
   <div class="schedule-wrap" id="craBreakdownWrap" style="display:none;"><table class="schedule-table" id="craBreakdownTable"></table></div>
   <p class="note" id="craPhaseOutNote"></p>
-  <p class="note">Federal tax uses the CRA brackets and Basic Personal Amount for the year shown. Provincial and territorial tax uses 2026 bracket rates. Outside Quebec it does not yet subtract each province&rsquo;s own basic personal amount credit or add the Ontario and PEI surtaxes, so the provincial figure is approximate: it overstates tax at most incomes and can understate it at high Ontario and PEI incomes. CPP and EI are included only when you tick that option. This is an estimate, not tax advice; for filing, use CRA figures or a tax professional.</p>
+  <p class="note">Federal and provincial tax use official Canada Revenue Agency figures for the year shown, including each province&rsquo;s basic personal amount credit, the Ontario surtax, Ontario Health Premium and Ontario and BC tax reductions. Quebec uses Revenu Qu&eacute;bec&rsquo;s 2026 figures for both years. Credits other than the basic personal amount (CPP/EI contributions, age, spouse, dependants) are not included, so your actual tax may be slightly lower. CPP and EI deductions are included only when you tick that option. This is an estimate, not tax advice; for filing, use CRA figures or a tax professional.</p>
 </div>
 
 </div>
@@ -160,7 +160,7 @@
       var totalTaxDeducted = r.netTax;
       var taxScopeLabel = 'federal';
       if (provinceCode) {
-        var provinceResult = mod.getProvinceTaxStatus(provinceCode, r.taxableIncome);
+        var provinceResult = mod.getProvinceTaxStatus(provinceCode, r.taxableIncome, r.taxYear);
         provinceBox.style.display = 'block';
         el('provinceResultLabel').textContent = 'Estimated ' + provinceResult.provinceName + ' tax owed';
         el('provinceNote').textContent = provinceResult.note;
@@ -315,7 +315,7 @@ document.addEventListener('click', function(e){
       if(fed.netTax>0) parts.push({label:'Federal tax',value:fed.netTax});
       var prov=document.getElementById('craProvince');
       if(prov && prov.value){
-        var ps=F.getProvinceTaxStatus(prov.value, fed.taxableIncome);
+        var ps=F.getProvinceTaxStatus(prov.value, fed.taxableIncome, ty);
         if(ps && ps.available && ps.provinceTax>0) parts.push({label:ps.provinceName+' tax',value:ps.provinceTax});
       }
       var cb=document.getElementById('includeCPPEI');

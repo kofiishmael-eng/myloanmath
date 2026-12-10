@@ -1080,95 +1080,156 @@ function calculateStateTax(stateCode, taxableIncome, filingStatus) {
 // ---------------------------------------------------------------------
 
 /**
- * Canadian Provincial/Territorial Tax — Phase 1.
- * All 13 jurisdictions are marked "pending" for the same reason as the US
- * graduated states: each province sets its own brackets, basic personal
- * amount, and (in Ontario's and PEI's case) a separate surtax layered on
- * top of the bracket calculation, and getting these right requires
- * verifying each one individually against its own provincial tax
- * authority rather than a secondary aggregator. Federal CRA tax (above)
- * is fully accurate and unaffected by this.
- */
-/**
- * Canadian Provincial/Territorial Tax — Phase 2.
- * Source: Canada Revenue Agency's own official published rate table
- * (canada.ca "Current year tax rates and income brackets"), fetched directly
- * — not a secondary aggregator. This is the same standard applied to federal.
+ * Canadian provincial / territorial income tax, 2026 and 2027.
  *
- * Two honest limitations, disclosed directly on the calculator page rather
- * than silently absorbed into the number:
- *  1. Each province sets its own basic-personal-amount-equivalent credit or
- *     low-income tax reduction, and the CRA's rate table (by design) doesn't
- *     include those dollar amounts — only the bracket rates themselves. This
- *     means these estimates run slightly HIGH at lower incomes (the safer
- *     direction for an estimate to err) since no such reduction is applied.
- *  2. Ontario and Prince Edward Island layer an additional provincial surtax
- *     on top of these brackets for higher earners, which is not included.
+ * Source for every figure outside Quebec: Canada Revenue Agency, T4127
+ * Payroll Deductions Formulas, 124th edition (effective January 1, 2027):
+ *   - Table 8.1  (2027) and Table 8.22 (2026): brackets and rates
+ *   - Table 8.2  (2027) and Table 8.23 (2026): provincial basic personal
+ *     amounts, Ontario surtax thresholds (V1), Ontario reduction (S2),
+ *     British Columbia reduction (S2)
+ *   - Chapter 4 formulas: K1P = lowest provincial rate x basic personal
+ *     amount; Ontario surtax V1; Ontario Health Premium V2; Ontario and
+ *     British Columbia tax reductions (factor S); Manitoba BPAMB; Yukon
+ *     BPAYT = federal BPA.
+ * canada.ca/en/revenue-agency/services/forms-publications/payroll/
+ *   t4127-payroll-deductions-formulas/t4127-jan.html
  *
- * Quebec is administered separately by Revenu Québec under a genuinely
- * different tax base (not the federal one), and is not yet implemented here.
+ * The calculation follows CRA's annual formula structure:
+ *   basic provincial tax  = bracket tax - (lowest rate x basic personal amount)
+ *   Ontario:   + surtax (V1) - Ontario tax reduction (S) + Health Premium (V2)
+ *   BC:        - BC tax reduction (S)
+ * Not included (stated on the page): credits other than the basic personal
+ * amount (for example the CPP/EI contribution credits, age, spouse,
+ * dependants), Alberta's supplemental credit (which needs those credits),
+ * and Ontario's per-dependant reduction amount.
+ *
+ * Manitoba 2026: Table 8.23 marks Manitoba's amount as not indexed ("-") and
+ * the 2027 formula uses $15,780 with the same $200,000-$400,000 phase-out,
+ * so 2026 uses the same frozen figures.
+ *
+ * Quebec is administered by Revenu Quebec on its own tax base. Its 2026
+ * figures (verified against Revenu Quebec and the Quebec Ministry of
+ * Finance) are used for both years until 2027 figures are verified.
  */
-const PROVINCE_TAX_2026 = {
-  AB: { name: 'Alberta', type: 'graduated', brackets: [{ rate: 8, upTo: 61200 }, { rate: 10, upTo: 154259 }, { rate: 12, upTo: 185111 }, { rate: 13, upTo: 246813 }, { rate: 14, upTo: 370220 }, { rate: 15, upTo: Infinity }] },
-  BC: { name: 'British Columbia', type: 'graduated', brackets: [{ rate: 5.6, upTo: 50363 }, { rate: 7.7, upTo: 100728 }, { rate: 10.5, upTo: 115648 }, { rate: 12.29, upTo: 140430 }, { rate: 14.7, upTo: 190405 }, { rate: 16.8, upTo: 265545 }, { rate: 20.5, upTo: Infinity }] },
-  MB: { name: 'Manitoba', type: 'graduated', brackets: [{ rate: 10.8, upTo: 47564 }, { rate: 12.75, upTo: 101200 }, { rate: 17.4, upTo: Infinity }] },
-  NB: { name: 'New Brunswick', type: 'graduated', brackets: [{ rate: 9.4, upTo: 52333 }, { rate: 14, upTo: 104666 }, { rate: 16, upTo: 193861 }, { rate: 19.5, upTo: Infinity }] },
-  NL: { name: 'Newfoundland and Labrador', type: 'graduated', brackets: [{ rate: 8.7, upTo: 44678 }, { rate: 14.5, upTo: 89354 }, { rate: 15.8, upTo: 159528 }, { rate: 17.8, upTo: 223340 }, { rate: 19.8, upTo: 285319 }, { rate: 20.8, upTo: 570638 }, { rate: 21.3, upTo: 1141275 }, { rate: 21.8, upTo: Infinity }] },
-  NS: { name: 'Nova Scotia', type: 'graduated', brackets: [{ rate: 8.79, upTo: 30995 }, { rate: 14.95, upTo: 61991 }, { rate: 16.67, upTo: 97417 }, { rate: 17.5, upTo: 157124 }, { rate: 21, upTo: Infinity }] },
-  NT: { name: 'Northwest Territories', type: 'graduated', brackets: [{ rate: 5.9, upTo: 53003 }, { rate: 8.6, upTo: 106009 }, { rate: 12.2, upTo: 172346 }, { rate: 14.05, upTo: Infinity }] },
-  NU: { name: 'Nunavut', type: 'graduated', brackets: [{ rate: 4, upTo: 55801 }, { rate: 7, upTo: 111602 }, { rate: 9, upTo: 181439 }, { rate: 11.5, upTo: Infinity }] },
-  ON: { name: 'Ontario', type: 'graduated', hasSurtax: true, brackets: [{ rate: 5.05, upTo: 53891 }, { rate: 9.15, upTo: 107785 }, { rate: 11.16, upTo: 150000 }, { rate: 12.16, upTo: 220000 }, { rate: 13.16, upTo: Infinity }] },
-  PE: { name: 'Prince Edward Island', type: 'graduated', hasSurtax: true, brackets: [{ rate: 9.5, upTo: 33928 }, { rate: 13.47, upTo: 65820 }, { rate: 16.6, upTo: 106890 }, { rate: 17.62, upTo: 142520 }, { rate: 19, upTo: 200000 }, { rate: 20, upTo: Infinity }] },
-  QC: {
-    name: 'Quebec', type: 'graduated', hasOwnBPACredit: true,
-    // Verified directly against Revenu Québec's own official rates page and the
-    // Quebec Ministry of Finance's own "Parameters of the Personal Income Tax
-    // System for 2026" document — not secondary aggregators, which showed real
-    // disagreement (three different BPA figures found in initial research).
-    // Bracket math cross-checked against the source's own worked example.
-    brackets: [{ rate: 14, upTo: 54345 }, { rate: 19, upTo: 108680 }, { rate: 24, upTo: 132245 }, { rate: 25.75, upTo: Infinity }],
-    bpaAmount: 18952,
-    bpaCreditRate: 0.14, // BPA applied as a non-refundable credit at the lowest bracket rate, same mechanism as the federal BPA
-  },
-  SK: { name: 'Saskatchewan', type: 'graduated', brackets: [{ rate: 10.5, upTo: 54532 }, { rate: 12.5, upTo: 155805 }, { rate: 14.5, upTo: Infinity }] },
-  YT: { name: 'Yukon', type: 'graduated', brackets: [{ rate: 6.4, upTo: 58523 }, { rate: 9, upTo: 117045 }, { rate: 10.9, upTo: 181440 }, { rate: 12.8, upTo: 500000 }, { rate: 15, upTo: Infinity }] },
+const ONTARIO_HEALTH_PREMIUM = [ // T4127 V2: [from, to, base, rate, cap]
+  [20000, 36000, 0, 0.06, 300], [36000, 48000, 300, 0.06, 450], [48000, 72000, 450, 0.25, 600],
+  [72000, 200000, 600, 0.25, 750], [200000, Infinity, 750, 0.25, 900],
+];
+const BC_REDUCTION_LOWER = 25570, BC_REDUCTION_RATE = 0.0356;
+
+const pb = (rates, thresholds) => rates.map((rate, i) => ({ rate, upTo: i + 1 < thresholds.length ? thresholds[i + 1] : Infinity }));
+const QUEBEC_2026 = {
+  name: 'Quebec', type: 'graduated', hasOwnBPACredit: true,
+  brackets: [{ rate: 14, upTo: 54345 }, { rate: 19, upTo: 108680 }, { rate: 24, upTo: 132245 }, { rate: 25.75, upTo: Infinity }],
+  bpaAmount: 18952,
+  bpaCreditRate: 0.14,
 };
 
-function getProvinceTaxStatus(provinceCode, taxableIncome) {
-  const province = PROVINCE_TAX_2026[provinceCode];
+const PROVINCE_TAX_2026 = {
+  AB: { name: 'Alberta', brackets: pb([8, 10, 12, 13, 14, 15], [0, 61200, 154259, 185111, 246813, 370220]), bpa: 22769 },
+  BC: { name: 'British Columbia', brackets: pb([5.6, 7.7, 10.5, 12.29, 14.7, 16.8, 20.5], [0, 50363, 100728, 115648, 140430, 190405, 265545]), bpa: 13216, bcReduction: { s2: 575, upper: 41722 } },
+  MB: { name: 'Manitoba', brackets: pb([10.8, 12.75, 17.4], [0, 47000, 100000]), bpa: 'MB' },
+  NB: { name: 'New Brunswick', brackets: pb([9.4, 14, 16, 19.5], [0, 52333, 104666, 193861]), bpa: 13664 },
+  NL: { name: 'Newfoundland and Labrador', brackets: pb([8.7, 14.5, 15.8, 17.8, 19.8, 20.8, 21.3, 21.8], [0, 44678, 89354, 159528, 223340, 285319, 570638, 1141275]), bpa: 13094 },
+  NS: { name: 'Nova Scotia', brackets: pb([8.79, 14.95, 16.67, 17.5, 21], [0, 30995, 61991, 97417, 157124]), bpa: 11932 },
+  NT: { name: 'Northwest Territories', brackets: pb([5.9, 8.6, 12.2, 14.05], [0, 53003, 106009, 172346]), bpa: 18198 },
+  NU: { name: 'Nunavut', brackets: pb([4, 7, 9, 11.5], [0, 55801, 111602, 181439]), bpa: 19659 },
+  ON: { name: 'Ontario', brackets: pb([5.05, 9.15, 11.16, 12.16, 13.16], [0, 53891, 107785, 150000, 220000]), bpa: 12989, ontario: { surtax1: 5818, surtax2: 7446, s2: 300 } },
+  PE: { name: 'Prince Edward Island', brackets: pb([9.5, 13.47, 16.6, 17.62, 19, 20], [0, 33928, 65820, 106890, 142520, 200000]), bpa: 15000 },
+  QC: QUEBEC_2026,
+  SK: { name: 'Saskatchewan', brackets: pb([10.5, 12.5, 14.5], [0, 54532, 155805]), bpa: 20381 },
+  YT: { name: 'Yukon', brackets: pb([6.4, 9, 10.9, 12.8, 15], [0, 58523, 117045, 181440, 500000]), bpa: 'FEDERAL' },
+};
+
+const PROVINCE_TAX_2027 = {
+  AB: { name: 'Alberta', brackets: pb([8, 10, 12, 13, 14, 15], [0, 62424, 157344, 188813, 251750, 377625]), bpa: 23225 },
+  BC: { name: 'British Columbia', brackets: pb([5.6, 7.7, 10.5, 12.29, 14.7, 16.8, 20.5], [0, 50363, 100728, 115648, 140430, 190405, 265545]), bpa: 13216, bcReduction: { s2: 690, upper: 44952 } },
+  MB: { name: 'Manitoba', brackets: pb([10.8, 12.75, 17.4], [0, 47000, 100000]), bpa: 'MB' },
+  NB: { name: 'New Brunswick', brackets: pb([9.4, 14, 16, 19.5], [0, 53693, 107388, 198902]), bpa: 14019 },
+  NL: { name: 'Newfoundland and Labrador', brackets: pb([8.7, 14.5, 15.8, 17.8, 19.8, 20.8, 21.3, 21.8], [0, 46152, 92303, 164792, 230710, 294734, 589469, 1178938]), bpa: 15495 },
+  NS: { name: 'Nova Scotia', brackets: pb([8.79, 14.95, 16.67, 17.5, 21], [0, 32080, 64160, 100827, 162624]), bpa: 12350 },
+  NT: { name: 'Northwest Territories', brackets: pb([5.9, 8.6, 12.2, 14.05], [0, 54381, 108765, 176827]), bpa: 18672 },
+  NU: { name: 'Nunavut', brackets: pb([4, 7, 9, 11.5], [0, 57252, 114503, 186156]), bpa: 20170 },
+  ON: { name: 'Ontario', brackets: pb([5.05, 9.15, 11.16, 12.16, 13.16], [0, 55023, 110049, 150000, 220000]), bpa: 13261, ontario: { surtax1: 5940, surtax2: 7603, s2: 306 } },
+  PE: { name: 'Prince Edward Island', brackets: pb([9.5, 13.47, 16.6, 17.62, 19, 20], [0, 33928, 65820, 106890, 142520, 200000]), bpa: 15000 },
+  QC: QUEBEC_2026,
+  SK: { name: 'Saskatchewan', brackets: pb([10.5, 12.5, 14.5], [0, 55950, 159856]), bpa: 21411 },
+  YT: { name: 'Yukon', brackets: pb([6.4, 9, 10.9, 12.8, 15], [0, 60044, 120088, 186157, 500000]), bpa: 'FEDERAL' },
+};
+const PROVINCE_TAX_BY_YEAR = { 2026: PROVINCE_TAX_2026, 2027: PROVINCE_TAX_2027 };
+
+function provincialBracketTax(brackets, income) {
+  let tax = 0, lower = 0;
+  for (const b of brackets) {
+    if (income > lower) tax += (Math.min(income, b.upTo) - lower) * (b.rate / 100);
+    lower = b.upTo;
+    if (income <= b.upTo) break;
+  }
+  return tax;
+}
+
+function provincialBasicPersonalAmount(province, income, taxYear) {
+  if (province.bpa === 'FEDERAL') return calculateCRABasicPersonalAmount(income, taxYear);
+  if (province.bpa === 'MB') {
+    if (income <= 200000) return 15780;
+    if (income >= 400000) return 0;
+    return round2(15780 - (income - 200000) * (15780 / 200000));
+  }
+  return province.bpa;
+}
+
+function getProvinceTaxStatus(provinceCode, taxableIncome, taxYear) {
+  const year = resolveTaxYear(taxYear === undefined ? 2026 : taxYear);
+  const province = PROVINCE_TAX_BY_YEAR[year][provinceCode];
   if (!province) throw new Error(`Unrecognized province code: ${provinceCode}`);
   if (!(taxableIncome >= 0)) throw new Error('Taxable income cannot be negative.');
+  const A = taxableIncome;
 
-  if (province.type === 'pending') {
+  if (province.hasOwnBPACredit) { // Quebec
+    const bpaCredit = round2(province.bpaAmount * province.bpaCreditRate);
+    const tax = Math.max(0, provincialBracketTax(province.brackets, A) - bpaCredit);
     return {
-      provinceName: province.name, available: false, provinceTax: null,
-      note: `${province.name}'s provincial brackets and Basic Personal Amount are not shown here because independent sources currently disagree on the exact 2026 figures — rather than guess, this is left honestly unavailable until confirmed directly against Revenu Qu\u00e9bec's own published schedule. Your federal estimate above already correctly applies the 16.5% Quebec abatement that reduces federal tax for Quebec residents specifically.`,
+      provinceName: province.name, available: true, provinceTax: round2(tax), taxYear: year,
+      note: `Quebec's official 2026 bracket rates and Basic Personal Amount ($${province.bpaAmount.toLocaleString()} credit), from Revenu Québec and the Quebec Ministry of Finance${year === 2027 ? ' (2026 figures are used for 2027 until Quebec’s 2027 parameters are verified)' : ''}. Quebec's other provincial credits and the QPP/QPIP payroll deductions are not included.`,
     };
   }
 
-  let tax = 0, lastCap = 0;
-  for (const b of province.brackets) {
-    if (taxableIncome > lastCap) {
-      const amt = Math.min(taxableIncome, b.upTo) - lastCap;
-      tax += amt * (b.rate / 100);
-    }
-    lastCap = b.upTo;
-    if (taxableIncome <= b.upTo) break;
-  }
+  const lowestRate = province.brackets[0].rate / 100;
+  const bracketTax = provincialBracketTax(province.brackets, A);
+  const bpa = provincialBasicPersonalAmount(province, A, year);
+  const bpaCredit = lowestRate * bpa;
+  const basicTax = Math.max(0, bracketTax - bpaCredit); // CRA "T4"
 
-  let note;
-  if (province.hasOwnBPACredit) {
-    const bpaCredit = round2(province.bpaAmount * province.bpaCreditRate);
-    tax = Math.max(0, tax - bpaCredit);
-    note = `${province.name}'s official 2026 bracket rates and Basic Personal Amount ($${province.bpaAmount.toLocaleString()} credit), sourced directly from Revenu Qu\u00e9bec and the Quebec Ministry of Finance. This does not yet include Quebec's other provincial credits or the QPP/QPIP payroll deductions.`;
-  } else {
-    note = `${province.name}'s official 2026 bracket rates (Canada Revenue Agency). This does not yet apply ${province.name}'s basic-personal-amount-equivalent credit or low-income tax reduction, so the real amount owed is likely somewhat lower than shown, especially at lower incomes.`;
-    if (province.hasSurtax) {
-      note += ` It also does not include ${province.name}'s additional provincial surtax, which applies on top for higher earners.`;
+  let surtax = 0, reduction = 0, healthPremium = 0;
+  if (province.ontario) {
+    const o = province.ontario;
+    if (basicTax > o.surtax1) surtax += 0.20 * (basicTax - o.surtax1);
+    if (basicTax > o.surtax2) surtax += 0.36 * (basicTax - o.surtax2);
+    reduction = Math.max(0, Math.min(basicTax + surtax, 2 * o.s2 - (basicTax + surtax)));
+    for (const [from, to, base, rate, cap] of ONTARIO_HEALTH_PREMIUM) {
+      if (A > from && A <= to) { healthPremium = Math.min(cap, base + rate * (A - from)); break; }
     }
   }
+  if (province.bcReduction) {
+    const { s2, upper } = province.bcReduction;
+    let s = 0;
+    if (A <= BC_REDUCTION_LOWER) s = s2;
+    else if (A <= upper) s = Math.max(0, s2 - (A - BC_REDUCTION_LOWER) * BC_REDUCTION_RATE);
+    reduction = Math.min(basicTax, s);
+  }
 
-  return { provinceName: province.name, available: true, provinceTax: round2(tax), note };
+  const tax = Math.max(0, basicTax + surtax - reduction) + healthPremium;
+  const parts = [`a basic personal amount of $${Math.round(bpa).toLocaleString('en-CA')} (credit $${round2(bpaCredit).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })})`];
+  if (surtax > 0) parts.push(`an Ontario surtax of $${round2(surtax).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+  if (reduction > 0) parts.push(`a ${province.name} tax reduction of $${round2(reduction).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+  if (healthPremium > 0) parts.push(`an Ontario Health Premium of $${round2(healthPremium).toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`);
+  return {
+    provinceName: province.name, available: true, taxYear: year,
+    provinceTax: round2(tax),
+    breakdown: { bracketTax: round2(bracketTax), basicPersonalAmount: round2(bpa), bpaCredit: round2(bpaCredit), surtax: round2(surtax), reduction: round2(reduction), healthPremium: round2(healthPremium) },
+    note: `${province.name}'s official ${year} rates (Canada Revenue Agency), including ${parts.length > 1 ? parts.slice(0, -1).join(', ') + ' and ' + parts[parts.length - 1] : parts[0]}. Other provincial credits (CPP/EI contributions, age, spouse, dependants) are not included, so your actual tax may be slightly lower.`,
+  };
 }
 
 // ---------------------------------------------------------------------
@@ -2396,7 +2457,7 @@ function calculateMortgageDetailed(input) {
 
 // ---------------------------------------------------------------------
 
-const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
+const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = FinanceTools;
