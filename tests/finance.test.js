@@ -205,3 +205,31 @@ test('PE has no surtax: $250,000 in 2027 = 0.2 x 250000 - 8464 - 1425 = 40111', 
 test('No province returns negative tax at zero income', () => {
   for (const y of [2026, 2027]) for (const p of Object.keys(F.PROVINCE_TAX_2027)) assert.ok(prov(p, 0, y) >= 0, p + ' ' + y);
 });
+
+// ----------------------------------------------------------------- RRSP refund ----
+// Expected values worked by hand: the deduction removes income from the top bracket(s).
+const rrsp = (o) => F.calculateRRSPRefund(o);
+test('RRSP ON 2026: $5,000 off $80,000 = 20.5% federal (1025) + 9.15% Ontario (457.50), premium unchanged', () => {
+  const r = rrsp({ income: 80000, contribution: 5000, province: 'ON', taxYear: 2026 });
+  near(r.federalSaving, 1025); near(r.provincialSaving, 457.5); near(r.refund, 1482.5);
+});
+test('RRSP ON 2027: $10,000 off $60,000 spans the 55,023 Ontario threshold = 1400 + 455.40 + 253.66', () => {
+  near(rrsp({ income: 60000, contribution: 10000, province: 'ON', taxYear: 2027 }).refund, 2109.06);
+});
+test('RRSP QC 2026: federal saving reduced by the 16.5% abatement (855.88) + 19% Quebec (950)', () => {
+  near(rrsp({ income: 90000, contribution: 5000, province: 'QC', taxYear: 2026 }).refund, 1805.88);
+});
+test('RRSP AB 2027 $250,000: 29% federal + BPA phase-out recovery 58.98 + 13% Alberta = 8458.98', () => {
+  near(rrsp({ income: 250000, contribution: 20000, province: 'AB', taxYear: 2027 }).refund, 8458.98);
+});
+test('RRSP: only the deduction limit is deducted; excess over $2,000 costs 1% a month', () => {
+  const r = rrsp({ income: 80000, contribution: 9000, province: 'ON', taxYear: 2026, deductionLimit: 5000 });
+  near(r.deducted, 5000); near(r.refund, 1482.5); near(r.excessContribution, 4000); near(r.monthlyPenaltyOnExcess, 20);
+});
+test('RRSP: new room for next year = min(18% of income, next year limit 35,390 for 2027)', () => {
+  near(rrsp({ income: 80000, contribution: 1000, province: 'ON', taxYear: 2026 }).roomEarnedForNextYear, 14400);
+  near(rrsp({ income: 300000, contribution: 1000, province: 'ON', taxYear: 2026 }).roomEarnedForNextYear, 35390);
+});
+test('RRSP: no refund when income is already below the basic personal amount', () => {
+  near(rrsp({ income: 10000, contribution: 2000, province: 'ON', taxYear: 2027 }).refund, 0);
+});

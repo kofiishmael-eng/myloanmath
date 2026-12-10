@@ -1232,6 +1232,84 @@ function getProvinceTaxStatus(provinceCode, taxableIncome, taxYear) {
   };
 }
 
+
+/**
+ * RRSP tax refund.
+ *
+ * The refund from an RRSP deduction is the difference between the tax owed
+ * without it and with it, federal plus provincial, using the same CRA engines
+ * as the Canada tax calculator (so it inherits their limitations: only the
+ * basic personal amount credit is modelled).
+ *
+ * Deduction limits (CRA, "How contributions affect your RRSP deduction
+ * limit" and "MP, DB, RRSP, DPSP, ALDA, TFSA limits, YMPE and the YAMPE",
+ * both checked 2026-12-10): new room for a year is the lesser of 18% of the
+ * previous year's earned income and that year's RRSP dollar limit, minus any
+ * pension adjustment, plus unused room carried forward. Contributions above
+ * the deduction limit can't be deducted, and the part more than $2,000 over
+ * it is taxed at 1% a month. Contributions made up to March 1, 2027 can be
+ * deducted on the 2026 return.
+ */
+const RRSP_DOLLAR_LIMITS = { 2025: 32490, 2026: 33810, 2027: 35390, 2028: 36390 };
+
+function canadaTotalIncomeTax(grossIncome, deductions, province, taxYear) {
+  const fed = calculateFederalIncomeTaxCRA({ grossIncome, additionalDeductions: deductions, taxYear, applyQuebecAbatement: province === 'QC' });
+  const prov = getProvinceTaxStatus(province, fed.taxableIncome, taxYear);
+  return { federal: fed.netTax, provincial: prov.provinceTax || 0, total: round2(fed.netTax + (prov.provinceTax || 0)), taxableIncome: fed.taxableIncome };
+}
+
+function calculateRRSPRefund(input) {
+  const { income, contribution, province, otherDeductions = 0 } = input;
+  const taxYear = resolveTaxYear(input.taxYear);
+  const deductionLimit = input.deductionLimit === undefined || input.deductionLimit === null || input.deductionLimit === '' ? null : Number(input.deductionLimit);
+  if (!(income >= 0) || !Number.isFinite(income)) throw new Error('Enter your income for the year.');
+  if (!(contribution > 0) || !Number.isFinite(contribution)) throw new Error('Enter an RRSP contribution greater than zero.');
+  if (!(otherDeductions >= 0)) throw new Error('Other deductions cannot be negative.');
+  if (deductionLimit !== null && !(deductionLimit >= 0)) throw new Error('Your RRSP deduction limit cannot be negative.');
+  if (!PROVINCE_TAX_BY_YEAR[taxYear][province]) throw new Error('Choose your province or territory.');
+
+  const maxUseful = Math.max(0, income - otherDeductions);
+  let deducted = contribution;
+  if (deductionLimit !== null) deducted = Math.min(deducted, deductionLimit);
+  const cappedByIncome = deducted > maxUseful;
+  deducted = Math.min(deducted, maxUseful);
+
+  const before = canadaTotalIncomeTax(income, otherDeductions, province, taxYear);
+  const after = canadaTotalIncomeTax(income, otherDeductions + deducted, province, taxYear);
+  const refund = round2(before.total - after.total);
+
+  // Tax on the next $1,000 of income: the rate this deduction is saving at the top.
+  const step = Math.min(1000, before.taxableIncome) || 0;
+  const below = step > 0 ? canadaTotalIncomeTax(income, otherDeductions + step, province, taxYear) : before;
+  const topMarginalRatePercent = step > 0 ? round2((before.total - below.total) / step * 100) : 0;
+
+  const excess = deductionLimit !== null ? Math.max(0, contribution - deductionLimit) : 0;
+  const penalisedExcess = Math.max(0, excess - 2000);
+  const nextYear = taxYear + 1;
+  const nextLimit = RRSP_DOLLAR_LIMITS[nextYear];
+
+  return {
+    taxYear, province,
+    contribution: round2(contribution),
+    deducted: round2(deducted),
+    refund,
+    refundRatePercent: deducted > 0 ? round2(refund / deducted * 100) : 0,
+    topMarginalRatePercent,
+    federalSaving: round2(before.federal - after.federal),
+    provincialSaving: round2(before.provincial - after.provincial),
+    taxBefore: before.total, taxAfter: after.total,
+    netCost: round2(contribution - refund),
+    cappedByIncome,
+    excessContribution: round2(excess),
+    monthlyPenaltyOnExcess: round2(penalisedExcess * 0.01),
+    // Room earned for next year if this year's income is all earned income
+    // (salary, self-employment). Ignores any pension adjustment.
+    nextYear,
+    roomEarnedForNextYear: nextLimit ? round2(Math.min(income * 0.18, nextLimit)) : null,
+    nextYearDollarLimit: nextLimit || null,
+  };
+}
+
 // ---------------------------------------------------------------------
 
 /**
@@ -2457,7 +2535,7 @@ function calculateMortgageDetailed(input) {
 
 // ---------------------------------------------------------------------
 
-const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
+const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = FinanceTools;

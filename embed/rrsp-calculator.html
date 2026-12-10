@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>RRSP Tax Refund Calculator &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/rrsp-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="tax-year-badge">
+  <span class="dot"></span>
+  <span><strong>Contribution deadline for your 2026 return: March 1, 2027.</strong> Federal and provincial figures are the Canada Revenue Agency&rsquo;s own (Quebec: Revenu Qu&eacute;bec, 2026). RRSP limits last verified December 10, 2026.</span>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field" style="max-width:260px;"><label for="rrProvince" data-help="Where you lived on December 31 of the tax year. That decides which province taxes you.">Province or territory</label><select id="rrProvince"></select></div>
+    <div class="field" style="max-width:160px;"><label for="rrYear" data-help="The tax return you are claiming the deduction on. Contributions made up to March 1, 2027 can go on your 2026 return.">Tax year</label>
+      <select id="rrYear"><option value="2026">2026</option><option value="2027">2027</option></select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rrIncome" data-help="Your total income for the year before the RRSP deduction: salary, self-employment, interest and so on.">Income for the year (CAD)</label><input type="text" id="rrIncome" value="80000" inputmode="decimal"></div>
+    <div class="field"><label for="rrContribution" data-help="The amount you contribute and deduct for this tax year.">RRSP contribution (CAD)</label><input type="text" id="rrContribution" value="5000" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="rrLimit" data-help="Optional. Your &quot;RRSP deduction limit&quot; is printed on your latest Notice of Assessment and in CRA My Account. Leave blank if you don't know it.">Your RRSP deduction limit (optional)</label><input type="text" id="rrLimit" value="" inputmode="decimal" placeholder="From your Notice of Assessment"></div>
+    <div class="field"><label for="rrOther" data-help="Optional. Other deductions you are already claiming, such as union dues or child care expenses.">Other deductions (optional)</label><input type="text" id="rrOther" value="" inputmode="decimal" placeholder="0"></div>
+  </div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Estimated tax refund from this contribution</div>
+    <div class="result-text" id="rrOutput">-</div>
+    <div class="stat-grid" id="rrStats"></div>
+    <p class="note" id="rrNote"></p>
+  </div>
+  <div id="toolChart"></div>
+  <div class="actions"><button class="action" id="rrShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <p class="note">The refund is the difference between your income tax with and without the deduction, using the Canada Revenue Agency&rsquo;s federal and provincial figures for the year (Quebec: Revenu Qu&eacute;bec&rsquo;s 2026 figures). Only the basic personal amount credit is modelled, so if you claim other credits your saving may differ slightly. Whether it arrives as a refund or a smaller balance owing depends on how much tax was already withheld. This is an estimate, not tax advice.</p>
+</div>
+</div>
+
+<script src="../finance.js"></script>
+<script src="../charts.js"></script>
+<script src="../recentTools.js"></script>
+<script src="../usage.js"></script>
+<script src="../shareState.js"></script>
+<script src="../tooltips.js"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("rrsp-calculator.html", "RRSP Tax Refund Calculator");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod || !mod.calculateRRSPRefund) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function money(n){ return '$' + n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+  function parseNum(str, blankOk){ var s=String(str).trim().replace(/[,$\s]/g,''); if(s==='' && blankOk) return null; if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+
+  // Province list, alphabetical, Ontario selected.
+  var provs = mod.PROVINCE_TAX_2027, sel = el('rrProvince');
+  Object.keys(provs).sort(function(a,b){ return provs[a].name.localeCompare(provs[b].name); }).forEach(function(code){
+    var o = document.createElement('option'); o.value = code; o.textContent = provs[code].name; if (code === 'ON') o.selected = true; sel.appendChild(o);
+  });
+  // Default year: before March 2, contributions usually go on last year's return.
+  var now = new Date(), y = now.getFullYear();
+  var guess = (now.getMonth() < 2 || (now.getMonth() === 2 && now.getDate() <= 1)) ? y - 1 : y;
+  if (mod.SUPPORTED_TAX_YEARS.indexOf(guess) === -1) guess = mod.defaultTaxYear(now);
+  el('rrYear').value = String(guess);
+
+  var last = null;
+  function compute(){
+    var out = el('rrOutput'), stats = el('rrStats'), note = el('rrNote');
+    try {
+      var income = parseNum(el('rrIncome').value), c = parseNum(el('rrContribution').value);
+      var limit = parseNum(el('rrLimit').value, true), other = parseNum(el('rrOther').value, true);
+      if (isNaN(income) || isNaN(c)) throw new Error('Enter valid numbers for income and contribution.');
+      if (limit !== null && isNaN(limit)) throw new Error('Enter your deduction limit as a number, or leave it blank.');
+      if (other !== null && isNaN(other)) throw new Error('Enter other deductions as a number, or leave it blank.');
+      var r = mod.calculateRRSPRefund({ income: income, contribution: c, province: el('rrProvince').value,
+        taxYear: parseInt(el('rrYear').value, 10), deductionLimit: limit, otherDeductions: other || 0 });
+      last = r;
+      out.textContent = money(r.refund); out.classList.remove('error');
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Federal tax saved</div><div class="stat-value">' + money(r.federalSaving) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Provincial tax saved</div><div class="stat-value">' + money(r.provincialSaving) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Refund per dollar deducted</div><div class="stat-value">' + r.refundRatePercent.toFixed(1) + '%</div></div>' +
+        '<div class="stat"><div class="stat-label">Real cost of contribution</div><div class="stat-value">' + money(r.netCost) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Your top tax rate</div><div class="stat-value">' + r.topMarginalRatePercent.toFixed(1) + '%</div></div>' +
+        (r.roomEarnedForNextYear !== null ? '<div class="stat"><div class="stat-label">New room for ' + r.nextYear + '*</div><div class="stat-value">' + money(r.roomEarnedForNextYear) + '</div></div>' : '');
+      var msgs = [];
+      if (r.excessContribution > 0) {
+        msgs.push('Only ' + money(r.deducted) + ' can be deducted: you are ' + money(r.excessContribution) + ' over your deduction limit.' +
+          (r.monthlyPenaltyOnExcess > 0 ? ' The part more than $2,000 over is generally taxed at 1% a month, about ' + money(r.monthlyPenaltyOnExcess) + ' a month here, until it is withdrawn or covered by new room.' : ' That is within the $2,000 over-contribution allowance, so no penalty tax applies, but it still can’t be deducted this year.'));
+      }
+      if (r.cappedByIncome) msgs.push('Only ' + money(r.deducted) + ' reduces your taxable income here, because a deduction can’t bring it below zero. You can carry the rest forward to a later year.');
+      if (r.refund === 0 && !r.cappedByIncome) msgs.push('At this income you already pay no income tax, so the deduction saves nothing this year. You can carry it forward to a year with higher income.');
+      if (r.roomEarnedForNextYear !== null) msgs.push('*New room assumes all of this year’s income is earned income (salary or self-employment) and no pension adjustment from a workplace pension. The ' + r.nextYear + ' dollar limit is ' + money(r.nextYearDollarLimit) + '.');
+      note.textContent = msgs.join(' ');
+    } catch(e) {
+      last = null; out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; note.textContent='';
+    }
+    draw();
+  }
+  function draw(){
+    var C = window.Charts, box = el('toolChart');
+    if (!C || !box) return;
+    try {
+      if (!last || last.refund <= 0) throw 0;
+      box.innerHTML = C.composition([{label:'Tax refund', value:last.refund},{label:'Your real cost', value:Math.max(0,last.netCost)}], {title:'Who pays for your contribution'});
+    } catch(e) { box.innerHTML=''; }
+  }
+  ['rrProvince','rrYear','rrIncome','rrContribution','rrLimit','rrOther'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  window.__rrCompute = compute;
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({
+  buttonId: 'rrShareBtn',
+  fields: { 'prov': 'rrProvince', 'year': 'rrYear', 'income': 'rrIncome', 'rrsp': 'rrContribution', 'limit': 'rrLimit', 'other': 'rrOther' }
+});
+if (window.__rrCompute) window.__rrCompute();
+</script>
+<script>
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<div class="embed-bar">
+  <a href="../rrsp-calculator.html" target="_blank" rel="noopener">RRSP Tax Refund Calculator (Canada)</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>
