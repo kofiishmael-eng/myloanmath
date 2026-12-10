@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="robots" content="noindex,follow">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#1F5C43">
+<title>Mortgage Affordability Calculator (Canada) &mdash; MyLoanMath</title>
+
+<link rel="canonical" href="https://myloanmath.com/canada-mortgage-affordability-calculator.html">
+
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+
+<link rel="stylesheet" href="../style.css?v=d58a0e7a02">
+
+<style>
+  /* Embed chrome: strip the page down to the tool itself. */
+  body{background:var(--paper); padding:0; margin:0;}
+  .wrap{max-width:100%; padding:14px 14px 8px; margin:0;}
+  .card{margin-bottom:12px;}
+  .embed-bar{
+    display:flex; flex-wrap:wrap; gap:6px; justify-content:space-between; align-items:center;
+    font-family:var(--font-mono); font-size:11px; color:var(--ink-soft);
+    padding:9px 14px 14px; border-top:1px solid var(--line); margin:0 14px;
+  }
+  .embed-bar a{color:var(--accent); text-decoration:none; font-weight:600;}
+  .embed-bar a:hover{text-decoration:underline;}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+<div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
+
+<div class="tax-year-badge">
+  <span class="dot"></span>
+  <span><strong>Stress test:</strong> you must qualify at the higher of 5.25% or your rate plus 2%, for insured and uninsured mortgages (FCAC, OSFI). Rules verified December 10, 2026.</span>
+</div>
+
+<div class="card">
+  <div class="row">
+    <div class="field"><label for="afIncome" data-help="Total gross (before-tax) income of everyone on the mortgage.">Gross household income per year (CAD)</label><input type="text" id="afIncome" value="120000" inputmode="decimal"></div>
+    <div class="field"><label for="afDown" data-help="The cash you will put down. The minimum is 5% of the first $500,000, 10% of the part up to $1.5 million, and 20% at $1.5 million or more.">Down payment (CAD)</label><input type="text" id="afDown" value="100000" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="afRate" data-help="The rate you expect to be offered. You must qualify at this rate plus 2%, or at 5.25% if that is higher.">Mortgage rate (%)</label><input type="text" id="afRate" value="4.5" inputmode="decimal"></div>
+    <div class="field" style="max-width:200px;"><label for="afAmort" data-help="With less than 20% down, the maximum is 25 years, or 30 for first-time buyers and new builds.">Amortization</label>
+      <select id="afAmort"><option value="25" selected>25 years</option><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="afDebts" data-help="Monthly payments on car loans, student loans, lines of credit and credit cards (use 3% of the balance for cards if you carry one).">Other debt payments per month</label><input type="text" id="afDebts" value="0" inputmode="decimal"></div>
+    <div class="field"><label for="afTax" data-help="Estimated yearly property tax on the home you want to buy.">Property tax per year</label><input type="text" id="afTax" value="4800" inputmode="decimal"></div>
+  </div>
+  <div class="row">
+    <div class="field"><label for="afHeat" data-help="Lenders include heating in housing costs. $100 to $150 a month is a common estimate.">Heating per month</label><input type="text" id="afHeat" value="100" inputmode="decimal"></div>
+    <div class="field"><label for="afCondo" data-help="Monthly condo fees, if any. Half of them count toward the debt ratios.">Condo fees per month</label><input type="text" id="afCondo" value="0" inputmode="decimal"></div>
+  </div>
+  <div class="opts"><label class="opt"><input type="checkbox" id="afFirstTime"> First-time buyer or buying a new build (allows a 30-year insured mortgage)</label></div>
+
+  <div class="result" aria-live="polite" aria-atomic="true">
+    <div class="result-label">Maximum home price</div>
+    <div class="result-text" id="afOutput">-</div>
+    <div class="stat-grid" id="afStats"></div>
+    <p class="note" id="afNote"></p>
+  </div>
+  <div class="actions"><button class="action" id="afShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <p class="note">This is the most that the federal stress test and the standard debt-ratio limits allow. Lenders may approve less depending on your credit, job history and their own policies, and some go above 39% / 44% for strong borrowers. Closing costs (land transfer tax, legal fees, and in some provinces sales tax on the CMHC premium) need cash on top of your down payment. This is an estimate, not financial advice.</p>
+</div>
+</div>
+
+<script src="../finance.js?v=1026770a6d"></script>
+<script src="../recentTools.js?v=6570ab093f"></script>
+<script src="../usage.js?v=f36415dd07"></script>
+<script src="../shareState.js?v=53f31711da"></script>
+<script src="../tooltips.js?v=d7fdbffcb8"></script>
+<script>if (window.RecentTools) window.RecentTools.recordVisit("canada-mortgage-affordability-calculator.html", "Mortgage Affordability Calculator (Canada)");</script>
+<script>
+(function(){
+  var mod = window.FinanceTools;
+  if (!mod || !mod.calculateCanadianAffordability) { document.getElementById('fallbackBanner').style.display='block'; return; }
+  function el(id){ return document.getElementById(id); }
+  function money(n, d){ return '$' + n.toLocaleString('en-CA',{minimumFractionDigits:d===0?0:2,maximumFractionDigits:d===0?0:2}); }
+  function num(id){ var s=String(el(id).value).trim().replace(/[,$%\s]/g,''); if(s==='') return 0; if(!/^\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+
+  function compute(){
+    var out = el('afOutput'), stats = el('afStats'), note = el('afNote');
+    try {
+      var v = { annualIncome: num('afIncome'), downPayment: num('afDown'), contractRatePercent: num('afRate'),
+        monthlyDebts: num('afDebts'), propertyTaxAnnual: num('afTax'), heatingMonthly: num('afHeat'), condoFeesMonthly: num('afCondo') };
+      for (var k in v) if (isNaN(v[k])) throw new Error('Enter a number in every field (0 if none).');
+      v.amortizationYears = parseInt(el('afAmort').value, 10); v.firstTimeOrNewBuild = el('afFirstTime').checked;
+      var r = mod.calculateCanadianAffordability(v);
+      out.classList.remove('error');
+      out.textContent = money(r.maxPrice, 0);
+      stats.innerHTML =
+        '<div class="stat"><div class="stat-label">Mortgage' + (r.insured ? ' (incl. CMHC)' : '') + '</div><div class="stat-value">' + money(r.mortgage, 0) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Payment at your rate</div><div class="stat-value">' + money(r.paymentAtContractRate) + '/mo</div></div>' +
+        '<div class="stat"><div class="stat-label">Qualifying rate</div><div class="stat-value">' + r.qualifyingRatePercent.toFixed(2) + '%</div></div>' +
+        '<div class="stat"><div class="stat-label">Payment at qualifying rate</div><div class="stat-value">' + money(r.paymentAtQualifyingRate) + '/mo</div></div>' +
+        '<div class="stat"><div class="stat-label">GDS / TDS</div><div class="stat-value">' + r.gdsPercent.toFixed(1) + '% / ' + r.tdsPercent.toFixed(1) + '%</div></div>' +
+        (r.insured ? '<div class="stat"><div class="stat-label">CMHC premium</div><div class="stat-value">' + money(r.cmhcPremium, 0) + '</div></div>' : '');
+      var msg;
+      if (r.maxQualifyingPayment <= 0) msg = 'Your housing costs and other debts already use up the 39% / 44% limits, so no mortgage payment fits.';
+      else if (r.limit === 'downPayment') msg = 'Your down payment is the limit: a higher price would need a bigger minimum down payment (5% of the first $500,000, 10% of the rest, 20% at $1.5 million or more). Your income could support more.';
+      else if (r.limit === 'insuranceRules') msg = r.insuredAmortOk ? 'The mortgage insurance rules are the limit: with less than 20% down the price must be under $1.5 million.' : 'With less than 20% down, the maximum amortization is 25 years (30 for first-time buyers and new builds), so at this amortization you need 20% down. Choose 25 years or tick first-time buyer to see more.';
+      else msg = 'Your income is the limit: the ' + r.limitedBy + ' ratio reaches ' + (r.limitedBy === 'GDS' ? '39%' : '44%') + ' at this price, with the payment calculated at the ' + r.qualifyingRatePercent.toFixed(2) + '% qualifying rate.';
+      note.textContent = msg;
+    } catch(e) {
+      out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; note.textContent='';
+    }
+  }
+  ['afIncome','afDown','afRate','afAmort','afDebts','afTax','afHeat','afCondo','afFirstTime'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  window.__afCompute = compute;
+  compute();
+})();
+</script>
+<script>
+if (window.ShareState) ShareState.init({
+  buttonId: 'afShareBtn',
+  fields: { 'income': 'afIncome', 'down': 'afDown', 'rate': 'afRate', 'amort': 'afAmort', 'debts': 'afDebts', 'tax': 'afTax', 'heat': 'afHeat', 'condo': 'afCondo', 'ftb': 'afFirstTime' }
+});
+if (window.__afCompute) window.__afCompute();
+</script>
+<script>
+document.addEventListener('click', function(e){
+  if (e.target && e.target.hasAttribute && e.target.hasAttribute('data-print')) window.print();
+});
+</script>
+<div class="embed-bar">
+  <a href="../canada-mortgage-affordability-calculator.html" target="_blank" rel="noopener">Mortgage Affordability Calculator (Canada)</a>
+  <span>by <a href="../index.html" target="_blank" rel="noopener">MyLoanMath</a></span>
+</div>
+<script>
+(function(){
+  // Cross-origin frames cannot size themselves, so post the height out and let
+  // the host resize us. Purely optional: the iframe has a sensible fixed height
+  // if the host ignores these messages.
+  function send(){
+    try{
+      var h = Math.ceil(document.documentElement.scrollHeight);
+      parent.postMessage({ myloanmath: true, height: h, page: location.pathname }, '*');
+    }catch(e){}
+  }
+  window.addEventListener('load', send);
+  window.addEventListener('resize', send);
+  if (window.MutationObserver) {
+    new MutationObserver(function(){ setTimeout(send, 40); })
+      .observe(document.body, { childList:true, subtree:true, characterData:true });
+  }
+  setInterval(send, 1200);
+})();
+</script>
+</body>
+</html>

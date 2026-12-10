@@ -286,6 +286,101 @@ function calculateCanadianMortgage(input) {
 }
 
 /**
+ * Canadian mortgage affordability with the stress test.
+ *
+ * Rules (checked 2026-12-10):
+ *  - Qualifying rate: the higher of 5.25% or the contract rate + 2%, for
+ *    insured and uninsured mortgages (FCAC "Preparing to get a mortgage";
+ *    OSFI "Minimum qualifying rate for uninsured mortgages", modified 2026-01-29).
+ *  - GDS: mortgage payment + property tax + heating + 50% of condo fees
+ *    at most 39% of gross income; TDS: GDS costs + other debt payments at
+ *    most 44% (FCAC).
+ *  - Down payment minimum, CMHC premium (added to the loan), the $1.5M cap on
+ *    insured purchases and the 25/30-year insured amortization limit reuse the
+ *    Canadian mortgage calculator's rules above.
+ * The payment used for qualifying is monthly at the qualifying rate with
+ * semi-annual compounding (fixed-rate convention).
+ */
+const CANADA_STRESS_TEST = { floorPercent: 5.25, bufferPercent: 2, gdsMax: 0.39, tdsMax: 0.44 };
+
+function calculateCanadianAffordability(input) {
+  const {
+    annualIncome, downPayment, contractRatePercent, amortizationYears,
+    monthlyDebts = 0, propertyTaxAnnual = 0, heatingMonthly = 0, condoFeesMonthly = 0,
+    firstTimeOrNewBuild = false,
+  } = input;
+  if (!(annualIncome > 0)) throw new Error('Enter your gross household income.');
+  if (!(downPayment >= 0)) throw new Error('Down payment cannot be negative.');
+  if (!(contractRatePercent > 0 && contractRatePercent < 25)) throw new Error('Enter an interest rate between 0% and 25%.');
+  if (!(amortizationYears >= 5 && amortizationYears <= 30)) throw new Error('Amortization must be between 5 and 30 years.');
+  for (const [v, n] of [[monthlyDebts, 'Monthly debt payments'], [propertyTaxAnnual, 'Property tax'], [heatingMonthly, 'Heating'], [condoFeesMonthly, 'Condo fees']])
+    if (!(v >= 0)) throw new Error(n + ' cannot be negative.');
+
+  const T = CANADA_STRESS_TEST;
+  const qualifyingRatePercent = Math.max(T.floorPercent, contractRatePercent + T.bufferPercent);
+  const monthlyIncome = annualIncome / 12;
+  const housingOther = propertyTaxAnnual / 12 + heatingMonthly + 0.5 * condoFeesMonthly;
+  const gdsRoom = T.gdsMax * monthlyIncome - housingOther;
+  const tdsRoom = T.tdsMax * monthlyIncome - housingOther - monthlyDebts;
+  const maxQualifyingPayment = Math.max(0, Math.min(gdsRoom, tdsRoom));
+  const limitedBy = tdsRoom < gdsRoom ? 'TDS' : 'GDS';
+
+  const n = amortizationYears * 12;
+  const pv = (pmt, ratePct) => { const i = canadaPeriodicRate(ratePct, 12, 'semiAnnual'); return pmt * (1 - Math.pow(1 + i, -n)) / i; };
+  const pmt = (loan, ratePct) => { const i = canadaPeriodicRate(ratePct, 12, 'semiAnnual'); return loan * i / (1 - Math.pow(1 + i, -n)); };
+  const maxMortgage = pv(maxQualifyingPayment, qualifyingRatePercent);
+
+  const insuredAmortOk = amortizationYears <= 25 || (firstTimeOrNewBuild && amortizationYears <= 30);
+  // Total mortgage (incl. CMHC premium) needed to buy at price P, or null if P isn't allowed.
+  const loanFor = (P) => {
+    if (downPayment + 0.005 < canadaMinimumDownPayment(P)) return null;
+    const base = P - downPayment;
+    if (base <= 0) return 0;
+    if (downPayment / P >= 0.2) return base;
+    if (P >= 1500000 || !insuredAmortOk) return null;
+    const rate = cmhcPremiumRate(base / P * 100);
+    return rate === null ? null : base * (1 + rate / 100);
+  };
+  const ok = (P) => { const L = loanFor(P); return L !== null && L <= maxMortgage + 0.005; };
+
+  // Largest affordable price. ok(P) is monotone except for the insured/uninsured
+  // switch at 20% down, so search each side of P = 5 x down payment separately.
+  const search = (lo, hi) => { if (!ok(lo)) return null; for (let k = 0; k < 80; k++) { const mid = (lo + hi) / 2; if (ok(mid)) lo = mid; else hi = mid; } return lo; };
+  let best = downPayment;
+  const uninsuredTop = downPayment * 5;
+  const u = search(downPayment, Math.max(downPayment, uninsuredTop));
+  if (u !== null) best = Math.max(best, u);
+  if (insuredAmortOk && uninsuredTop < 1500000) {
+    const i = search(Math.max(downPayment, uninsuredTop + 0.01), 1500000 - 0.01);
+    if (i !== null) best = Math.max(best, i);
+  }
+  const maxPrice = Math.floor(best);
+  // What stops a higher price: the down payment rule, the insurance rules, or income (GDS/TDS).
+  const nextP = maxPrice + 100;
+  const limit = downPayment + 0.005 < canadaMinimumDownPayment(nextP) ? 'downPayment'
+    : (loanFor(nextP) === null ? 'insuranceRules' : 'income');
+  const mortgage = loanFor(maxPrice) || 0;
+  const insured = maxPrice > 0 && downPayment / maxPrice < 0.2;
+
+  return {
+    qualifyingRatePercent: round2(qualifyingRatePercent),
+    maxQualifyingPayment: round2(maxQualifyingPayment),
+    limitedBy,
+    maxPrice,
+    mortgage: round2(mortgage),
+    insured,
+    cmhcPremium: round2(insured ? mortgage - (maxPrice - downPayment) : 0),
+    paymentAtContractRate: round2(mortgage > 0 ? pmt(mortgage, contractRatePercent) : 0),
+    paymentAtQualifyingRate: round2(mortgage > 0 ? pmt(mortgage, qualifyingRatePercent) : 0),
+    gdsPercent: round2((housingOther + (mortgage > 0 ? pmt(mortgage, qualifyingRatePercent) : 0)) / monthlyIncome * 100),
+    tdsPercent: round2((housingOther + monthlyDebts + (mortgage > 0 ? pmt(mortgage, qualifyingRatePercent) : 0)) / monthlyIncome * 100),
+    limit,
+    insuredAmortOk,
+  };
+}
+
+
+/**
  * Compound interest calculator, with optional regular contributions.
  *   Growth of the starting principal:      P * (1 + r/n)^(n*t)
  *   Growth of a stream of contributions (ordinary annuity, contribution
@@ -2645,7 +2740,7 @@ function calculateMortgageDetailed(input) {
 
 // ---------------------------------------------------------------------
 
-const FinanceTools = { calculateCanadianMortgage, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateChildTaxCredit, CHILD_TAX_CREDIT_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
+const FinanceTools = { calculateCanadianMortgage, calculateCanadianAffordability, CANADA_STRESS_TEST, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateChildTaxCredit, CHILD_TAX_CREDIT_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = FinanceTools;

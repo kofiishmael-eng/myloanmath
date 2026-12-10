@@ -279,3 +279,32 @@ test('CTC 2027 amounts: $2,300 per child, $1,800 refundable', () => {
   const r = ctc({ taxYear: 2027, filingStatus: 'marriedJointly', agi: 50000, earnedIncome: 50000, children: 3, incomeTax: 0 });
   near(r.credit, 6900); near(r.refundable, 5400);
 });
+
+// ------------------------------------------- Canadian affordability (stress test) ----
+const aff = (o) => F.calculateCanadianAffordability({ contractRatePercent: 4.5, amortizationYears: 25, ...o });
+test('Affordability: qualifying rate is the higher of 5.25% and contract + 2%', () => {
+  near(aff({ annualIncome: 100000, downPayment: 50000 }).qualifyingRatePercent, 6.5);
+  near(aff({ annualIncome: 100000, downPayment: 50000, contractRatePercent: 2.5 }).qualifyingRatePercent, 5.25);
+});
+test('Affordability: GDS 39% = 3,900 - (400 tax + 100 heat) = 3,400; TDS 44% = 4,400 - 500 - 500 debts = 3,400', () => {
+  near(aff({ annualIncome: 120000, downPayment: 100000, monthlyDebts: 500, propertyTaxAnnual: 4800, heatingMonthly: 100 }).maxQualifyingPayment, 3400);
+});
+test('Affordability: $3,400 at 6.5% semi-annual over 25 years supports ~$507,620; with 2.80% CMHC that buys $593,770', () => {
+  const r = aff({ annualIncome: 120000, downPayment: 100000, monthlyDebts: 500, propertyTaxAnnual: 4800, heatingMonthly: 100 });
+  assert.ok(Math.abs(r.maxPrice - 593770) <= 30, String(r.maxPrice)); assert.ok(r.insured); assert.strictEqual(r.limit, 'income');
+});
+test('Affordability: half of condo fees count toward GDS', () => {
+  near(aff({ annualIncome: 120000, downPayment: 100000, condoFeesMonthly: 400 }).maxQualifyingPayment, 3700);
+});
+test('Affordability: $20,000 down caps the price at $400,000 (5% minimum)', () => {
+  const r = aff({ annualIncome: 120000, downPayment: 20000 });
+  assert.ok(Math.abs(r.maxPrice - 400000) <= 1); assert.strictEqual(r.limit, 'downPayment');
+});
+test('Affordability: 30-year amortization is uninsured-only unless first-time/new build (20% down -> $500,000)', () => {
+  assert.ok(Math.abs(aff({ annualIncome: 120000, downPayment: 100000, amortizationYears: 30 }).maxPrice - 500000) <= 1);
+  assert.ok(aff({ annualIncome: 120000, downPayment: 100000, amortizationYears: 30, firstTimeOrNewBuild: true }).maxPrice > 600000);
+});
+test('Affordability: insured purchases stop below $1.5M', () => {
+  const r = aff({ annualIncome: 400000, downPayment: 200000 });
+  assert.ok(r.maxPrice < 1500000 && r.maxPrice > 1490000); assert.strictEqual(r.limit, 'downPayment');
+});
