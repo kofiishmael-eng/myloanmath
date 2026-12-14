@@ -202,6 +202,26 @@ test('MB 2026 uses frozen brackets 47,000 / 100,000: $60,000 = 5028.76', () => n
 test('YT 2027 $60,000 uses the federal BPA (16,879): 3840 - 1080.26 = 2759.74', () => near(prov('YT', 60000, 2027), 2759.74, 1));
 test('NL 2027 $50,000 with the new 15,495 BPA = 3224.93', () => near(prov('NL', 50000, 2027), 3224.93, 1));
 test('PE has no surtax: $250,000 in 2027 = 0.2 x 250000 - 8464 - 1425 = 40111', () => near(prov('PE', 250000, 2027), 40111, 1));
+// Quebec 2027 (Revenu Quebec, "Principal Changes for 2027"): 14% to 56,055, 19% to 112,105,
+// 24% to 136,410, 25.75% above; credit 14% x BPA 19,549 = 2,736.86. Worked by hand.
+test('Quebec 2027 $50,000: 14% x 50,000 (7,000) - 2,736.86 = 4,263.14', () => {
+  near(prov('QC', 50000, 2027), 4263.14);
+});
+test('Quebec 2027 $120,000: 7,847.70 + 10,649.50 + 24% x 7,895 (1,894.80) - 2,736.86 = 17,655.14', () => {
+  near(prov('QC', 120000, 2027), 17655.14);
+});
+test('Quebec 2027 $200,000: 7,847.70 + 10,649.50 + 5,833.20 + 25.75% x 63,590 (16,374.425) - 2,736.86 = 37,967.97', () => {
+  near(prov('QC', 200000, 2027), 37967.97, 0.02);
+});
+test('Quebec 2027 $60,000: 7,847.70 + 19% x 3,945 (749.55) - 2,736.86 = 5,860.39', () => {
+  near(prov('QC', 60000, 2027), 5860.39);
+});
+test('Quebec 2027: income at the BPA (19,549) owes nothing', () => {
+  near(prov('QC', 19549, 2027), 0);
+});
+test('Quebec 2026 unchanged at $60,000: 7,608.30 + 19% x 5,655 (1,074.45) - 14% x 18,952 (2,653.28) = 6,029.47', () => {
+  near(prov('QC', 60000, 2026), 6029.47);
+});
 test('No province returns negative tax at zero income', () => {
   for (const y of [2026, 2027]) for (const p of Object.keys(F.PROVINCE_TAX_2027)) assert.ok(prov(p, 0, y) >= 0, p + ' ' + y);
 });

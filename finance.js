@@ -1529,8 +1529,11 @@ function calculateStateTax(stateCode, taxableIncome, filingStatus, opts) {
  * so 2026 uses the same frozen figures.
  *
  * Quebec is administered by Revenu Quebec on its own tax base. Its 2026
- * figures (verified against Revenu Quebec and the Quebec Ministry of
- * Finance) are used for both years until 2027 figures are verified.
+ * figures were verified against Revenu Quebec and the Quebec Ministry of
+ * Finance. Its 2027 figures (thresholds indexed 3.15%, rates unchanged,
+ * Basic Personal Amount $19,549) are from Revenu Quebec, "Principal Changes
+ * for 2027":
+ * https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-2027/
  */
 const ONTARIO_HEALTH_PREMIUM = [ // T4127 V2: [from, to, base, rate, cap]
   [20000, 36000, 0, 0.06, 300], [36000, 48000, 300, 0.06, 450], [48000, 72000, 450, 0.25, 600],
@@ -1543,6 +1546,13 @@ const QUEBEC_2026 = {
   name: 'Quebec', type: 'graduated', hasOwnBPACredit: true,
   brackets: [{ rate: 14, upTo: 54345 }, { rate: 19, upTo: 108680 }, { rate: 24, upTo: 132245 }, { rate: 25.75, upTo: Infinity }],
   bpaAmount: 18952,
+  bpaCreditRate: 0.14,
+};
+// Source: https://www.revenuquebec.ca/en/businesses/source-deductions-and-employer-contributions/employers-principal-changes-for-2027/
+const QUEBEC_2027 = {
+  name: 'Quebec', type: 'graduated', hasOwnBPACredit: true,
+  brackets: [{ rate: 14, upTo: 56055 }, { rate: 19, upTo: 112105 }, { rate: 24, upTo: 136410 }, { rate: 25.75, upTo: Infinity }],
+  bpaAmount: 19549,
   bpaCreditRate: 0.14,
 };
 
@@ -1573,7 +1583,7 @@ const PROVINCE_TAX_2027 = {
   NU: { name: 'Nunavut', brackets: pb([4, 7, 9, 11.5], [0, 57252, 114503, 186156]), bpa: 20170 },
   ON: { name: 'Ontario', brackets: pb([5.05, 9.15, 11.16, 12.16, 13.16], [0, 55023, 110049, 150000, 220000]), bpa: 13261, ontario: { surtax1: 5940, surtax2: 7603, s2: 306 } },
   PE: { name: 'Prince Edward Island', brackets: pb([9.5, 13.47, 16.6, 17.62, 19, 20], [0, 33928, 65820, 106890, 142520, 200000]), bpa: 15000 },
-  QC: QUEBEC_2026,
+  QC: QUEBEC_2027,
   SK: { name: 'Saskatchewan', brackets: pb([10.5, 12.5, 14.5], [0, 55950, 159856]), bpa: 21411 },
   YT: { name: 'Yukon', brackets: pb([6.4, 9, 10.9, 12.8, 15], [0, 60044, 120088, 186157, 500000]), bpa: 'FEDERAL' },
 };
@@ -1611,7 +1621,7 @@ function getProvinceTaxStatus(provinceCode, taxableIncome, taxYear) {
     const tax = Math.max(0, provincialBracketTax(province.brackets, A) - bpaCredit);
     return {
       provinceName: province.name, available: true, provinceTax: round2(tax), taxYear: year,
-      note: `Quebec's official 2026 bracket rates and Basic Personal Amount ($${province.bpaAmount.toLocaleString()} credit), from Revenu Québec and the Quebec Ministry of Finance${year === 2027 ? ' (2026 figures are used for 2027 until Quebec’s 2027 parameters are verified)' : ''}. Quebec's other provincial credits and the QPP/QPIP payroll deductions are not included.`,
+      note: `Quebec's official ${year} bracket rates and Basic Personal Amount ($${province.bpaAmount.toLocaleString()} credit), from Revenu Québec${year === 2026 ? ' and the Quebec Ministry of Finance' : ''}. Quebec's other provincial credits and the QPP/QPIP payroll deductions are not included.`,
     };
   }
 
