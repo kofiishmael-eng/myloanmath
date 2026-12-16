@@ -207,14 +207,21 @@ footer.site-footer a:hover{color:var(--accent);}
 
 @media (max-width:899px){
   .topnav{position:relative;}
+  /* The panel must size against the full-width .topnav, not the small Menu
+     button: with .nav-disclosure left position:relative (as on desktop), the
+     panel's left/right:16px insets were measured inside a ~70px box and the
+     menu opened as a sliver on every phone. */
+  .nav-disclosure{position:static;}
   .nav-disclosure > .links{
-    display:flex; flex-direction:column; gap:15px; align-items:flex-start;
+    display:flex; flex-direction:column; flex-wrap:nowrap; gap:15px; align-items:flex-start;
     position:absolute; left:16px; right:16px; top:calc(100% + 8px); z-index:40;
     background:var(--card); border:1px solid var(--line); border-radius:8px;
     padding:18px; box-shadow:0 8px 24px rgba(25,31,27,0.12); max-height:70vh; overflow-y:auto;
   }
   .nav-disclosure > .links a{padding:3px 0;}
-  .nav-group{gap:12px;}
+  /* Full width so each group's links wrap instead of scrolling sideways
+     (align-items:flex-start would otherwise size groups to their longest row). */
+  .nav-group{gap:12px; width:100%;}
 }
 
 /* ---- Print: strip everything that isn't the answer --------------------- */

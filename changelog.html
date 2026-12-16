@@ -27,7 +27,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=d58a0e7a02">
+<link rel="stylesheet" href="style.css?v=e241c9d646">
 <style>
   .log-date{
     font-family:var(--font-mono); font-size:12px; font-weight:700; letter-spacing:0.1em;
@@ -108,14 +108,6 @@
         <a href="words-to-numbers.html">Words to Numbers</a>
         <a href="currency-to-words.html">Currency to Words</a>
       </div>
-      <div class="nav-group"><span class="nav-group-title">Unit converters</span>
-        <a href="unit-converters.html">All Unit Converters</a>
-        <a href="kg-to-lbs-converter.html">kg to lbs</a>
-        <a href="cm-to-inches-converter.html">cm to Inches</a>
-        <a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a>
-        <a href="miles-to-km-converter.html">Miles to km</a>
-        <a href="liters-to-gallons-converter.html">Liters to Gallons</a>
-      </div>
       <div class="nav-group"><span class="nav-group-title">Reference</span>
         <a href="blog.html">Blog</a>
         <a href="glossary.html">Glossary</a>
@@ -156,7 +148,17 @@
     if you'd like.
   </p>
 
-<div class="log-date">2026-12-16 <span class="log-count">1 correction</span></div>
+<div class="log-date">2026-12-16 <span class="log-count">1 change, 2 corrections</span></div>
+<div class="log-item log-correction">
+  <span class="log-tag tag-correction">Correction</span>
+  <div class="log-title">Phone menu opened as a narrow strip</div>
+  <p class="log-detail">On phones and narrow windows, the Menu button opened a panel only a few dozen pixels wide, so the site navigation was effectively unusable. It now opens at full width in a single scrolling column. Desktop navigation is unchanged.</p>
+</div>
+<div class="log-item log-change">
+  <span class="log-tag tag-change">Change</span>
+  <div class="log-title">Money calculators first; unit converters kept but not listed in search</div>
+  <p class="log-detail">MyLoanMath is a financial calculator site, so the home page and menus now lead with loan, mortgage, tax and retirement tools. The 20 unit converters (kg to lbs, cm to inches and the rest) still work exactly as before and are linked from the home page, the footer and the <a href="unit-converters.html">Unit Converters</a> page, but they are no longer offered to search engines or listed in the sitemap.</p>
+</div>
 <div class="log-item log-correction">
   <span class="log-tag tag-correction">Correction</span>
   <div class="log-title">Extreme inputs no longer show &ldquo;NaN&rdquo;</div>
@@ -464,6 +466,7 @@
   <div>
     <a href="index.html">Home</a>
     <a href="blog.html">Blog</a>
+    <a href="unit-converters.html">Unit Converters</a>
     <a href="about.html">About</a>
   </div>
   <div style="margin-top:10px;">
