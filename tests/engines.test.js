@@ -349,3 +349,20 @@ test('Idaho: 5.3% above the 0% band', () => near(fti('ID', 83900).stateTax, (839
 test('Montana 2026: head of household threshold $71,250', () => {
   near(fti('MT', 83900, 'headOfHousehold').stateTax, 71250 * 0.047 + 12650 * 0.0565, 0.01);
 });
+
+// ---- never show "NaN" or "Infinity" ------------------------------------------
+// Inputs that overflow Math.pow (a 1,000,000% rate, a million-year horizon) used
+// to return NaN, which pages formatted as "NaN / month". The exported engines are
+// wrapped so a non-finite result throws a readable error instead.
+test('overflowing loan rate is rejected, not returned as NaN', () => {
+  assert.throws(() => F.calculateLoan({ principal: 200000, annualRatePercent: 1e6, termMonths: 360 }), { message: F.NON_FINITE_MESSAGE });
+});
+test('compound interest rejects NaN rate and absurd horizons instead of returning NaN', () => {
+  assert.throws(() => F.compoundInterest({ principal: 1000, annualRatePercent: NaN, years: 5 }), { message: F.NON_FINITE_MESSAGE });
+  assert.throws(() => F.compoundInterest({ principal: 1000, annualRatePercent: 5, years: 1e6 }), { message: F.NON_FINITE_MESSAGE });
+});
+test('the finite guard leaves realistic results untouched (payday-level 400% APR still computes)', () => {
+  const r = F.calculateLoan({ principal: 1000, annualRatePercent: 400, termMonths: 12 });
+  near(r.monthlyPayment, pmt(1000, 400, 12), 0.01);
+  near(F.calculateFederalIncomeTax({ grossIncome: 5e6, filingStatus: 'single', taxYear: 2026 }).totalTax > 0 ? 1 : 0, 1, 0);
+});

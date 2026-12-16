@@ -156,6 +156,13 @@
     if you'd like.
   </p>
 
+<div class="log-date">2026-12-16 <span class="log-count">1 correction</span></div>
+<div class="log-item log-correction">
+  <span class="log-tag tag-correction">Correction</span>
+  <div class="log-title">Extreme inputs no longer show &ldquo;NaN&rdquo;</div>
+  <p class="log-detail">An implausible input, such as a loan rate of 1,000,000% or a compound-interest period of a million years, overflowed the calculation and showed &ldquo;NaN / month&rdquo; instead of an explanation. Every calculator now shows a message asking you to check the rate and time period instead. No realistic input was affected: the loan formula stays exact up to roughly 7,400% APR, so payday-loan rates still calculate normally, and no published result changes.</p>
+</div>
+
 <div class="log-date">2026-12-14 <span class="log-count">1 addition</span></div>
 <div class="log-item log-change">
   <span class="log-tag tag-change">Change</span>

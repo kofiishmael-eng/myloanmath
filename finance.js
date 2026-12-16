@@ -3025,6 +3025,39 @@ function calculateMortgageDetailed(input) {
 
 const FinanceTools = { calculateCanadianMortgage, calculateCanadianAffordability, CANADA_STRESS_TEST, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateChildTaxCredit, CHILD_TAX_CREDIT_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
+// ---------------------------------------------------------------------------
+// Never show a visitor "NaN" or "Infinity". Extreme inputs (a 1,000,000% rate,
+// a million-year horizon) overflow Math.pow to Infinity, and Infinity/Infinity
+// is NaN, which every page would otherwise format as "NaN / month". Rather than
+// patching each engine, every exported function is wrapped once here: if any
+// number in its result is not finite, it throws the same kind of Error the
+// engines already throw for bad input, and each page's existing catch block
+// shows the message. Results that are all finite pass through untouched.
+const NON_FINITE_MESSAGE = 'These inputs produce a result too large to calculate reliably. Check the interest rate and time period.';
+function hasNonFinite(value, depth) {
+  if (typeof value === 'number') return !Number.isFinite(value);
+  if (depth > 6 || value === null || typeof value !== 'object') return false;
+  for (const k in value) if (hasNonFinite(value[k], depth + 1)) return true;
+  return false;
+}
+function guardFinite(fn) {
+  return function guarded() {
+    const result = fn.apply(this, arguments);
+    if (hasNonFinite(result, 0)) throw new Error(NON_FINITE_MESSAGE);
+    return result;
+  };
+}
+for (const key of Object.keys(FinanceTools)) {
+  const v = FinanceTools[key];
+  if (typeof v === 'function') FinanceTools[key] = guardFinite(v);
+  else if (v && typeof v === 'object' && Object.values(v).some(x => typeof x === 'function')) {
+    const wrapped = {};
+    for (const k of Object.keys(v)) wrapped[k] = typeof v[k] === 'function' ? guardFinite(v[k]) : v[k];
+    FinanceTools[key] = wrapped;
+  }
+}
+FinanceTools.NON_FINITE_MESSAGE = NON_FINITE_MESSAGE;
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = FinanceTools;
 } else if (typeof window !== 'undefined') {
