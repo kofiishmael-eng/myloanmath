@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img"><title>Two ways to repay $15,000. Credit card $11,714.93, New loan $2,678.91.</title>
+<rect width="1200" height="600" rx="22" fill="#f7f5ec"/>
+<g fill="#191f1b" font-family="Arial, sans-serif">
+<text x="70" y="90" font-family="Georgia, serif" font-size="50" font-weight="bold">Two ways to repay $15,000</text>
+<text x="70" y="151" font-size="32" fill="#465648">Interest over each example repayment period</text>
+<text x="70" y="256" font-size="38">Credit card</text><text x="1130" y="256" text-anchor="end" font-size="40" font-weight="bold">$11,714.93</text><rect x="70" y="282" width="1060" height="46" rx="7" fill="#e2e8df"/><rect x="70" y="282" width="1060.0" height="46" rx="7" fill="#1f5c43"/><text x="70" y="421" font-size="38">New loan</text><text x="1130" y="421" text-anchor="end" font-size="40" font-weight="bold">$2,678.91</text><rect x="70" y="447" width="1060" height="46" rx="7" fill="#e2e8df"/><rect x="70" y="447" width="242.4" height="46" rx="7" fill="#946017"/><text x="70" y="563" font-size="29" letter-spacing="3" fill="#1f5c43">MYLOANMATH</text>
+</g></svg>

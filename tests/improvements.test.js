@@ -109,3 +109,15 @@ test('Canadian tax charts reuse the displayed calculation',()=>{
     assert.ok(s.includes("value:r.netTax"));
   }
 });
+test('each illustrated guide renders the same chart identified in its article metadata',()=>{
+  const guides=fs.readdirSync(root).filter(f=>/^blog-.*\.html$/.test(f));
+  assert.ok(guides.length>=18);
+  for(const f of guides){
+    const s=read(f);
+    const chart=s.match(/<img[^>]+src="(assets\/guides\/[^"]+.svg)" alt="([^"]+)"/);
+    if(!chart) continue;
+    const schema=[...s.matchAll(/<script type="application\/ld\+json">(.*?)<\/script>/g)].map(m=>JSON.parse(m[1])).find(o=>o['@type']==='Article');
+    assert.equal(schema.image,'https://myloanmath.com/'+chart[1]);
+    assert.ok(read(chart[1]).includes('<title>'+chart[2]+'</title>'),f);
+  }
+});
