@@ -42,7 +42,7 @@
   </div>
   <div class="row">
     <div class="field"><label for="autoTradeIn" data-help="What the dealer allows for your old vehicle. It works like extra deposit.">Trade-in value</label><input type="text" id="autoTradeIn" value="0" inputmode="decimal"></div>
-    <div class="field"><label for="autoSalesTax" data-help="Sales tax rate on the purchase. In most states this is charged on the price after the trade-in allowance, which is worth confirming locally.">Sales tax rate (%)</label><input type="text" id="autoSalesTax" value="0" inputmode="decimal"></div>
+    <div class="field"><label for="autoSalesTax" data-help="Enter the percentage from your purchase quote. For example, enter 13 or 13% for a 13% rate. The loan interest rate is separate.">Sales tax rate (%)</label><input type="text" id="autoSalesTax" value="0" inputmode="decimal" aria-describedby="autoTaxHint"><small id="autoTaxHint">Enter your local rate, e.g. 13 for 13%. Use 0 for no tax.</small></div>
   </div>
   <div class="row">
     <div class="field"><label for="autoRate" data-help="The interest rate quoted by the lender. Dealer finance often quotes only a monthly payment — our interest rate calculator recovers the rate from one.">Annual interest rate (%)</label><input type="text" id="autoRate" value="6.5" inputmode="decimal"></div>
@@ -58,6 +58,7 @@
     <div class="result-label">Monthly payment</div>
     <div class="result-text" id="autoOutput">-</div>
     <div class="stat-grid" id="autoStats"></div>
+    <p class="note" style="margin:10px 0 0;overflow-wrap:anywhere" id="autoTaxDetail"></p>
   </div>
   <details class="compare-box"><summary>Compare 48, 60 and 72 months</summary>
   <p class="note">Same amount borrowed and rate for all three terms. A lower monthly payment can mean more interest.</p>
@@ -87,17 +88,29 @@
   var scheduleVisible = false;
   var lastResult = null;
 
+  function salesRate(){
+    var raw = el('autoSalesTax').value.trim().replace(/\s*%$/, '').replace(',', '.');
+    if (!/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(raw) || Number(raw) > 100) {
+      throw new Error('Enter a sales tax rate from 0 to 100, such as 13 or 13%. Use 0 for no tax.');
+    }
+    return Number(raw);
+  }
   function quote(){
     function value(id){ return parseNum(el(id).value); }
-    return mod.vehicleLoan({price:value('autoPrice'), down:value('autoDownPayment'),
-      trade:value('autoTradeIn'), taxRate:value('autoSalesTax'), payoff:value('autoOwed'),
+    var taxRate = salesRate();
+    var result = mod.vehicleLoan({price:value('autoPrice'), down:value('autoDownPayment'),
+      trade:value('autoTradeIn'), taxRate:taxRate, payoff:value('autoOwed'),
       fees:value('autoFees'), fullPrice:el('autoFull').checked, rate:value('autoRate'), months:value('autoTermMonths')});
+    result.taxRate = taxRate;
+    result.taxable = Math.max(0, value('autoPrice') - (el('autoFull').checked ? 0 : value('autoTradeIn')));
+    return result;
   }
   window.vehicleQuote = quote;
   function compute(){
     var rate = parseNum(el('autoRate').value), term = parseNum(el('autoTermMonths').value);
     var out = el('autoOutput'), stats = el('autoStats');
     el('autoCompare').textContent = '';
+    el('autoTaxDetail').textContent = '';
     try {
       var q = quote(), r = q.loan, taxAmount = q.tax, amountFinanced = q.principal;
       el('autoCompare').innerHTML = '<table class="schedule-table"><thead><tr><th>Months</th><th>Monthly</th><th>Interest</th></tr></thead><tbody>' +
@@ -105,6 +118,11 @@
           var item = mod.calculateLoan({principal:amountFinanced,annualRatePercent:rate,termMonths:months});
           return '<tr><th scope="row">'+months+'</th><td>'+fmtMoney(item.monthlyPayment)+'</td><td>'+fmtMoney(item.totalInterest)+'</td></tr>';
         }).join('') + '</tbody></table>';
+      var basis = el('autoFull').checked ? 'full vehicle price' : 'price less trade-in';
+      el('autoTaxDetail').textContent = q.taxRate === 0
+        ? 'No sales tax included. The sales tax rate is 0%. Enter your local rate above to include tax.'
+        : q.taxRate + '% × ' + fmtMoney(q.taxable) + ' (' + basis + ') = ' + fmtMoney(q.tax) + ' in sales tax.'
+          + (q.taxable === 0 ? ' The trade-in covers the taxable price.' : '');
       lastResult = { amountFinanced: amountFinanced, taxAmount: taxAmount, r: r };
       out.textContent = fmtMoney(r.monthlyPayment) + ' / month'; out.classList.remove('error');
       stats.innerHTML =
@@ -159,6 +177,13 @@
   ['autoPrice','autoDownPayment','autoTradeIn','autoSalesTax','autoRate','autoTermMonths','autoFees','autoOwed','autoFull'].forEach(function(id){
     el(id).addEventListener('input', compute);
   });
+  // Normalize before copying a link so the shared numeric field restores correctly.
+  function normalizeTax(){
+    try { el('autoSalesTax').value = String(salesRate()); } catch(e) {}
+    compute();
+  }
+  el('autoSalesTax').addEventListener('change',normalizeTax);
+  el('autoShareBtn').addEventListener('click',normalizeTax,true);
   el('autoScheduleBtn').addEventListener('click', function(){
     scheduleVisible = !scheduleVisible;
     el('autoScheduleBtn').textContent = scheduleVisible ? 'Hide yearly breakdown' : 'Show yearly breakdown';
@@ -167,6 +192,7 @@
   el('autoCopyBtn').addEventListener('click', function(){
     if (!lastResult) return;
     var lines = ['Auto Loan Calculator — myloanmath.com', '', 'Vehicle price: ' + el('autoPrice').value, 'Down payment: ' + el('autoDownPayment').value, 'Trade-in: ' + el('autoTradeIn').value, ''];
+    lines.push(el('autoTaxDetail').textContent);
     lines.push('Monthly payment: ' + el('autoOutput').textContent);
     el('autoStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
     copyToClipboard(lines.join('\n'), el('autoCopyBtn'));
@@ -222,14 +248,14 @@ document.addEventListener('click', function(e){
   function v(id){var e=document.getElementById(id); return e?e.value:'';}
   X.attach('csvBtn', 'auto-loan-schedule', function(){
     var price=n('autoPrice'), down=n('autoDownPayment'), trade=n('autoTradeIn'),
-        stax=n('autoSalesTax'), rate=n('autoRate'), months=n('autoTermMonths');
-    if([price,down,trade,stax,rate,months].some(isNaN)) throw new Error('bad input');
+        rate=n('autoRate'), months=n('autoTermMonths');
+    if([price,down,trade,rate,months].some(isNaN)) throw new Error('bad input');
     var financed=window.vehicleQuote().principal;
     var s=F.amortizationScheduleMonthly({principal:financed, annualRatePercent:rate, termMonths:Math.round(months)});
     var rows=[['Payment','Payment amount','Interest','Principal','Remaining balance']];
     s.rows.forEach(function(x){ rows.push([x.month,x.payment,x.interestPortion,x.principalPortion,x.remainingBalance]); });
     return { rows: rows, meta: ['Auto loan schedule - myloanmath.com','Vehicle price: '+price,
-      'Amount financed: '+financed,'Rate: '+rate+'%','Monthly payment: '+s.monthlyPayment,
+      document.getElementById('autoTaxDetail').textContent, 'Amount financed: '+financed,'Rate: '+rate+'%','Monthly payment: '+s.monthlyPayment,
       'Total interest: '+s.totalInterest]};
   });
 })();
