@@ -34,10 +34,12 @@
   .article-body ul{padding-left:20px;}
   .article-meta{font-size:12px;color:var(--ink-soft);margin-bottom:20px;}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How Compound Interest Actually Works", "description": "Why compound interest grows slowly at first and then dramatically later — the mechanics behind it, and why starting early matters more than the amount.", "datePublished": "2026-07-28", "dateModified": "2026-07-28", "author": {"@type": "Person", "name": "Ishmael", "url": "https://myloanmath.com/about.html"}, "publisher": {"@type": "Organization", "name": "MyLoanMath"}, "mainEntityOfPage": "https://myloanmath.com/blog-how-compound-interest-works.html", "image": "https://myloanmath.com/assets/guides/how-compound-interest-works.svg"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "How Compound Interest Actually Works", "description": "Why compound interest grows slowly at first and then dramatically later — the mechanics behind it, and why starting early matters more than the amount.", "datePublished": "2026-07-28", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Ishmael", "url": "https://myloanmath.com/about.html"}, "publisher": {"@type": "Organization", "name": "MyLoanMath"}, "mainEntityOfPage": "https://myloanmath.com/blog-how-compound-interest-works.html", "image": "https://myloanmath.com/assets/guides/how-compound-interest-works.svg"}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://myloanmath.com/blog.html"}, {"@type": "ListItem", "position": 3, "name": "How Compound Interest Works", "item": "https://myloanmath.com/blog-how-compound-interest-works.html"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What is the rule of 72?", "acceptedAnswer": {"@type": "Answer", "text": "Divide 72 by the annual rate for a rough number of years to double your money. At 8% it predicts 9.0 years against an actual 9.01. It drifts at the extremes \u2014 18.0 against 17.67 at 4%, and 6.0 against 6.12 at 12%."}}, {"@type": "Question", "name": "How much do investment fees actually cost?", "acceptedAnswer": {"@type": "Answer", "text": "Far more than they look. Contributing $500 a month for thirty years at 7% gives $609,985.50; at 6% after a one percent fee it gives $502,257.52. The fee costs $107,727.98, nearly eighteen percent of the final balance."}}, {"@type": "Question", "name": "Should I use nominal or real returns when planning?", "acceptedAnswer": {"@type": "Answer", "text": "Real, for planning. If money grows at 7% while prices rise at 3%, the real return is roughly 4%, and that is what determines what the balance will buy."}}]}</script>
+<link rel="stylesheet" href="guide.css?v=299be7e188">
+<script defer src="finance.js?v=f35457de4b"></script><script defer src="guide-models.js?v=f9b64186fb"></script><script defer src="guide-ui.js?v=65c864df96"></script>
 </head>
 <body>
 <a href="#main-heading" class="skip-link">Skip to content</a>
@@ -122,11 +124,22 @@
 <header class="page-head">
   <div class="eyebrow">// myloanmath blog</div>
   <h1 id="main-heading">How Compound Interest Actually Works</h1>
-  <p class="article-meta">By <a href="about.html">Ishmael</a> &middot; Published 2026-07-28</p>
+  <p class="article-meta">By <a href="about.html">Ishmael</a> &middot; Published 2026-07-28 &middot; Updated 2026-12-26</p>
 </header>
 
 <div class="card article-body">
 <figure style="margin:0 0 1.4rem"><img style="width:100%;height:auto;display:block" width="1200" height="600" src="assets/guides/how-compound-interest-works.svg" alt="How interest builds over time. Simple interest $15,000.00, Annual compounding $16,288.95."></figure>
+<section data-guide="grow" data-states="" id="try-it" aria-labelledby="guide-title">
+<h2 id="guide-title">How much comes from growth?</h2>
+<p>Constant monthly compounding with deposits at month end. Excludes inflation, fees and tax. Change the term to compare an earlier start.</p>
+<div class="guide-fields"><label>Starting savings ($)<input data-key="amount" type="number" min="0" max="2000000" value="5000" step="any" required></label><label>Monthly deposit ($)<input data-key="deposit" type="number" min="0" max="2000000" value="250" step="any" required></label><label>Annual return (%)<input data-key="rate" type="number" min="0" max="60" value="5" step="any" required></label><label>Years<input data-key="years" type="number" min="1" max="60" value="20" step="1" required></label></div>
+<noscript>Enable JavaScript for custom results. The worked example remains available on this page.</noscript>
+<output aria-live="polite"></output>
+<div class="guide-results" tabindex="0" role="region" aria-label="Scenario results"></div>
+<button class="action" type="button" disabled>Download comparison (CSV)</button>
+<p><a href="methodology.html#scenarios">How calculations are checked</a> · <a href="contact.html">Report a discrepancy</a></p>
+</section>
+
 
 <p>"Compound interest is the eighth wonder of the world" gets quoted so often it's become background noise — but the actual mechanics behind why it matters are worth understanding directly, because the effect looks almost boring for years before it looks dramatic.</p>
 

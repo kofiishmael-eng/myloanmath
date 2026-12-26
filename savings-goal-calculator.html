@@ -27,6 +27,8 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does it say I don't need to save anything?", "acceptedAnswer": {"@type": "Answer", "text": "This happens when the interest your current savings will earn on its own, by the time your deadline arrives, already meets or exceeds your goal — no additional monthly contribution is needed."}}, {"@type": "Question", "name": "Does this account for interest on my monthly contributions too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — each monthly contribution starts earning its own interest from the month it's added, not just your starting balance. This is the same compounding math used in our compound interest calculator."}}, {"@type": "Question", "name": "What interest rate should I use?", "acceptedAnswer": {"@type": "Answer", "text": "Use the actual rate on the account you're saving in — a high-yield savings account, a CD, or an investment account's expected return."}}, {"@type": "Question", "name": "Why does a longer time horizon change the monthly amount so much?", "acceptedAnswer": {"@type": "Answer", "text": "A longer timeline spreads your goal across more contributions and gives each contribution more time to compound — both push the required monthly amount down."}}]}</script>
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Savings Goal Calculator", "item": "https://myloanmath.com/savings-goal-calculator.html"}]}</script>
+<link rel="stylesheet" href="guide.css?v=299be7e188">
+<script defer src="guide-models.js?v=f9b64186fb"></script><script defer src="guide-ui.js?v=65c864df96"></script>
 </head>
 <body>
 <a href="#main-heading" class="skip-link">Skip to content</a>
@@ -135,6 +137,17 @@
   <p class="note">Assumes interest compounds monthly, and every contribution is made on schedule for the full time period.</p>
 </div>
 
+
+<section data-guide="save" data-states="" id="try-it" aria-labelledby="guide-title">
+<h2 id="guide-title">Plan deposits around your paydays</h2>
+<p>Uses the goal, savings, rate and term above. Adds a second goal and emergency reserve, then adjusts the combined target for inflation. Contributions grow every 12 months from the start of the plan. Weekly and biweekly budgets fund month-end deposits. Amounts are rounded for display.</p>
+<div class="guide-fields"><label>Second goal ($)<input data-key="extra" type="number" min="0" max="2000000" value="0" step="any" required></label><label>Essential spending per month ($)<input data-key="cost" type="number" min="0" max="2000000" value="0" step="any" required></label><label>Emergency fund (months)<input data-key="reserve" type="number" min="0" max="36" value="3" step="1" required></label><label>Annual inflation (%)<input data-key="inflation" type="number" min="0" max="20" value="0" step="any" required></label><label>Annual deposit increase (%)<input data-key="step" type="number" min="0" max="25" value="0" step="any" required></label><label>Initial missed months<input data-key="skip" type="number" min="0" max="719" value="0" step="1" required></label></div>
+<noscript>Enable JavaScript for custom results. The worked example remains available on this page.</noscript>
+<output aria-live="polite"></output>
+<div class="guide-results" tabindex="0" role="region" aria-label="Scenario results"></div>
+<button class="action" type="button" disabled>Download comparison (CSV)</button>
+<p><a href="methodology.html#scenarios">How calculations are checked</a> · <a href="contact.html">Report a discrepancy</a></p>
+</section>
 <div class="card" id="trackingCard">
   <div class="result-label" style="color:var(--accent);">Track your progress</div>
   <div id="trackingSetup">
