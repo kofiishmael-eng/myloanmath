@@ -86,3 +86,26 @@ test('editing values leaves the URL alone and sharing needs confirmation',()=>{
   click();
   assert.equal(copied,'https://myloanmath.com/demo.html?shared=1#scenario=income=75000');
 });
+test('renewal guide and downloadable examples agree with the payment engine',()=>{
+  const guide=read('blog-fixed-vs-floating-interest-rates.html');
+  const rows=read('renewal-comparison.csv').trim().split(/\r?\n/).slice(1);
+  assert.equal(rows.length,6);
+  for(const row of rows){
+    const [balance,...values]=row.split(',').map(Number);
+    for(const rate of [3,4,5,6]){
+      const payment=F.renewalPayment(balance,rate,20,'semiAnnual');
+      assert.equal(values[rate-3],payment);
+      assert.ok(guide.includes('$'+payment.toLocaleString('en-CA',{minimumFractionDigits:2})));
+    }
+    assert.equal(values[4],Number((values[3]-values[1]).toFixed(2)));
+  }
+});
+test('Canadian tax charts reuse the displayed calculation',()=>{
+  for(const name of ['canada-tax-calculator.html','embed/canada-tax-calculator.html']){
+    const s=read(name);
+    assert.equal(s.match(/\.calculateFederalIncomeTaxCRA\(/g).length,1);
+    assert.equal(s.match(/\.calculateCPPEI\(/g).length,1);
+    assert.ok(s.includes("value:cppEiAmount"));
+    assert.ok(s.includes("value:r.netTax"));
+  }
+});
