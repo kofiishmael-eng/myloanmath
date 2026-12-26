@@ -69,3 +69,20 @@ test('no broken page links on sitemap pages and no duplicate ids',()=>{
       assert.ok(fs.existsSync(path.join(root,href)),p+' links to '+href);
   }
 });
+test('editing values leaves the URL alone and sharing needs confirmation',()=>{
+  let click, confirmed=false, copied='';
+  const input={tagName:'INPUT',value:'52000',getAttribute:()=> 'text'};
+  const button={textContent:'Share',addEventListener:(name,fn)=>{click=fn;}};
+  const document={getElementById:id=>id==='btn'?button:input};
+  const location={origin:'https://myloanmath.com',pathname:'/demo.html',search:'',hash:''};
+  const window={location,history:{replaceState:()=>assert.fail('unrequested change')},
+    confirm:()=>confirmed,setTimeout:()=>{},navigator:{clipboard:{writeText:s=>{copied=s;return Promise.resolve();}}}};
+  vm.runInNewContext(read('shareState.js'),{window,document});
+  window.ShareState.init({fields:{income:'income'},buttonId:'btn'});
+  input.value='75000';
+  click();
+  assert.equal(copied,'');
+  confirmed=true;
+  click();
+  assert.equal(copied,'https://myloanmath.com/demo.html?shared=1#scenario=income=75000');
+});

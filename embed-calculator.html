@@ -192,19 +192,19 @@ window.addEventListener('message', function (e) {
   function build(){
     var opt = tool.options[tool.selectedIndex];
     var slug = opt.value, name = opt.getAttribute('data-name');
-    var w = width.value, hgt = (parseInt(height.value,10) || 620);
+    var w = width.value.replace('px',''), hgt = Math.max(250, Math.min(5000, parseInt(height.value,10) || 620));
     var src = 'https://myloanmath.com/embed/' + slug + '.html';
     var snippet =
       '<iframe src="' + src + '" width="' + w + '" height="' + hgt + '" ' +
       'style="border:1px solid #DCD5C0;border-radius:8px;max-width:100%;" ' +
       'title="' + name + '" loading="lazy"></iframe>\n' +
       '<p style="font:12px system-ui,sans-serif;margin:6px 0 0;">' +
-      '<a href="https://myloanmath.com/' + slug + '.html">' + name + '</a> by ' +
-      '<a href="https://myloanmath.com/">MyLoanMath</a></p>';
+      '<a rel="nofollow" href="https://myloanmath.com/' + slug + '.html">' + name + '</a> by ' +
+      '<a rel="nofollow" href="https://myloanmath.com/">MyLoanMath</a></p>';
     code.value = snippet;
     // preview uses a relative path so it works before the site is live
-    prev.innerHTML = '<iframe src="embed/' + slug + '.html" width="100%" height="' + hgt +
-      '" style="border:0;display:block;" title="Preview of ' + name + '" loading="lazy"></iframe>';
+    prev.innerHTML = '<iframe src="embed/' + slug + '.html" width="' + w + '" height="' + hgt +
+      '" style="border:0;display:block;max-width:100%;margin:auto;" title="Preview of ' + name + '" loading="lazy"></iframe>';
   }
 
   // pre-fill the height that suits the chosen tool

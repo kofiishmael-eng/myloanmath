@@ -79,7 +79,7 @@
   function currentParams() {
     var search = window.location.hash.indexOf('#scenario=') === 0
       ? '?' + window.location.hash.slice(10) : window.location.search;
-    if (search && search.length > 1 && window.history.replaceState) {
+    if (search && search.length > 1 && window.history.replaceState && (window.scenarioVisit || window.location.hash.indexOf('#scenario=') === 0 || !window.gtag)) {
       try { window.history.replaceState(null, '', window.location.pathname); } catch (ignore) {}
     }
     var out = {};
@@ -107,7 +107,7 @@
       if (value === '' || value === null || typeof value === 'undefined') return;
       parts.push(encodeURIComponent(param) + '=' + encodeURIComponent(value));
     });
-    return parts.length ? '#scenario=' + parts.join('&') : '';
+    return parts.length ? '?shared=1#scenario=' + parts.join('&') : '';
   }
 
   function shareUrl(fields) {

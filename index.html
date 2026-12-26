@@ -112,12 +112,13 @@
 <div id="continueSection" style="display:none; margin-bottom:24px;">
   <p class="label" style="font-family:var(--font-mono); font-size:11px; color:var(--brass); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; font-weight:700;">Continue where you left off</p>
   <div class="related-list" id="continueList"></div>
+  <button type="button" class="action" id="clearRecent">Clear recent tools</button>
 </div>
 
 <div class="row" style="margin-bottom:8px;">
   <div class="field">
     <label for="siteSearch">Search tools</label>
-    <input type="text" id="siteSearch" placeholder="Try 'mortgage', 'tax', or 'percentage'...">
+    <input type="text" id="siteSearch" autocomplete="off" placeholder="Try 'mortgage', 'tax', or 'percentage'...">
   </div>
 </div>
 <p class="note" id="searchStatus" role="status" style="margin-bottom:20px;"></p>
@@ -252,6 +253,12 @@
 
   // Continue where you left off
   if (window.RecentTools) {
+    el('clearRecent').addEventListener('click',function(){
+      try { localStorage.removeItem('myloanmath_recent_tools'); }
+      catch (err) { this.textContent = 'Clear site data in browser settings'; return; }
+      el('continueList').textContent = '';
+      el('continueSection').style.display = 'none';
+    });
     var recent = window.RecentTools.getRecentTools();
     if (recent.length > 0) {
       var list = el('continueList');

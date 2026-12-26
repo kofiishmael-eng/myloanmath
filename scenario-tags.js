@@ -2,7 +2,7 @@
 // Shared scenarios (including legacy query links) and unknown query fields
 // bypass these services. Never include user-supplied amounts in telemetry.
 (function () {
-  window.scenarioVisit = location.hash.indexOf('#scenario=') === 0 ||
+  window.scenarioVisit = location.search === '?shared=1' || location.hash.indexOf('#scenario=') === 0 ||
     Array.from(new URLSearchParams(location.search).keys()).some(function (key) {
       return !/^(utm_[a-z_]+|gclid|fbclid|msclkid|gbraid|wbraid)$/i.test(key);
     });
