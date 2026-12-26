@@ -31,8 +31,7 @@ test('every sitemap URL exists and is indexable', () => {
 });
 
 test('core calculator pages are indexable full pages, not embed copies', () => {
-  const core = ['index.html', 'mortgage-calculator.html', 'loan-calculator.html', 'canada-mortgage-calculator.html',
-    'tax-calculator.html', 'canada-tax-calculator.html', 'inflation-calculator.html', 'refinance-calculator.html'];
+  const core = ['index.html', ...rootPages.filter(f => f.endsWith('-calculator.html'))];
   for (const f of core) {
     const h = read(f);
     assert.ok(!robots(h).includes('noindex'), `${f} is noindex`);
@@ -44,5 +43,15 @@ test('core calculator pages are indexable full pages, not embed copies', () => {
 test('embed copies stay noindex', () => {
   for (const f of fs.readdirSync(path.join(ROOT, 'embed')).filter(f => f.endsWith('.html'))) {
     assert.ok(robots(read(path.join('embed', f))).includes('noindex'), `embed/${f}`);
+  }
+});
+
+test('sitemap URLs are unique and declare the same canonical URL', () => {
+  assert.equal(new Set(sitemapPages).size, sitemapPages.length);
+  for (const f of sitemapPages) {
+    const expected = 'https://myloanmath.com/' + (f === 'index.html' ? '' : f);
+    const links = read(f).match(/<link\b[^>]*\brel=["']canonical["'][^>]*>/gi) || [];
+    assert.equal(links.length, 1, f);
+    assert.equal(links[0].match(/\bhref=["']([^"']+)/i)?.[1], expected, f);
   }
 });
