@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" role="img"><title>How interest builds over time. Simple interest $15,000.00, Annual compounding $16,288.95.</title>
+<rect width="1200" height="600" rx="22" fill="#f7f5ec"/>
+<g fill="#191f1b" font-family="Arial, sans-serif">
+<text x="70" y="90" font-family="Georgia, serif" font-size="50" font-weight="bold">How interest builds over time</text>
+<text x="70" y="151" font-size="32" fill="#465648">Ten years on $10,000 at 5% with no deposits</text>
+<text x="70" y="256" font-size="38">Simple interest</text><text x="1130" y="256" text-anchor="end" font-size="40" font-weight="bold">$15,000.00</text><rect x="70" y="282" width="1060" height="46" rx="7" fill="#e2e8df"/><rect x="70" y="282" width="976.12" height="46" rx="7" fill="#1f5c43"/><text x="70" y="421" font-size="38">Annual compounding</text><text x="1130" y="421" text-anchor="end" font-size="40" font-weight="bold">$16,288.95</text><rect x="70" y="447" width="1060" height="46" rx="7" fill="#e2e8df"/><rect x="70" y="447" width="1060.0" height="46" rx="7" fill="#946017"/><text x="70" y="563" font-size="29" letter-spacing="3" fill="#1f5c43">MYLOANMATH</text>
+</g></svg>
