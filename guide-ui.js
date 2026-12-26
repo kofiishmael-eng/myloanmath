@@ -35,7 +35,7 @@ function update(){
     table.setAttribute('aria-label',root.querySelector('h2').textContent);
     columns.forEach(label=>cell(head,'th',label).scope='col');
     const max=bar?Math.max(1,...rows.map(row=>row[bar])):1;
-    const interval=Math.ceil(rows.length/10);
+    const interval=rows.length>12?Math.ceil(rows.length/10):1;
     rows.forEach((row,i)=>{
       if(i!==0&&i!==rows.length-1&&(i+1)%interval!==0)return;
       const tr=body.insertRow();
