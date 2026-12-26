@@ -7,7 +7,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
+  gtag('config', 'G-XL6TXYDCLD', {page_location: location.origin + location.pathname, page_referrer: document.referrer.split(/[?#]/)[0]});
 </script>
 
 <meta charset="UTF-8">
@@ -27,7 +27,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
 <link rel="preconnect" href="https://pagead2.googlesyndication.com">
-<link rel="stylesheet" href="style.css?v=e241c9d646">
+<link rel="stylesheet" href="style.css?v=2e0ce52a07">
 <style>
   .source-block{margin-bottom:24px;padding-bottom:24px;border-bottom:1px solid var(--line);}
   .source-block:last-child{border-bottom:none;}
@@ -129,12 +129,12 @@
 
 <div class="card">
 
-<p style="color:var(--ink-soft); font-size:14.5px; line-height:1.7; margin-bottom:24px;">Every calculator on this site is checked against a primary, official source before it goes live — not a secondary blog post or aggregator site. Where we found genuine disagreement between sources during research, or where full coverage isn't there yet, that's disclosed directly below rather than hidden. This page exists so that claim can actually be verified, not just taken on trust.</p>
+<p>Check the year on each tool before comparing estimates. The US and Canadian tax tools include 2026 and 2027 inputs. A source describing one edition applies only to that edition. <a href="accuracy.html">Reproduce selected examples</a>.</p>
 
 <h2 class="category-heading">US Tax</h2>
 
 <div class="source-block">
-  <span class="status-pill status-verified">Fully verified</span>
+  <span class="status-pill status-verified">Source notes</span>
   <h3>Federal income tax</h3>
   <p>Tax year 2026 brackets and standard deductions from IRS Revenue Procedure 2025-32, the same document the IRS itself publishes each year to set the following year's inflation-adjusted figures. Verified against multiple independently published worked examples before use.</p>
   <a class="tool-link" href="https://www.irs.gov/filing/federal-income-tax-rates-and-brackets" target="_blank" rel="noopener" style="font-family:var(--font-mono); font-size:12px; color:var(--accent);">IRS.gov source →</a>
@@ -148,7 +148,7 @@
 </div>
 
 <div class="source-block">
-  <span class="status-pill status-verified">Fully verified</span>
+  <span class="status-pill status-verified">Source notes</span>
   <h3>FICA (Social Security &amp; Medicare)</h3>
   <p>2026 rates, wage base, and Additional Medicare Tax threshold cross-referenced against multiple independent payroll and CPA-published sources before use.</p>
 </div>
@@ -156,27 +156,28 @@
 <h2 class="category-heading">Canada Tax</h2>
 
 <div class="source-block">
-  <span class="status-pill status-verified">Fully verified</span>
+  <span class="status-pill status-verified">Source notes</span>
   <h3>Federal income tax</h3>
-  <p>2026 federal brackets and Basic Personal Amount, including the BPA phase-out range for higher incomes, sourced directly from the Canada Revenue Agency's own published figures.</p>
+  <p>2026 and 2027 federal brackets and Basic Personal Amount, including the BPA phase-out range for higher incomes, sourced directly from the Canada Revenue Agency's own published figures.</p>
   <a class="tool-link" href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/tax-rates-brackets/current-year.html" target="_blank" rel="noopener" style="font-family:var(--font-mono); font-size:12px; color:var(--accent);">Canada.ca source →</a>
 </div>
 
 <div class="source-block">
   <span class="status-pill status-partial">Partially verified</span>
   <h3>Provincial &amp; territorial tax (12 jurisdictions)</h3>
-  <p>12 of Canada's provinces and territories use official 2026 bracket rates published directly by the CRA. Two honest gaps: these figures don't yet include each province's own basic-personal-amount-equivalent credit (meaning real amounts owed are likely somewhat lower, especially at lower incomes), and Ontario and Prince Edward Island's additional provincial surtax isn't included.</p>
+  <p>For 2026 and 2027, the engine uses year-specific provincial brackets and basic personal credits. It also models Ontario surtax, the Ontario tax reduction, the Ontario Health Premium and the British Columbia tax reduction. These are estimates. Personal credits, benefits and payroll adjustments beyond the modeled inputs can change your result.</p>
+  <a href="https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/payroll-deductions-t4127-payroll-deductions-formulas.html">CRA payroll deduction formulas (T4127)</a>
 </div>
 
 <div class="source-block">
-  <span class="status-pill status-verified">Fully verified</span>
+  <span class="status-pill status-verified">Source notes</span>
   <h3>Quebec provincial tax</h3>
   <p>Quebec is administered separately by Revenu Québec on a genuinely different tax base, not just different numbers — it required its own dedicated sourcing. Both the 2026 bracket rates and the $18,952 Basic Personal Amount credit are sourced directly from Revenu Québec's own published rates page and the Quebec Ministry of Finance's official 2026 indexation parameters, cross-checked against the source's own worked example before use. The 2027 bracket thresholds (indexed 3.15%, rates unchanged) and the $19,549 Basic Personal Amount come from Revenu Québec's official &ldquo;Principal Changes for 2027&rdquo; page, and each year's figures are used only for that year. The federal 16.5% Quebec abatement is also correctly applied to the federal estimate when Quebec is selected.</p>
   <a class="tool-link" href="https://www.revenuquebec.ca/en/citizens/income-tax-return/completing-your-income-tax-return/income-tax-rates/" target="_blank" rel="noopener" style="font-family:var(--font-mono); font-size:12px; color:var(--accent);">Revenu Québec source →</a>
 </div>
 
 <div class="source-block">
-  <span class="status-pill status-verified">Fully verified</span>
+  <span class="status-pill status-verified">Source notes</span>
   <h3>CPP &amp; EI</h3>
   <p>2026 contribution rates and maximum pensionable/insurable earnings cross-referenced against multiple independent Canadian payroll sources before use.</p>
 </div>
@@ -201,6 +202,8 @@
 <p>The sales tax tool applies a rate you supply rather than a stored table, because combined US rates vary by exact address within a state and a state-level table would be wrong for most transactions. The inflation tool is rate-based for the same reason: a published price index embeds a choice of index, basket and base year, and the assumption belongs to the reader. The interest rate tool solves the amortization formula numerically by bisection, since that formula cannot be rearranged to isolate the rate; precision is limited by the fact that the payment you enter is rounded to cents.</p>
 <p>The amortization schedule computes each month&rsquo;s interest as the outstanding balance times the monthly rate, rounded to whole cents, with the final payment trimmed to clear the balance exactly &mdash; the method a servicer uses. This differs from the closed-form total (payment times term, less principal) by roughly $4.71 over a 30-year loan, under a cent per payment. Both figures are returned so the difference is visible rather than surprising. The investment tool reports nominal and inflation-adjusted balances together, and the retirement tool inflates spending to the retirement date before drawing down. Neither models variable returns, and the retirement tool excludes Social Security, pensions, and tax on withdrawals, all disclosed on the page itself.</p>
 
+<h3>Car financing</h3>
+<p>The loan starts with vehicle price plus tax, fees and any outstanding trade-in balance, less cash and trade-in credit. The default tax base is price less trade-in. Choose full-price taxation when the quote requires it. Enter fees inclusive of applicable taxes. A cash deposit changes the loan balance only. <a href="auto-loan-calculator.html">Check a quote</a>.</p>
 <h2 class="category-heading">Unit conversion</h2>
 <h3>Where the factors come from</h3>
 <p>Conversion factors are held in a separate module from the financial logic, so a fault in one cannot disable the other. Almost every factor used is a definition rather than a measurement, and therefore exact: the 1959 International Yard and Pound Agreement fixed the inch at exactly 2.54 cm and the pound at exactly 0.45359237 kg, and every other imperial length and weight follows from those two. The US gallon is exactly 3.785411784 litres by its definition as 231 cubic inches; the Imperial gallon is exactly 4.54609 litres under the UK Weights and Measures Act 1985. A nautical mile is exactly 1,852 metres, a hectare exactly 10,000 square metres, a bar exactly 100,000 pascals, and the thermochemical calorie exactly 4.184 joules.</p>
@@ -227,7 +230,7 @@
 <p><strong>Errors are published.</strong> Every correction is recorded on the <a href="changelog.html">Corrections &amp; Changes</a> page, dated, with the size of the error stated in dollars wherever it can be quantified. Approximations are labelled as approximations inside the tool that produces them, so a caveat can never be missed by someone who never scrolled this far.</p>
 
 <h2 class="category-heading">Funding and independence</h2>
-<p>MyLoanMath is free and supported by advertising. No calculation, recommendation, or tool on this site is influenced by that: there are no affiliate links to lenders, banks, insurers or tax preparers anywhere, and no result is shaped by anything commercial. Every tool runs entirely in your browser and nothing you type is transmitted anywhere &mdash; see the <a href="privacy-policy.html">privacy policy</a> for detail. Corrections are welcome and genuinely wanted at <a href="mailto:contact@myloanmath.com">contact@myloanmath.com</a>.</p>
+<p>MyLoanMath is free and supported by advertising. No calculation, recommendation, or tool on this site is influenced by that: there are no affiliate links to lenders, banks, insurers or tax preparers anywhere, and no result is shaped by anything commercial. Every tool runs entirely in your browser and you choose when to share a link &mdash; see the <a href="privacy-policy.html">privacy policy</a> for detail. Corrections are welcome and genuinely wanted at <a href="mailto:contact@myloanmath.com">contact@myloanmath.com</a>.</p>
 
 <h2 class="category-heading">Update schedule</h2>
 <p style="color:var(--ink-soft); font-size:14.5px; line-height:1.7;">Tax figures change annually. The IRS typically publishes the following year's figures in October or November; the CRA follows a similar autumn schedule. We review and update the tax calculators against newly published figures each year once they're officially released, and every tax page shows a "last verified" date so you can see at a glance how current the numbers are.</p>
@@ -246,6 +249,7 @@
 
 </div>
 <footer class="site-footer">
+  <div><a href="accuracy.html">Accuracy checks</a> &middot; <a href="methodology.html">Sources</a> &middot; <a href="contact.html">Report a problem</a></div>
   <div>
     <a href="index.html">Home</a>
     <a href="blog.html">Blog</a>
@@ -257,8 +261,8 @@
     <a href="privacy-policy.html">Privacy Policy</a>
     <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
   </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
+  <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
+  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 </body>
 </html>

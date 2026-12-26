@@ -2,13 +2,8 @@
 <html lang="en">
 <head>
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XL6TXYDCLD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
-</script>
+<meta name="referrer" content="no-referrer">
+<script src="scenario-tags.js?v=527b51619f"></script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,11 +22,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
 <link rel="preconnect" href="https://pagead2.googlesyndication.com">
-<link rel="stylesheet" href="style.css?v=e241c9d646">
+<link rel="stylesheet" href="style.css?v=2e0ce52a07">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Canadian Mortgage Calculator","applicationCategory":"FinanceApplication","operatingSystem":"Any","url":"https://myloanmath.com/canada-mortgage-calculator.html","offers":{"@type":"Offer","price":"0"}}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"How is interest compounded on a Canadian mortgage?","acceptedAnswer":{"@type":"Answer","text":"Fixed-rate mortgages in Canada are quoted with semi-annual compounding, as the Interest Act requirement that the rate be stated \"calculated yearly or half-yearly\" reflects. Many variable-rate mortgages compound monthly instead."}},{"@type":"Question","name":"What is the minimum down payment in Canada?","acceptedAnswer":{"@type":"Answer","text":"5% of the first $500,000 of the purchase price, plus 10% of the portion between $500,000 and $1.5 million. At $1.5 million or more the minimum is 20%."}},{"@type":"Question","name":"How much is CMHC mortgage insurance?","acceptedAnswer":{"@type":"Answer","text":"Between 0.60% and 4.00% of the loan, depending on your loan-to-value ratio. With 5% down (95% loan-to-value) it is 4.00%. Some provinces also charge provincial sales tax on the premium, payable at closing."}},{"@type":"Question","name":"Can I get a 30-year amortization?","acceptedAnswer":{"@type":"Answer","text":"With 20% or more down, your lender sets the maximum. With less than 20% down, the maximum is 30 years if you are a first-time buyer or buying a new build, and 25 years otherwise."}}]}</script>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
+
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":"https://myloanmath.com/"},{"@type":"ListItem","position":2,"name":"Financial Calculators","item":"https://myloanmath.com/financial-calculators.html"},{"@type":"ListItem","position":3,"name":"Mortgage Calculator (Canada)","item":"https://myloanmath.com/canada-mortgage-calculator.html"}]}</script>
 </head>
 <body>
@@ -168,13 +163,18 @@
     <p class="note" id="caNote"></p>
   </div>
   <div id="toolChart"></div>
-  <div class="actions"><button class="action" id="caScheduleBtn" type="button">Show year-by-year schedule</button><button class="action" id="caShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <details class="compare-box"><summary>What could my payment be at renewal?</summary>
+<p class="note">Compare monthly payments after five years using your projected balance, original amortization less five years, and the selected compounding method. These are hypothetical rates. Accelerated payments before renewal reduce the balance. All scenarios switch to monthly payments at renewal.</p>
+<div id="renewalResults"></div>
+<p><a href="https://www.canada.ca/en/financial-consumer-agency/services/mortgages/renew-mortgage.html">Read the Canadian mortgage renewal guide</a></p></details>
+<div class="actions"><button class="action" id="caScheduleBtn" type="button">Show year-by-year schedule</button><button class="action" id="caShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
   <div class="schedule-wrap" id="caScheduleWrap" style="display:none;"><table class="schedule-table" id="caScheduleTable"></table></div>
   <p class="note">Principal and interest only. Property tax, home insurance, condo fees and closing costs (including land transfer tax) are not included. Where it applies, provincial sales tax on the CMHC premium is paid at closing and cannot be added to the mortgage. Your lender's figures are final; this is an estimate, not financial advice.</p>
 </div>
 
 <div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
 
+<aside class="next-tools"><p>Could you still afford this payment if income changed? Try the <a href="canada-mortgage-affordability-calculator.html">Canadian affordability test</a> with one income, then <a href="blog-fixed-vs-floating-interest-rates.html">compare fixed and variable costs</a>.</p></aside>
 <section class="content">
   <h2>Why a Canadian mortgage payment is different</h2>
   <p>Most online mortgage calculators are built for the United States, where the quoted rate is divided by twelve and compounded every month. Canadian fixed-rate mortgages work differently. The federal <a href="https://laws-lois.justice.gc.ca/eng/acts/i-15/page-1.html" target="_blank" rel="noopener">Interest Act</a> requires a blended-payment mortgage to state its rate &ldquo;calculated yearly or half-yearly, not in advance,&rdquo; and Canadian lenders quote fixed rates compounded semi-annually. The monthly rate is therefore (1 + rate&nbsp;&divide;&nbsp;2)<sup>1/6</sup>&nbsp;&minus;&nbsp;1, slightly lower than rate&nbsp;&divide;&nbsp;12.</p>
@@ -225,6 +225,7 @@
 </div>
 </div>
 <footer class="site-footer">
+  <div><a href="accuracy.html">Accuracy checks</a> &middot; <a href="methodology.html">Sources</a> &middot; <a href="contact.html">Report a problem</a></div>
   <div>
     <a href="index.html">Home</a>
     <a href="blog.html">Blog</a>
@@ -236,14 +237,14 @@
     <a href="privacy-policy.html">Privacy Policy</a>
     <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
   </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
+  <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
+  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
-<script src="finance.js?v=c046db255c"></script>
+<script src="finance.js?v=f35457de4b"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
-<script src="usage.js?v=f36415dd07"></script>
-<script src="shareState.js?v=53f31711da"></script>
+<script src="usage.js?v=cbc758eb9d"></script>
+<script src="shareState.js?v=07248ec14b"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("canada-mortgage-calculator.html", "Mortgage Calculator (Canada)");</script>
 <script>
@@ -267,6 +268,16 @@
         firstTimeOrNewBuild: el('caFirstTime').checked
       });
       last = r;
+      var fifth = r.years[4], remaining = Number(el('caAmort').value) - 5;
+      var renewal = el('renewalResults');
+      if (fifth && fifth.balance > 0 && remaining > 0) {
+        var rates = [Math.max(0,rate-1),rate,rate+1,rate+2];
+        renewal.innerHTML = '<p>Balance after year five <strong>'+money(fifth.balance)+'</strong></p>' +
+          '<table class="schedule-table"><thead><tr><th>New rate</th><th>Monthly payment</th></tr></thead><tbody>'+
+          rates.filter(function(v,i){return rates.indexOf(v)===i;}).map(function(v){
+            return '<tr><th scope="row">'+v.toFixed(2)+'%</th><td>'+money(mod.renewalPayment(fifth.balance,v,remaining,el('caComp').value))+'</td></tr>';
+          }).join('')+'</tbody></table>';
+      } else renewal.textContent = 'No scheduled balance to renew after five years.';
       el('caPayLabel').textContent = r.frequencyLabel + ' payment';
       out.textContent = money(r.payment); out.classList.remove('error');
       var yrs = Math.floor(r.payoffYears), mos = Math.round((r.payoffYears - yrs) * 12);
@@ -278,11 +289,11 @@
         '<div class="stat"><div class="stat-label">Paid off in</div><div class="stat-value">' + yrs + ' yr' + (mos ? ' ' + mos + ' mo' : '') + '</div></div>' +
         '<div class="stat"><div class="stat-label">Down payment</div><div class="stat-value">' + r.downPaymentPercent + '%</div></div>';
       note.textContent = r.insured
-        ? 'With ' + r.downPaymentPercent + '% down the mortgage must be insured. The premium is added to the mortgage. Minimum down payment on this price: ' + money(r.minimumDownPayment) + '. Quebec, Ontario and Saskatchewan (per CMHC) or Ontario, Manitoba and Quebec (per FCAC) charge provincial sales tax on the premium, paid at closing.'
+        ? 'With ' + r.downPaymentPercent + '% down the mortgage must be insured. The premium is added to the mortgage. Minimum down payment on this price: ' + money(r.minimumDownPayment) + '. Check local taxes on the premium separately when estimating closing costs.'
         : 'With 20% or more down, no mortgage default insurance is required. Minimum down payment on this price: ' + money(r.minimumDownPayment) + '.';
       if (scheduleVisible) renderSchedule(r.years);
     } catch(e) {
-      last = null;
+      last = null; el('renewalResults').textContent = '';
       out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; note.textContent='';
       el('caScheduleWrap').style.display='none'; scheduleVisible=false;
     }

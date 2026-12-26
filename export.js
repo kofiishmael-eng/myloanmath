@@ -76,6 +76,7 @@
         var data = getRows();
         if (!data || !data.rows || !data.rows.length) throw new Error('nothing to export');
         download(filename, data.rows, data.meta);
+        if (window.toolEvent) window.toolEvent('calculator_export');
         btn.textContent = 'Downloaded';
       } catch (e) {
         btn.textContent = 'Nothing to export';

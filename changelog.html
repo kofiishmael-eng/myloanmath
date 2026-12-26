@@ -7,7 +7,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
+  gtag('config', 'G-XL6TXYDCLD', {page_location: location.origin + location.pathname, page_referrer: document.referrer.split(/[?#]/)[0]});
 </script>
 
 <meta charset="UTF-8">
@@ -27,7 +27,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=e241c9d646">
+<link rel="stylesheet" href="style.css?v=2e0ce52a07">
 <style>
   .log-date{
     font-family:var(--font-mono); font-size:12px; font-weight:700; letter-spacing:0.1em;
@@ -148,6 +148,10 @@
     if you'd like.
   </p>
 
+<div class="log-date">2026-12-25</div>
+<div class="log-item log-correction"><span class="log-tag tag-correction">Correction</span>
+<div class="log-title">Vehicle sales tax and scenario privacy</div>
+<p class="log-detail">The payment display previously subtracted cash down from the taxable vehicle price. At 10% tax with $3,000 cash down this could understate borrowing by $300. The display and CSV now use one formula. Scenario links are created on request and no longer update the address bar as you type. See <a href="accuracy.html">worked checks</a>.</p></div>
 <div class="log-date">2026-12-16 <span class="log-count">1 change, 2 corrections</span></div>
 <div class="log-item log-correction">
   <span class="log-tag tag-correction">Correction</span>
@@ -449,7 +453,7 @@
 <p>Calculation logic is checked by recomputing an example by hand and comparing it against the code, not by reading the code and judging it correct. Changes are then tested through the rendered page itself, and every other calculator is re-run afterwards to catch anything the change broke elsewhere. The <a href="methodology.html">Methodology &amp; Sources</a> page lists the specific source behind each calculator, including what is still incomplete.</p>
 
 <h2>How this site is funded</h2>
-<p>MyLoanMath is free and supported by advertising. Ads never influence a calculation, a recommendation, or which tools exist &mdash; there are no affiliate links to lenders, banks, or tax preparers anywhere on this site, and no calculator result is shaped by anything commercial. Every tool runs entirely in your browser, and nothing you type is transmitted anywhere. See the <a href="privacy-policy.html">privacy policy</a> for what is and isn't collected.</p>
+<p>MyLoanMath is free and supported by advertising. Ads never influence a calculation, a recommendation, or which tools exist &mdash; there are no affiliate links to lenders, banks, or tax preparers anywhere on this site, and no calculator result is shaped by anything commercial. Every tool runs entirely in your browser, and you choose when to share a link. See the <a href="privacy-policy.html">privacy policy</a> for what is and isn't collected.</p>
 </section>
 
 <div class="related">
@@ -463,6 +467,7 @@
 
 </div>
 <footer class="site-footer">
+  <div><a href="accuracy.html">Accuracy checks</a> &middot; <a href="methodology.html">Sources</a> &middot; <a href="contact.html">Report a problem</a></div>
   <div>
     <a href="index.html">Home</a>
     <a href="blog.html">Blog</a>
@@ -474,8 +479,8 @@
     <a href="privacy-policy.html">Privacy Policy</a>
     <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
   </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
+  <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
+  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 </body>
 </html>

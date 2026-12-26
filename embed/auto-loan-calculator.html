@@ -14,7 +14,7 @@
 <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
 <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
 
-<link rel="stylesheet" href="../style.css?v=e241c9d646">
+<link rel="stylesheet" href="../style.css?v=2e0ce52a07">
 
 <style>
   /* Embed chrome: strip the page down to the tool itself. */
@@ -48,12 +48,21 @@
     <div class="field"><label for="autoRate" data-help="The interest rate quoted by the lender. Dealer finance often quotes only a monthly payment — our interest rate calculator recovers the rate from one.">Annual interest rate (%)</label><input type="text" id="autoRate" value="6.5" inputmode="decimal"></div>
     <div class="field"><label for="autoTermMonths" data-help="Loan length in months. 72 and 84 month terms lower the payment but often leave you owing more than the vehicle is worth for years.">Loan term (months)</label><input type="text" id="autoTermMonths" value="60" inputmode="decimal"></div>
   </div>
-  <div class="result" aria-live="polite" aria-atomic="true">
+  <div class="row">
+    <div class="field"><label for="autoOwed">Balance still owed on trade-in</label><input type="text" id="autoOwed" inputmode="decimal" value="0"></div>
+    <div class="field"><label for="autoFees">Financed fees, including any fee taxes</label><input type="text" id="autoFees" inputmode="decimal" value="0"></div>
+  </div>
+  <label class="opt"><input type="checkbox" id="autoFull"> Tax the full price before trade-in credit</label>
+  <p class="note">By default, tax applies to price less trade-in, before cash down. Check your dealer quote for the correct tax base. Outstanding trade-in debt is rolled into this loan.</p>
+<div class="result" aria-live="polite" aria-atomic="true">
     <div class="result-label">Monthly payment</div>
     <div class="result-text" id="autoOutput">-</div>
     <div class="stat-grid" id="autoStats"></div>
   </div>
-  <div class="actions"><button class="action" id="autoScheduleBtn" type="button">Show yearly breakdown</button><button class="action" id="autoCopyBtn" type="button">Copy result</button><button class="action" id="autoShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button><button class="action" id="csvBtn" type="button">Download CSV</button></div>
+  <details class="compare-box"><summary>Compare 48, 60 and 72 months</summary>
+  <p class="note">Same amount borrowed and rate for all three terms. A lower monthly payment can mean more interest.</p>
+  <div id="autoCompare"></div></details>
+<div class="actions"><button class="action" id="autoScheduleBtn" type="button">Show yearly breakdown</button><button class="action" id="autoCopyBtn" type="button">Copy result</button><button class="action" id="autoShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button><button class="action" id="csvBtn" type="button">Download CSV</button></div>
   <div id="autoScheduleChart" style="display:none; margin-bottom:16px;"></div>
   <div class="schedule-wrap" id="autoScheduleWrap" style="display:none;"><table class="schedule-table" id="autoScheduleTable"></table></div>
   <p class="note">Uses the same standard amortization formula as our <a href="../loan-calculator.html">general loan calculator</a>. Sales tax, if entered, is added to the amount financed — most buyers roll vehicle tax into the loan rather than paying it separately. Trade-in value reduces the amount financed directly.</p>
@@ -62,10 +71,10 @@
 </div>
 
 <script src="../numberToWords.js?v=a2080f3262"></script>
-<script src="../finance.js?v=c046db255c"></script>
-<script src="../export.js?v=77af0452b1"></script>
+<script src="../finance.js?v=f35457de4b"></script>
+<script src="../export.js?v=289f998d0c"></script>
 <script src="../recentTools.js?v=6570ab093f"></script>
-<script src="../shareState.js?v=53f31711da"></script>
+<script src="../shareState.js?v=07248ec14b"></script>
 <script src="../tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("auto-loan-calculator.html", "Auto Loan Calculator");</script>
 <script>
@@ -78,29 +87,31 @@
   var scheduleVisible = false;
   var lastResult = null;
 
+  function quote(){
+    function value(id){ return parseNum(el(id).value); }
+    return mod.vehicleLoan({price:value('autoPrice'), down:value('autoDownPayment'),
+      trade:value('autoTradeIn'), taxRate:value('autoSalesTax'), payoff:value('autoOwed'),
+      fees:value('autoFees'), fullPrice:el('autoFull').checked, rate:value('autoRate'), months:value('autoTermMonths')});
+  }
+  window.vehicleQuote = quote;
   function compute(){
-    var price = parseNum(el('autoPrice').value);
-    var down = parseNum(el('autoDownPayment').value);
-    var tradeIn = parseNum(el('autoTradeIn').value);
-    var taxRate = parseNum(el('autoSalesTax').value);
-    var rate = parseNum(el('autoRate').value);
-    var term = parseNum(el('autoTermMonths').value);
-    var out = el('autoOutput'); var stats = el('autoStats');
+    var rate = parseNum(el('autoRate').value), term = parseNum(el('autoTermMonths').value);
+    var out = el('autoOutput'), stats = el('autoStats');
+    el('autoCompare').textContent = '';
     try {
-      if ([price, down, tradeIn, taxRate, rate, term].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
-      if (down < 0 || tradeIn < 0) throw new Error('Down payment and trade-in cannot be negative.');
-      var preTaxAmount = Math.max(0, price - down - tradeIn);
-      var taxAmount = preTaxAmount * (taxRate / 100);
-      var amountFinanced = preTaxAmount + taxAmount;
-      if (amountFinanced <= 0) throw new Error('Amount financed must be greater than zero — check your down payment and trade-in values.');
-      var r = mod.calculateLoan({ principal: amountFinanced, annualRatePercent: rate, termMonths: term });
+      var q = quote(), r = q.loan, taxAmount = q.tax, amountFinanced = q.principal;
+      el('autoCompare').innerHTML = '<table class="schedule-table"><thead><tr><th>Months</th><th>Monthly</th><th>Interest</th></tr></thead><tbody>' +
+        [48,60,72].map(function(months){
+          var item = mod.calculateLoan({principal:amountFinanced,annualRatePercent:rate,termMonths:months});
+          return '<tr><th scope="row">'+months+'</th><td>'+fmtMoney(item.monthlyPayment)+'</td><td>'+fmtMoney(item.totalInterest)+'</td></tr>';
+        }).join('') + '</tbody></table>';
       lastResult = { amountFinanced: amountFinanced, taxAmount: taxAmount, r: r };
       out.textContent = fmtMoney(r.monthlyPayment) + ' / month'; out.classList.remove('error');
       stats.innerHTML =
         '<div class="stat"><div class="stat-label">Amount financed</div><div class="stat-value">' + fmtMoney(amountFinanced) + '</div></div>' +
         '<div class="stat"><div class="stat-label">Sales tax added</div><div class="stat-value">' + fmtMoney(taxAmount) + '</div></div>' +
         '<div class="stat"><div class="stat-label">Total interest</div><div class="stat-value">' + fmtMoney(r.totalInterest) + '</div></div>' +
-        '<div class="stat"><div class="stat-label">Total cost</div><div class="stat-value">' + fmtMoney(r.totalPayment) + '</div></div>';
+        '<div class="stat"><div class="stat-label">Total loan payments</div><div class="stat-value">' + fmtMoney(r.totalPayment) + '</div></div>';
       if (scheduleVisible) { renderSchedule(amountFinanced, rate, term); }
       else { el('autoScheduleWrap').style.display='none'; if (el('autoScheduleChart')) el('autoScheduleChart').style.display='none'; }
     } catch(e) {
@@ -145,7 +156,7 @@
     container.innerHTML = '<div class="result-label" style="margin-bottom:8px;">Remaining balance by year</div>' + svg;
     container.style.display = 'block';
   }
-  ['autoPrice','autoDownPayment','autoTradeIn','autoSalesTax','autoRate','autoTermMonths'].forEach(function(id){
+  ['autoPrice','autoDownPayment','autoTradeIn','autoSalesTax','autoRate','autoTermMonths','autoFees','autoOwed','autoFull'].forEach(function(id){
     el(id).addEventListener('input', compute);
   });
   el('autoScheduleBtn').addEventListener('click', function(){
@@ -189,7 +200,7 @@ if (window.ShareState) ShareState.init({
     'trade': 'autoTradeIn',
     'salestax': 'autoSalesTax',
     'rate': 'autoRate',
-    'months': 'autoTermMonths'
+    'months': 'autoTermMonths', 'fees':'autoFees', 'payoff':'autoOwed', 'full':'autoFull'
   }
 });
 </script>
@@ -213,8 +224,7 @@ document.addEventListener('click', function(e){
     var price=n('autoPrice'), down=n('autoDownPayment'), trade=n('autoTradeIn'),
         stax=n('autoSalesTax'), rate=n('autoRate'), months=n('autoTermMonths');
     if([price,down,trade,stax,rate,months].some(isNaN)) throw new Error('bad input');
-    var taxable=Math.max(0, price-trade);
-    var financed=Math.max(0, price + taxable*stax/100 - down - trade);
+    var financed=window.vehicleQuote().principal;
     var s=F.amortizationScheduleMonthly({principal:financed, annualRatePercent:rate, termMonths:Math.round(months)});
     var rows=[['Payment','Payment amount','Interest','Principal','Remaining balance']];
     s.rows.forEach(function(x){ rows.push([x.month,x.payment,x.interestPortion,x.principalPortion,x.remainingBalance]); });

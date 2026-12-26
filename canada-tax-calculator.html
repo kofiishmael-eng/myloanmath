@@ -2,13 +2,8 @@
 <html lang="en">
 <head>
 <!-- Google tag (gtag.js) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XL6TXYDCLD"></script>
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
-  gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
-</script>
+<meta name="referrer" content="no-referrer">
+<script src="scenario-tags.js?v=527b51619f"></script>
 
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -27,11 +22,11 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://myloanmath.com/assets/og-image.png">
 <link rel="preconnect" href="https://pagead2.googlesyndication.com">
-<link rel="stylesheet" href="style.css?v=e241c9d646">
+<link rel="stylesheet" href="style.css?v=2e0ce52a07">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Canada Federal Income Tax Calculator (CRA)", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why is the Basic Personal Amount a credit and not a deduction?", "acceptedAnswer": {"@type": "Answer", "text": "That's how the CRA structures it \u2014 the BPA is multiplied by the lowest federal tax rate (14%) to produce a credit amount, which is then subtracted directly from your tax bill, rather than being subtracted from your income before tax is calculated."}}, {"@type": "Question", "name": "Does this include provincial tax?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, for all 13 provinces and territories. The 12 outside Quebec use the Canada Revenue Agency's official 2026 and 2027 rates, including each one's basic personal amount credit, the Ontario surtax, Ontario Health Premium and the Ontario and BC tax reductions. Quebec uses Revenu Qu\u00e9bec's official figures for the selected year, including its own Basic Personal Amount credit."}}, {"@type": "Question", "name": "Why did my Basic Personal Amount show as less than $16,452?", "acceptedAnswer": {"@type": "Answer", "text": "The BPA phases out for higher earners \u2014 between $181,440 and $258,482 of taxable income, it gradually shrinks from $16,452 down to a minimum of $14,829. Above $258,482, the minimum amount applies."}}, {"@type": "Question", "name": "What income counts toward the tax brackets?", "acceptedAnswer": {"@type": "Answer", "text": "Taxable income \u2014 your gross income minus any deductions you're claiming, such as RRSP contributions. Enter those in the \"additional deductions\" field."}}]}</script>
 
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
+
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Tax Calculator (Canada - CRA)", "item": "https://myloanmath.com/canada-tax-calculator.html"}]}</script>
 </head>
 <body>
@@ -187,7 +182,8 @@
   <div id="toolChart"></div>
 
 
-  <div class="actions"><button class="action" id="craBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="craCopyBtn" type="button">Copy result</button><button class="action" id="craShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
+  <details class="compare-box"><summary>Compare your pay schedule</summary><p class="note">These are averages of the annual estimate under your selected tax and payroll settings. Actual deductions can vary during the year.</p><div id="payPeriods"></div></details>
+<div class="actions"><button class="action" id="craBreakdownBtn" type="button">Show bracket-by-bracket breakdown</button><button class="action" id="craCopyBtn" type="button">Copy result</button><button class="action" id="craShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
   <div class="schedule-wrap" id="craBreakdownWrap" style="display:none;"><table class="schedule-table" id="craBreakdownTable"></table></div>
   <p class="note" id="craPhaseOutNote"></p>
   <p class="note">Federal and provincial tax use official Canada Revenue Agency figures for the year shown, including each province&rsquo;s basic personal amount credit, the Ontario surtax, Ontario Health Premium and Ontario and BC tax reductions. Quebec uses Revenu Qu&eacute;bec&rsquo;s official figures for the selected year. Credits other than the basic personal amount (CPP/EI contributions, age, spouse, dependants) are not included, so your actual tax may be slightly lower. CPP and EI deductions are included only when you tick that option. This is an estimate, not tax advice; for filing, use CRA figures or a tax professional.</p>
@@ -197,6 +193,7 @@
 <div class="ad-slot"><!-- AD SLOT: below the tool. Once approved, paste your AdSense ad unit code here. --></div>
 
 
+<aside class="next-tools"><p>What would a contribution change? Compare the <a href="rrsp-calculator.html">estimated tax savings from an RRSP</a> with the <a href="tfsa-vs-rrsp-calculator.html">after-tax value of a TFSA</a>. Use the same province and tax year.</p></aside>
 <section class="content">
   <h2>How Canadian federal tax actually works: credit, not deduction</h2>
   <p>Canada's federal tax system works differently from the US system in one important way: the Basic Personal Amount (BPA) — $16,452 for 2026 and $16,879 for 2027 — is applied as a non-refundable <strong>tax credit</strong>, not a deduction from income. That distinction matters. A deduction reduces the income that gets taxed in the first place. A credit is calculated separately (BPA × the lowest tax rate, 14%) and then subtracted directly from the tax you'd otherwise owe. The practical result: anyone earning $16,452 or less in 2026 ($16,879 in 2027) owes no federal income tax at all, since the credit exactly cancels out the tax on that amount.</p>
@@ -243,6 +240,7 @@
 </div>
 </div>
 <footer class="site-footer">
+  <div><a href="accuracy.html">Accuracy checks</a> &middot; <a href="methodology.html">Sources</a> &middot; <a href="contact.html">Report a problem</a></div>
   <div>
     <a href="index.html">Home</a>
     <a href="blog.html">Blog</a>
@@ -254,15 +252,15 @@
     <a href="privacy-policy.html">Privacy Policy</a>
     <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
   </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
+  <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
+  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="numberToWords.js?v=a2080f3262"></script>
-<script src="finance.js?v=c046db255c"></script>
+<script src="finance.js?v=f35457de4b"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
-<script src="usage.js?v=f36415dd07"></script>
-<script src="shareState.js?v=53f31711da"></script>
+<script src="usage.js?v=cbc758eb9d"></script>
+<script src="shareState.js?v=07248ec14b"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("canada-tax-calculator.html", "Tax Calculator (Canada - CRA)");</script>
 
@@ -364,6 +362,10 @@
       var periodsPerYear = parseInt(el('craPayFrequency').value, 10);
       var periodLabel = periodsPerYear === 52 ? 'weekly' : (periodsPerYear === 26 ? 'biweekly' : 'monthly');
       var netPerPeriod = netAnnual / periodsPerYear;
+      el('payPeriods').innerHTML = '<table><thead><tr><th>Frequency</th><th>Average net pay</th></tr></thead><tbody>' +
+        [['Weekly',52],['Every two weeks',26],['Twice a month',24],['Monthly',12]].map(function(item){
+          return '<tr><th scope="row">'+item[0]+'</th><td>'+fmtMoney(netAnnual/item[1])+'</td></tr>';
+        }).join('')+'</tbody></table>';
       el('netAnnualLabel').textContent = (includeCPPEI && cppEiAmount > 0) ? 'Net paycheque income — full year' : 'Net income — full year';
       el('netAnnualOutput').textContent = fmtMoney(netAnnual);
       el('netAnnualOutput').classList.remove('error');
@@ -378,7 +380,7 @@
       el('craBreakdownWrap').style.display='none'; breakdownVisible=false;
       el('provinceResultBox').style.display='none'; el('combinedResultBox').style.display='none';
       el('cppEiResultBox').style.display='none';
-      el('netAnnualOutput').textContent = '—';
+      el('payPeriods').textContent=''; el('netAnnualOutput').textContent = '—';
       el('netPayOutput').textContent = '—'; el('netPayNote').textContent = '';
     }
   }

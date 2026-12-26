@@ -7,7 +7,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
+  gtag('config', 'G-XL6TXYDCLD', {page_location: location.origin + location.pathname, page_referrer: document.referrer.split(/[?#]/)[0]});
 </script>
 
 <meta charset="UTF-8">
@@ -27,8 +27,8 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=e241c9d646">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Are these financial calculators free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every calculator on this site is free, requires no account, and runs entirely in your browser \u2014 nothing you enter is transmitted anywhere."}}, {"@type": "Question", "name": "Which calculator should I use for a mortgage?", "acceptedAnswer": {"@type": "Answer", "text": "Use the mortgage calculator for the monthly cost of a specific house, the rent vs. buy calculator if you are still deciding whether to buy at all, and the refinance calculator if you already have a mortgage and are considering replacing it."}}, {"@type": "Question", "name": "How current are the tax figures?", "acceptedAnswer": {"@type": "Answer", "text": "The tax calculators use 2026 federal and state or provincial figures, verified against IRS, CRA and individual state revenue authority sources. The methodology page lists the source behind each figure and the corrections log records every change."}}]}</script>
+<link rel="stylesheet" href="style.css?v=2e0ce52a07">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Are these financial calculators free?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Every calculator on this site is free, requires no account, and runs entirely in your browser \u2014 you control whether to share a scenario."}}, {"@type": "Question", "name": "Which calculator should I use for a mortgage?", "acceptedAnswer": {"@type": "Answer", "text": "Use the mortgage calculator for the monthly cost of a specific house, the rent vs. buy calculator if you are still deciding whether to buy at all, and the refinance calculator if you already have a mortgage and are considering replacing it."}}, {"@type": "Question", "name": "How current are the tax figures?", "acceptedAnswer": {"@type": "Answer", "text": "The tax calculators use 2026 federal and state or provincial figures, verified against IRS, CRA and individual state revenue authority sources. The methodology page lists the source behind each figure and the corrections log records every change."}}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}]}</script>
 </head>
@@ -252,14 +252,14 @@
 <h2>Why another set of financial calculators</h2>
 <p>There is no shortage of places to get a monthly payment. What is harder to find is a calculator that tells you where its number came from, admits when a figure is an approximation, and publishes its mistakes. That is the gap these tools are built for.</p>
 <p>Every figure is verified against a primary source before publication &mdash; IRS publications and Revenue Procedures, CRA guidance, and each state or province's own revenue authority. Where a calculation is an approximation, the calculator says so in its own result rather than in fine print. The <a href="methodology.html">methodology page</a> names the source behind each tool including what is still incomplete, and the <a href="changelog.html">corrections log</a> records every error found so far, dated, with the size of the mistake in dollars.</p>
-<p>Everything runs in your browser. Salary figures, loan balances and debt amounts never leave your device, because the site is static files with no server to send them to.</p>
+<p>Calculations run locally. Read about <a href="privacy-policy.html">scenario links, storage and analytics</a>.</p>
 
 <h2>Which one do you need?</h2>
 <p>If you are <strong>considering a loan</strong>, start with the loan calculator for the payment and the loan comparison tool if you have more than one offer. If you <strong>already have debt</strong>, the debt payoff calculator tells you how long it takes at your current payment, and the extra payment calculator shows what accelerating it is worth. If you are <strong>looking at a house</strong>, rent vs. buy comes before the mortgage calculator &mdash; deciding whether to buy is the larger question. If you <strong>already have a mortgage</strong> and rates have moved, the refinance calculator reports break-even alongside lifetime cost, because those two frequently disagree.</p>
 <p>For anything income-related, the salary calculator gives take-home pay by pay period while the tax calculators break down the liability itself. Still unsure? The <a href="which-calculator-do-i-need.html">which calculator do I need</a> page walks through it by situation.</p>
 
 <h2>Frequently asked questions</h2>
-<div class="faq-item"><h3>Are these financial calculators free?</h3><p>Yes. Every calculator here is free, requires no account, and runs entirely in your browser &mdash; nothing you enter is transmitted anywhere.</p></div>
+<div class="faq-item"><h3>Are these financial calculators free?</h3><p>Yes. Every calculator here is free, requires no account, and runs entirely in your browser &mdash; you control whether to share a scenario.</p></div>
 <div class="faq-item"><h3>Which calculator should I use for a mortgage?</h3><p>The mortgage calculator for the monthly cost of a specific house, rent vs. buy if you are still deciding whether to buy at all, and the refinance calculator if you already have a mortgage and are weighing replacing it.</p></div>
 <div class="faq-item"><h3>How current are the tax figures?</h3><p>They use 2026 federal and state or provincial figures, verified against IRS, CRA and individual state revenue authority sources. The methodology page lists what backs each figure; the corrections log records every change.</p></div>
 </section>
@@ -276,6 +276,7 @@
 
 </div>
 <footer class="site-footer">
+  <div><a href="accuracy.html">Accuracy checks</a> &middot; <a href="methodology.html">Sources</a> &middot; <a href="contact.html">Report a problem</a></div>
   <div>
     <a href="index.html">Home</a>
     <a href="blog.html">Blog</a>
@@ -287,8 +288,8 @@
     <a href="privacy-policy.html">Privacy Policy</a>
     <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
   </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
+  <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
+  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="recentTools.js?v=6570ab093f"></script>
 </body>

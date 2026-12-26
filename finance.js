@@ -3023,7 +3023,28 @@ function calculateMortgageDetailed(input) {
 
 // ---------------------------------------------------------------------
 
-const FinanceTools = { calculateCanadianMortgage, calculateCanadianAffordability, CANADA_STRESS_TEST, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateChildTaxCredit, CHILD_TAX_CREDIT_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
+// Cash down changes borrowing, not the vehicle tax base. Fees supplied after tax.
+function vehicleLoan({price, down, trade, payoff, fees, taxRate, fullPrice, rate, months}) {
+  if (![price,down,trade,payoff,fees,taxRate,rate].every(x => Number.isFinite(x) && x >= 0)
+      || !Number.isInteger(months) || months < 1 || months > 1200 || !price || rate > 100 || taxRate > 100) {
+    throw new Error('Check price, nonnegative amounts, rates (0–100%) and whole months (1–1200).');
+  }
+  const tax = round2(Math.max(0, price - (fullPrice ? 0 : trade)) * taxRate / 100);
+  const principal = round2(price + tax + payoff + fees - trade - down);
+  if (!Number.isFinite(principal) || principal <= 0) throw new Error('No positive balance to finance. Check cash and trade-in amounts.');
+  const loan = calculateLoan({principal, annualRatePercent: rate, termMonths: months});
+  if (!Number.isFinite(loan.totalPayment)) throw new Error('Check the amount and interest rate.');
+  return {tax, principal, loan};
+}
+
+function renewalPayment(balance, annualRatePercent, remainingYears, compounding) {
+  if (!(remainingYears > 0 && balance > 0 && annualRatePercent >= 0)) throw new Error('Check renewal assumptions.');
+  const monthly = canadaPeriodicRate(annualRatePercent, 12, compounding);
+  return round2(monthly === 0 ? balance / (12 * remainingYears)
+    : balance * monthly / -Math.expm1(-12 * remainingYears * Math.log1p(monthly)));
+}
+
+const FinanceTools = { vehicleLoan, renewalPayment, calculateCanadianMortgage, calculateCanadianAffordability, CANADA_STRESS_TEST, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateChildTaxCredit, CHILD_TAX_CREDIT_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
 // ---------------------------------------------------------------------------
 // Never show a visitor "NaN" or "Infinity". Extreme inputs (a 1,000,000% rate,
