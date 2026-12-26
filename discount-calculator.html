@@ -27,6 +27,8 @@
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Do two discounts add together?", "acceptedAnswer": {"@type": "Answer", "text": "No — this is a common mistake. 20% off, then an additional 10% off, is not 30% off total. The second discount applies to the already-discounted price, so the real combined discount is 28%, not 30%."}}, {"@type": "Question", "name": "How do I find the discount percentage if I only know the original and sale price?", "acceptedAnswer": {"@type": "Answer", "text": "Switch to the reverse mode below the main calculator, enter both prices, and it calculates the exact discount percentage and amount saved for you."}}, {"@type": "Question", "name": "Why does a store receipt sometimes show a slightly different sale price?", "acceptedAnswer": {"@type": "Answer", "text": "Retailers often round to the nearest cent at each step of a multi-discount calculation, rather than carrying the exact decimal value through. This can create a tiny difference of a cent or two on larger purchases."}}, {"@type": "Question", "name": "Can a discount ever exceed 100%?", "acceptedAnswer": {"@type": "Answer", "text": "No — a 100% discount means the item is free. Anything above 100% isn't a meaningful real-world discount."}}]}</script>
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Everyday Math", "item": "https://myloanmath.com/everyday-math-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Discount Calculator", "item": "https://myloanmath.com/discount-calculator.html"}]}</script>
+<link rel="stylesheet" href="guide.css?v=299be7e188">
+<script defer src="guide-models.js?v=f9b64186fb"></script><script defer src="guide-ui.js?v=2cd33afd1d"></script>
 </head>
 <body>
 <a href="#main-heading" class="skip-link">Skip to content</a>
@@ -133,6 +135,17 @@
   <div class="actions"><button class="action" id="discCopyBtn" type="button">Copy result</button><button class="action" id="discShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
 </div>
 
+
+<section data-guide="discount" data-states="" id="try-it" aria-labelledby="guide-title">
+<h2 id="guide-title">Compare two deals at checkout</h2>
+<p>Deal A uses the original unit price and discounts above. Free items count in basket size. This example stacks offers, subtracts the coupon before tax and awards cashback on the discounted pre-tax cost. Deal B uses its final pack price before tax. Standard taxable goods only. Check <a href="https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate/calculator.html">CRA rates</a> and store terms.</p>
+<div class="guide-fields"><label>A · Items in basket<input data-key="units" type="number" min="1" max="10000" value="4" step="1" required></label><label>A · Promotion<select data-key="bogo"><option value="0">Regular</option><option value="1">Buy one, get one free</option></select></label><label>A · Basket coupon ($)<input data-key="coupon" type="number" min="0" max="2000000" value="5" step="any" required></label><label>A · Cashback (%)<input data-key="rebate" type="number" min="0" max="100" value="2" step="any" required></label><label>B · Entire pack before tax ($)<input data-key="other" type="number" min="0" max="2000000" value="150" step="any" required></label><label>B · Items per pack<input data-key="count" type="number" min="1" max="10000" value="2" step="1" required></label><label>Sales tax for both deals<select data-key="region"><option value="custom">Custom / US</option><option value="5">AB, NT, NU, YT · 5%</option><option value="12">BC, MB · 12%</option><option value="13">ON · 13%</option><option value="14">NS · 14%</option><option value="15">NB, NL, PE · 15%</option><option value="14.975">QC · 14.975%</option><option value="11">SK · 11%</option></select></label><label>Custom tax (%)<input data-key="tax" type="number" min="0" max="100" value="0" step="any" required></label></div>
+<noscript>Enable JavaScript for custom results. The worked example remains available on this page.</noscript>
+<output aria-live="polite"></output>
+<div class="guide-results" tabindex="0" role="region" aria-label="Scenario results"></div>
+<button class="action" type="button" disabled>Download comparison (CSV)</button>
+<p><a href="methodology.html#scenarios">How calculations are checked</a> · <a href="contact.html">Report a discrepancy</a></p>
+</section>
 <div class="card">
   <h2 style="font-family:var(--font-display);font-size:18px;margin:0 0 14px;">Or work backward: find the discount</h2>
   <div class="row">
