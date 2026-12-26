@@ -1,10 +1,4 @@
-/**
- * Shareable / bookmarkable calculator state.
- *
- * Encodes a calculator's inputs into the page URL's query string so a scenario
- * can be bookmarked or sent to someone else. Everything happens in the browser
- * — no data is transmitted anywhere, the URL is simply rewritten in place.
- *
+/** Explicit scenario links use fragments. Legacy query links still open.
  * Security note: the incoming URL is untrusted (anyone can craft a link and
  * send it to someone). Values are only ever assigned to element .value — never
  * to innerHTML — and every value is validated against the target element's own
@@ -83,7 +77,11 @@
   }
 
   function currentParams() {
-    var search = window.location.search;
+    var search = window.location.hash.indexOf('#scenario=') === 0
+      ? '?' + window.location.hash.slice(10) : window.location.search;
+    if (search && search.length > 1 && window.history.replaceState) {
+      try { window.history.replaceState(null, '', window.location.pathname); } catch (ignore) {}
+    }
     var out = {};
     if (!search || search.length < 2) return out;
     var pairs = search.slice(1).split('&');
@@ -109,7 +107,7 @@
       if (value === '' || value === null || typeof value === 'undefined') return;
       parts.push(encodeURIComponent(param) + '=' + encodeURIComponent(value));
     });
-    return parts.length ? '?' + parts.join('&') : '';
+    return parts.length ? '#scenario=' + parts.join('&') : '';
   }
 
   function shareUrl(fields) {
@@ -154,35 +152,16 @@
       applied++;
     });
 
-    // 2. Keep the address bar in step with the current inputs, so "bookmark this
-    //    page" captures whatever is on screen. replaceState (not pushState) so
-    //    typing doesn't fill up the back button.
-    var syncTimer = null;
-    function syncUrl() {
-      if (!window.history || !window.history.replaceState) return;
-      try {
-        window.history.replaceState(null, '', window.location.pathname + buildQuery(fields));
-      } catch (e) { /* file:// or a blocked history API — sharing still works via the button */ }
-    }
-    function scheduleSync() {
-      if (syncTimer) window.clearTimeout(syncTimer);
-      syncTimer = window.setTimeout(syncUrl, 400);
-    }
-    Object.keys(fields).forEach(function (param) {
-      var node = document.getElementById(fields[param]);
-      if (!node) return;
-      node.addEventListener('input', scheduleSync);
-      node.addEventListener('change', scheduleSync);
-    });
-
-    // 3. Wire the copy-link button.
+    // Wire the copy-link button.
     var button = config.buttonId ? document.getElementById(config.buttonId) : null;
     if (button) {
       var idleLabel = button.textContent;
       button.addEventListener('click', function () {
+        if (!window.confirm('Anyone with this link can read the calculator inputs. Only share values you are comfortable disclosing. Copy this scenario?')) return;
         var url = shareUrl(fields);
         copyText(url).then(function () {
           button.textContent = 'Link copied!';
+          if (window.toolEvent) window.toolEvent('calculator_share');
         })['catch'](function () {
           // Clipboard blocked (common on insecure origins) — put the link on
           // screen so it can still be copied by hand.
@@ -193,7 +172,7 @@
       });
     }
 
-    return { applied: applied, shareUrl: function () { return shareUrl(fields); }, syncUrl: syncUrl };
+    return { applied: applied, shareUrl: function () { return shareUrl(fields); } };
   }
 
   window.ShareState = { init: init };

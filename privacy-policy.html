@@ -7,7 +7,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
+  gtag('config', 'G-XL6TXYDCLD', {page_location: location.origin + location.pathname, page_referrer: document.referrer.split(/[?#]/)[0]});
 </script>
 
 <meta charset="UTF-8">
@@ -20,7 +20,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=e241c9d646">
+<link rel="stylesheet" href="style.css?v=2e0ce52a07">
 <style>
   .legal-body h2{font-size:18px;margin:28px 0 10px;}
   .legal-body h3{font-size:15px;margin:20px 0 8px;}
@@ -28,7 +28,7 @@
   .legal-body ul{padding-left:20px;}
   .legal-updated{font-size:12px;color:var(--ink-soft);margin-bottom:24px;}
 </style>
-<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
+
 </head>
 <body>
 <a href="#main-heading" class="skip-link">Skip to content</a>
@@ -109,20 +109,21 @@
 </header>
 <div class="card legal-body">
 
-<p class="legal-updated">Last updated: July 19, 2026</p>
+<p class="legal-updated">Last updated: December 25, 2026</p>
 
 <p>MyLoanMath ("we," "our," or "the site") provides free online calculators and converters. This Privacy Policy explains what information is and isn't collected when you use this site.</p>
 
 <h2>How the calculators work</h2>
-<p>Every calculator on this site runs entirely in your web browser using JavaScript. When you type a number, an income figure, or any other input into a calculator, that information is processed on your own device and is never transmitted to, or stored on, any server we control. We do not see, collect, or retain the values you enter into any tool on this site.</p>
+<p>Calculations run locally in your browser. Editing a calculator no longer writes the numbers into the address bar. If you copy a scenario link, the inputs are readable by anyone with the link. The part after # is a fragment, which browsers omit from the HTTP request. Older links with query strings can still appear in server logs, browser history or copied messages. Avoid sharing sensitive details.</p>
+<p>Recently visited tools are stored in this browser. Clear site data to remove this history. On a shared device, other users of the same browser profile may see saved information.</p>
 <p>The Debt Payoff Calculator and Savings Goal Calculator include an optional "Track your progress" feature. If you choose to save a plan, the numbers you enter (balance, rate, payment or contribution amount, and the date saved) are stored using your browser's local storage — a standard browser feature that keeps data only on your own device, the same way this site avoids cookies for its core functionality. This data is never transmitted anywhere, is not accessible to us, and stays on your device only until you clear it yourself (using the "Clear saved plan" button) or clear your browser's site data.</p>
 
 <h2>Advertising and cookies</h2>
-<p>This site displays advertisements served through Google AdSense. Google and its advertising partners may use cookies and similar technologies to serve ads based on your prior visits to this and other websites. You can learn more about how Google uses data and manage your ad personalization settings at <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google's Advertising Policies page</a>, and opt out of personalized advertising through <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>.</p>
-<p>Visitors from the European Economic Area, the UK, and Switzerland are shown a consent management prompt before any personalized advertising cookies are set, in line with applicable regulations.</p>
+<p>This site may display advertisements served through Google AdSense. Google and its advertising partners may use cookies and similar technologies to serve ads based on your prior visits to this and other websites. You can learn more about how Google uses data and manage your ad personalization settings at <a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener">Google's Advertising Policies page</a>, and opt out of personalized advertising through <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>.</p>
+<p>You can manage cookies in your browser and use any privacy controls offered by the advertising provider.</p>
 
 <h2>Analytics</h2>
-<p>We may use standard web analytics tools to understand aggregate traffic patterns, such as which pages are visited and how many people visit the site, and which calculators are used. When you first use a calculator on a page, we record only the calculator&rsquo;s name; the numbers and amounts you enter are never sent. This data is anonymized and aggregated; it is not used to identify individual visitors.</p>
+<p>We use Google Analytics to measure visits, tool interactions and successful results. Our calculator events identify the tool and action without including form values. Google tags may use cookies and process device and usage information. We skip loading those tags when opening a shared calculator scenario. See <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from partner sites</a>.</p>
 
 <h2>Third-party links</h2>
 <p>Some pages on this site may link to external resources (such as government tax authority websites) for reference. We are not responsible for the privacy practices or content of external sites.</p>
@@ -139,6 +140,7 @@
 </div>
 </div>
 <footer class="site-footer">
+  <div><a href="accuracy.html">Accuracy checks</a> &middot; <a href="methodology.html">Sources</a> &middot; <a href="contact.html">Report a problem</a></div>
   <div>
     <a href="index.html">Home</a>
     <a href="blog.html">Blog</a>
@@ -150,8 +152,8 @@
     <a href="privacy-policy.html">Privacy Policy</a>
     <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
   </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
+  <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
+  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 </body>
 </html>

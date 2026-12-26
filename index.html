@@ -7,7 +7,7 @@
   window.dataLayer = window.dataLayer || [];
   function gtag(){dataLayer.push(arguments);}
   gtag('js', new Date());
-  gtag('config', 'G-XL6TXYDCLD');
+  gtag('config', 'G-XL6TXYDCLD', {page_location: location.origin + location.pathname, page_referrer: document.referrer.split(/[?#]/)[0]});
 </script>
 
 <meta charset="UTF-8">
@@ -27,7 +27,7 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=e241c9d646">
+<link rel="stylesheet" href="style.css?v=2e0ce52a07">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MyLoanMath", "url": "https://myloanmath.com/"}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "MyLoanMath", "url": "https://myloanmath.com/", "logo": "https://myloanmath.com/assets/icon-512.png", "email": "contact@myloanmath.com", "foundingDate": "2026", "description": "Free, browser-based financial calculators with every figure verified against primary sources and every correction published.", "publishingPrinciples": "https://myloanmath.com/methodology.html", "correctionsPolicy": "https://myloanmath.com/changelog.html", "contactPoint": {"@type": "ContactPoint", "contactType": "editorial", "email": "contact@myloanmath.com", "availableLanguage": "English"}}</script>
@@ -100,13 +100,13 @@
 <header class="page-head">
   <div class="eyebrow">// myloanmath</div>
   <h1 id="main-heading">Loan, Mortgage, Tax &amp; Money Calculators</h1>
-  <p class="sub">Free calculators for loans, mortgages, debt payoff, income tax, salary, retirement and investing in the US and Canada, plus everyday percentage math, cheque-writing words and unit converters &mdash; fifty tools in all. Every one runs in your browser, shows its working, and cites where its numbers come from.</p>
+  <p class="sub">Compare monthly payments, estimate take-home pay and plan savings in Canada and the United States. Start with a question or search all tools.</p>
 </header>
 
 <div class="trust-strip">
   <span>&#10003; No sign-up required</span>
-  <span>&#10003; Nothing you type leaves your browser</span>
-  <span>&#10003; Tax calculators verified against official IRS &amp; CRA figures</span>
+  <span>&#10003; Calculate in your browser</span>
+  <span>&#10003; <a href="accuracy.html">Check our calculations</a></span>
 </div>
 
 <div id="continueSection" style="display:none; margin-bottom:24px;">
@@ -120,8 +120,16 @@
     <input type="text" id="siteSearch" placeholder="Try 'mortgage', 'tax', or 'percentage'...">
   </div>
 </div>
-<p class="note" id="searchStatus" style="margin-bottom:20px;"></p>
+<p class="note" id="searchStatus" role="status" style="margin-bottom:20px;"></p>
 
+<div class="paths" id="paths">
+<a href="canada-mortgage-affordability-calculator.html">Can I afford this home?<span>Canadian income, debts and down payment</span></a>
+<a href="canada-tax-calculator.html">What will I take home?<span>Compare Canadian pay periods</span></a>
+<a href="auto-loan-calculator.html">Which car loan costs less?<span>Compare 48, 60 and 72 months</span></a>
+<a href="mortgage-calculator.html">What will my US home cost?<span>Mortgage, taxes and insurance</span></a>
+<a href="tfsa-vs-rrsp-calculator.html">TFSA or RRSP?<span>Compare after-tax savings</span></a>
+<a href="debt-payoff-calculator.html">When will I be debt free?<span>See the effect of extra payments</span></a>
+</div>
 <h2 style="font-family:var(--font-display);font-size:20px;margin:0 0 4px;">All calculators and converters</h2>
 <p class="note" style="margin:0 0 4px;">50 free tools, grouped by what you are trying to work out. Every one runs in your browser and shows its working.</p>
 <div id="toolGrid" class="idx-columns">
@@ -216,12 +224,13 @@
   </ul>
 
   <h2>Why these tools</h2>
-  <p>They fall into four groups people run into at different moments. Numbers to words, words to numbers, and currency to words solve the same underlying problem — turning digits into the exact words a document, bank, or contract requires. The loan, auto loan, mortgage, and debt payoff calculators handle borrowing and paying down debt. Discount, percentage, compound interest, and the savings goal calculator handle everyday money math and building savings. The salary calculator and both tax calculators handle the other side of money: what you actually take home, and the <a href="financial-calendar.html">Financial Calendar</a> tracks the deadlines those tax and contribution numbers have to be filed and paid by. Every tool runs entirely in your browser — nothing you type is sent anywhere.</p>
+  <p>They fall into four groups people run into at different moments. Numbers to words, words to numbers, and currency to words solve the same underlying problem — turning digits into the exact words a document, bank, or contract requires. The loan, auto loan, mortgage, and debt payoff calculators handle borrowing and paying down debt. Discount, percentage, compound interest, and the savings goal calculator handle everyday money math and building savings. The salary calculator and both tax calculators handle the other side of money: what you actually take home, and the <a href="financial-calendar.html">Financial Calendar</a> tracks the deadlines those tax and contribution numbers have to be filed and paid by. Every tool runs entirely in your browser.</p>
   <p>New to some of these terms? The <a href="glossary.html">Financial Glossary</a> defines every term used across these calculators in plain English, from APR to marginal tax rate. Not sure where to start? <a href="which-calculator-do-i-need.html">Which Calculator Do I Need?</a> matches your actual situation to the right tool. And every number is sourced — the <a href="methodology.html">Methodology &amp; Sources</a> page lists exactly what backs each calculator.</p>
 </section>
 
 </div>
 <footer class="site-footer">
+  <div><a href="accuracy.html">Accuracy checks</a> &middot; <a href="methodology.html">Sources</a> &middot; <a href="contact.html">Report a problem</a></div>
   <div>
     <a href="index.html">Home</a>
     <a href="blog.html">Blog</a>
@@ -233,8 +242,8 @@
     <a href="privacy-policy.html">Privacy Policy</a>
     <a href="terms-of-use.html">Terms &amp; Disclaimer</a>
   </div>
-  <p style="margin-top:10px;">Runs entirely in your browser &mdash; nothing you type is sent anywhere.</p>
-  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>, an accountant. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
+  <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
+  <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script>
@@ -258,6 +267,9 @@
 
   function applyFilter(query){
     var q = query.trim().toLowerCase();
+    el('paths').style.display = q ? 'none' : '';
+    var aliases = {paycheck:'income tax',paycheque:'income tax',payroll:'income tax',car:'auto',vehicle:'auto',house:'mortgage',home:'mortgage',investment:'investment', '401k':'401(k)'};
+    q = Object.prototype.hasOwnProperty.call(aliases,q) ? aliases[q] : q;
     var items = document.querySelectorAll('#toolGrid .idx-list li');
     var cols = document.querySelectorAll('#toolGrid .idx-col');
     var visibleCount = 0;

@@ -1,0 +1,71 @@
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const F = require('../finance');
+const root = path.join(__dirname, '..');
+const read = file => fs.readFileSync(path.join(root, file),'utf8');
+const example = {price:30000,trade:5000,down:3000,taxRate:10,fees:0,payoff:0,months:50,rate:0};
+
+test('tax is unaffected by cash down and honors the selected trade-in basis', () => {
+  const first = F.vehicleLoan(example);
+  assert.equal(first.tax,2500);
+  assert.equal(first.principal,24500);
+  assert.equal(first.loan.monthlyPayment,490);
+  assert.equal(F.vehicleLoan({...example,down:0}).tax,2500);
+  assert.equal(F.vehicleLoan({...example,fullPrice:true}).loan.monthlyPayment,500);
+});
+test('negative equity and financed fees carry into principal', () => {
+  assert.equal(F.vehicleLoan({...example,payoff:9000,fees:500}).principal,34000);
+  for(const bad of [{down:-1},{rate:NaN},{months:0.2},{fees:-1},{price:Infinity},{down:40000}])
+    assert.throws(()=>F.vehicleLoan({...example,...bad}));
+});
+test('both vehicle tools reuse the quote for screen and export',()=>{
+  for(const file of ['auto-loan-calculator.html','embed/auto-loan-calculator.html']){
+    const html=read(file);
+    assert.match(html,/window.vehicleQuote\(\).principal/);
+    assert.match(html,/mod.vehicleLoan/);
+  }
+});
+test('renewal uses remaining years and the selected compounding method',()=>{
+  assert.equal(F.renewalPayment(192000,0,20,'semiAnnual'),800);
+  const rate = Math.pow(1.025,1/6)-1;
+  const payment = 192000*rate/(1-Math.pow(1+rate,-240));
+  assert.equal(F.renewalPayment(192000,5,20,'semiAnnual'),Number(payment.toFixed(2)));
+  assert.ok(F.renewalPayment(192000,5,20,'monthly')>payment);
+  assert.throws(()=>F.renewalPayment(0,4,0,'monthly'));
+});
+test('no third-party tags on incoming scenario or legacy links',()=>{
+  for (const [hash,search,expected] of [['#scenario=income=50000','',0],['','?income=50000',0],['','?utm_source=test',2],['','',2]]) {
+    const loaded=[];
+    const win={location:{hash,search,origin:'https://myloanmath.com',pathname:'/test.html'},
+      URLSearchParams,document:{referrer:'https://example.org/?income=50000',createElement:()=>({}),head:{appendChild:s=>loaded.push(s.src)}}};
+    win.window=win;
+    vm.runInNewContext(read('scenario-tags.js'),win);
+    assert.equal(loaded.length,expected);
+    assert.doesNotMatch(JSON.stringify(win.dataLayer||[]),/50000/);
+  }
+});
+test('scenario pages keep Google tags behind the gate and inline scripts parse',()=>{
+  for(const file of fs.readdirSync(root).filter(f=>f.endsWith('.html'))){
+    const s=read(file);
+    if(s.includes('shareState.js')){
+      assert.match(s,/src="scenario-tags.js\?v=/,file);
+      assert.doesNotMatch(s,/<script[^>]+src="https:\/\/(www.googletagmanager|pagead2)/,file);
+    }
+    for(const m of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)){
+      if(m[1].includes('application/ld+json'))JSON.parse(m[2]);
+      else if(!m[1].includes('src='))new vm.Script(m[2],{filename:file});
+    }
+  }
+});
+test('no broken page links on sitemap pages and no duplicate ids',()=>{
+  for(const [,p] of read('sitemap.xml').matchAll(/<loc>https:\/\/myloanmath.com\/([^<]*)<\/loc>/g)){
+    const html=read(p||'index.html');
+    const ids=[...html.matchAll(/\sid="([\w-]+)"/g)].map(x=>x[1]);
+    assert.equal(ids.length,new Set(ids).size,p);
+    for(const [,href] of html.matchAll(/<a\b[^>]*href="\/?([\w-]+\.html)[?#"]/gi))
+      assert.ok(fs.existsSync(path.join(root,href)),p+' links to '+href);
+  }
+});

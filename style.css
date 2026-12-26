@@ -456,3 +456,20 @@ footer.site-footer a:hover{color:var(--accent);}
   .chart-svg{height:120px;}
 }
 @media print{ .chart-svg{height:110px;} }
+
+/* Task shortcuts and responsive comparisons */
+.paths{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(195px,100%),1fr));gap:12px;margin:14px 0 28px}
+.paths a,.compare-box,.next-tools{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:16px}
+.paths a{display:block;color:var(--accent);text-decoration:none;font-weight:700;box-shadow:var(--shadow-card)}
+.paths a:hover{background:var(--accent-soft)}
+.paths span{display:block;color:var(--ink-soft);font-size:14px;font-weight:400;margin-top:6px}
+.compare-box,.next-tools{margin:16px 0;overflow-x:auto}
+.compare-box summary{cursor:pointer;font-weight:700;color:var(--accent);min-height:36px}
+.compare-box table{width:100%;font-variant-numeric:tabular-nums}
+.compare-box th,.compare-box td{padding:8px 5px;text-align:right;border-bottom:1px solid var(--line)}
+.compare-box tr>:first-child{text-align:left}
+.next-tools{border-left:4px solid var(--accent);font-size:15px}
+.next-tools p{margin:0}
+summary:focus-visible,input:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+@media(max-width:540px){.compare-box{padding:12px}.paths a{padding:12px}.field input,.field select{font-size:16px}.actions button{min-height:44px}}
+@media print{.paths,.next-tools{display:none}.compare-box{overflow:visible}}
