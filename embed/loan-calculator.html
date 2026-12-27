@@ -38,7 +38,7 @@
 <div class="card">
   <div class="row">
     <div class="field"><label for="loanPrincipal" data-help="The amount you are borrowing, after any deposit or trade-in.">Loan amount</label><input type="text" id="loanPrincipal" value="200000" inputmode="decimal"></div>
-    <div class="field"><label for="loanRate" data-help="The interest rate on the loan, not the APR. APR also includes lender fees, so it is usually a little higher.">Annual interest rate (%)</label><input type="text" id="loanRate" value="6" inputmode="decimal"></div>
+    <div class="field"><label for="loanRate" data-help="Enter 6.5 or 6,5 for 6.5%. Use the interest rate on the loan, not the APR. APR also includes lender fees, so it is usually a little higher.">Annual interest rate (%)</label><input type="text" id="loanRate" value="6" inputmode="decimal"></div>
   </div>
   <div class="row">
     <div class="field"><label for="loanTermValue" data-help="How long the loan runs. Term length usually affects total cost more than a modest rate difference does.">Loan term</label><input type="text" id="loanTermValue" value="30" inputmode="decimal"></div>
@@ -79,18 +79,29 @@
   if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  // Commas group thousands in amounts but can mark decimals in rates.
+  function loanInputs(){
+    var amount=el('loanPrincipal').value.trim();
+    if(!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(amount))
+      throw new Error('Enter a loan amount like 25000 or 25,000.50.');
+    var rate=el('loanRate').value.trim().replace(/\s*%$/,'').replace(',','.');
+    if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(rate))
+      throw new Error('Enter an annual percentage such as 6.5 or 6,5.');
+    var term=el('loanTermValue').value.trim().replace(',',el('loanTermUnit').value==='years'?'.':'');
+    if(el('loanTermUnit').value==='months' && !/^(?:\d+|1,\d{3})$/.test(el('loanTermValue').value.trim())) throw new Error('Enter a whole number of months.');
+    var months=Number(term)*(el('loanTermUnit').value==='years'?12:1);
+    if(!/^(?:\d+(?:\.\d+)?|\.\d+)$/.test(term)||!Number.isInteger(months)||months<1)
+      throw new Error('Use whole months, for example 18 months or 1.5 years.');
+    return {principal:Number(amount.replace(/,/g,'')),annualRatePercent:Number(rate),termMonths:months};
+  }
+  window.readLoanInputs=loanInputs;
   var scheduleVisible = false;
   function compute(){
-    var principal = parseNum(el('loanPrincipal').value);
-    var rate = parseNum(el('loanRate').value);
-    var termValue = parseNum(el('loanTermValue').value);
-    var unit = el('loanTermUnit').value;
-    var termMonths = unit === 'years' ? termValue*12 : termValue;
     var out = el('loanOutput'); var stats = el('loanStats');
     try {
-      if (isNaN(principal) || isNaN(rate) || isNaN(termValue)) throw new Error('Enter valid numbers for loan amount, rate, and term.');
-      var result = mod.calculateLoan({ principal: principal, annualRatePercent: rate, termMonths: termMonths });
+      var inputs=loanInputs(), principal=inputs.principal, rate=inputs.annualRatePercent, termMonths=inputs.termMonths;
+      var result=mod.calculateLoan(inputs);
+      ['loanCopyBtn','loanShareBtn','csvBtn'].forEach(function(id){el(id).disabled=false;});
       out.textContent = fmtMoney(result.monthlyPayment) + ' / month';
       out.classList.remove('error');
       stats.innerHTML =
@@ -100,6 +111,8 @@
       if (scheduleVisible) { renderSchedule(principal, rate, termMonths); }
       else { el('scheduleWrap').style.display='none'; if (el('scheduleChart')) el('scheduleChart').style.display='none'; }
     } catch(e) {
+      ['loanCopyBtn','loanShareBtn','csvBtn'].forEach(function(id){el(id).disabled=true;});
+      el('loanScheduleBtn').textContent='Show yearly breakdown';
       out.textContent = e.message; out.classList.add('error'); stats.innerHTML='';
       el('scheduleWrap').style.display='none'; scheduleVisible=false;
       if (el('scheduleChart')) el('scheduleChart').style.display='none';
@@ -144,6 +157,15 @@
     container.style.display = 'block';
   }
   ['loanPrincipal','loanRate','loanTermValue','loanTermUnit'].forEach(function(id){ el(id).addEventListener('input', compute); el(id).addEventListener('change', compute); });
+  function normalizeLoan(){
+    try {
+      var inputs=loanInputs();
+      el('loanRate').value=String(inputs.annualRatePercent);
+      el('loanTermValue').value=String(inputs.termMonths/(el('loanTermUnit').value==='years'?12:1));
+    } catch(e) { return; }
+  }
+  ['loanRate','loanTermValue'].forEach(function(id){ el(id).addEventListener('change',normalizeLoan); });
+  el('loanShareBtn').addEventListener('click',normalizeLoan,true);
   el('loanScheduleBtn').addEventListener('click', function(){
     scheduleVisible = !scheduleVisible;
     el('loanScheduleBtn').textContent = scheduleVisible ? 'Hide yearly breakdown' : 'Show yearly breakdown';
@@ -153,7 +175,7 @@
     var stats = el('loanStats').querySelectorAll('.stat');
     var lines = ['Loan Calculator — myloanmath.com', ''];
     lines.push('Loan amount: ' + el('loanPrincipal').value);
-    lines.push('Interest rate: ' + el('loanRate').value + '%');
+    lines.push('Interest rate: ' + loanInputs().annualRatePercent + '%');
     lines.push('Term: ' + el('loanTermValue').value + ' ' + el('loanTermUnit').value);
     lines.push('');
     lines.push('Monthly payment: ' + el('loanOutput').textContent);
@@ -211,14 +233,9 @@ document.addEventListener('click', function(e){
 (function(){
   var F=window.FinanceTools, X=window.CsvExport;
   if(!F||!X) return;
-  function n(id){var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
-  function v(id){var e=document.getElementById(id); return e?e.value:'';}
   X.attach('csvBtn', 'loan-schedule', function(){
-    var p=n('loanPrincipal'), r=n('loanRate'), t=n('loanTermValue');
-    if([p,r,t].some(isNaN)) throw new Error('bad input');
-    var months = v('loanTermUnit')==='years' ? Math.round(t*12) : Math.round(t);
-    var s=F.amortizationScheduleMonthly({principal:p, annualRatePercent:r, termMonths:months});
+    var inputs=window.readLoanInputs(), p=inputs.principal, r=inputs.annualRatePercent, months=inputs.termMonths;
+    var s=F.amortizationScheduleMonthly(inputs);
     var rows=[['Payment','Payment amount','Interest','Principal','Remaining balance']];
     s.rows.forEach(function(x){ rows.push([x.month,x.payment,x.interestPortion,x.principalPortion,x.remainingBalance]); });
     return { rows: rows, meta: ['Loan schedule - myloanmath.com','Amount: '+p,'Rate: '+r+'%',
