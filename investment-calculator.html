@@ -129,9 +129,10 @@
 </header>
 
 <div class="card">
-  <div class="row"><div class="field"><label for="ivInitial" data-help="What you are starting with, before any monthly contributions.">Starting amount</label><input type="text" id="ivInitial" value="10000" inputmode="decimal"></div><div class="field"><label for="ivMonthly" data-help="What you add each month. Over shorter horizons this matters more than the return does.">Monthly contribution</label><input type="text" id="ivMonthly" value="500" inputmode="decimal"></div></div>
-  <div class="row"><div class="field"><label for="ivReturn" data-help="Expected annual return. This is an assumption, not a fact — try it two points either side and see how far the answer moves.">Annual return (%)</label><input type="text" id="ivReturn" value="7" inputmode="decimal"></div><div class="field"><label for="ivYears" data-help="How long the money stays invested.">Years invested</label><input type="text" id="ivYears" value="20" inputmode="decimal"></div></div>
-  <div class="row"><div class="field"><label for="ivInflation" data-help="Used to show what the final balance is worth in today’s money. A large nominal figure decades out buys considerably less than it appears to.">Inflation rate (%)</label><input type="text" id="ivInflation" value="2.5" inputmode="decimal"></div></div>
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
+  <div class="row"><div class="field"><label for="ivInitial" data-help="What you are starting with, before any monthly contributions.">Starting amount</label><input type="text" id="ivInitial" value="10000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div><div class="field"><label for="ivMonthly" data-help="What you add each month. Over shorter horizons this matters more than the return does.">Monthly contribution</label><input type="text" id="ivMonthly" value="500" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div></div>
+  <div class="row"><div class="field"><label for="ivReturn" data-help="Expected annual return. This is an assumption, not a fact — try it two points either side and see how far the answer moves.">Annual return (%)</label><input type="text" id="ivReturn" value="7" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div><div class="field"><label for="ivYears" data-help="How long the money stays invested.">Years invested</label><input type="text" id="ivYears" value="20" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div></div>
+  <div class="row"><div class="field"><label for="ivInflation" data-help="Used to show what the final balance is worth in today’s money. A large nominal figure decades out buys considerably less than it appears to.">Inflation rate (%)</label><input type="text" id="ivInflation" value="2.5" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div></div>
 
   <div class="result" aria-live="polite" aria-atomic="true">
     <div class="result-label">Value at the end</div>
@@ -204,12 +205,12 @@
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="numberToWords.js?v=a2080f3262"></script>
-<script src="finance.js?v=f35457de4b"></script>
+<script src="finance.js?v=f4154b6f40"></script>
 <script src="export.js?v=289f998d0c"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
-<script src="shareState.js?v=07248ec14b"></script>
+<script src="shareState.js?v=c98086db67"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("investment-calculator.html", "Investment Calculator");</script>
 <script>
@@ -218,13 +219,13 @@
   if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function money(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function num(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function num(e){ return mod.readInput(e); }
   var last = null;
   function compute(){
     var out=el('ivOutput'), stats=el('ivStats');
     try{
-      var i=num(el('ivInitial').value), m=num(el('ivMonthly').value), r=num(el('ivReturn').value),
-          y=num(el('ivYears').value), inf=num(el('ivInflation').value);
+      var i=num(el('ivInitial')), m=num(el('ivMonthly')), r=num(el('ivReturn')),
+          y=num(el('ivYears')), inf=num(el('ivInflation'));
       if([i,m,r,y,inf].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
       var res=mod.investmentProjection({initialAmount:i, monthlyContribution:m, annualReturnPercent:r, years:y, inflationPercent:inf});
       out.textContent=money(res.finalBalance); out.classList.remove('error');
@@ -262,8 +263,7 @@ document.addEventListener('click', function(e){
 (function(){
   var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
   if (!F || !C || !box) return;
-  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
   function draw(){
     try{
@@ -294,8 +294,7 @@ document.addEventListener('click', function(e){
 (function(){
   var F=window.FinanceTools, X=window.CsvExport;
   if(!F||!X) return;
-  function n(id){var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function v(id){var e=document.getElementById(id); return e?e.value:'';}
   X.attach('csvBtn', 'investment-projection', function(){
     var i=n('ivInitial'), m=n('ivMonthly'), r=n('ivReturn'), y=n('ivYears'), inf=n('ivInflation');

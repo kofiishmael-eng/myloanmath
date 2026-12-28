@@ -122,11 +122,12 @@
 </div>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Enter amounts as 25,000.50 or 25 000,50.</p>
   <div class="row">
     <div class="field" style="max-width:160px;"><label for="taxYear" data-help="2027 uses IRS Rev. Proc. 2026-35; 2026 uses Rev. Proc. 2025-32. Pick 2026 when estimating the return you file in early 2027.">Tax year</label>
       <select id="taxYear"><option value="2027">2027</option><option value="2026">2026</option></select>
     </div>
-    <div class="field"><label for="taxIncome" data-help="Gross annual income before any deductions.">Gross annual income</label><input type="text" id="taxIncome" value="85000" inputmode="decimal"></div>
+    <div class="field"><label for="taxIncome" data-help="Gross annual income before any deductions.">Gross annual income</label><input type="text" id="taxIncome" value="85000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
     <div class="field" style="max-width:240px;"><label for="taxFilingStatus" data-help="Your filing status determines both the bracket thresholds and the standard deduction.">Filing status</label>
       <select id="taxFilingStatus">
         <option value="single" selected>Single</option>
@@ -137,7 +138,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="field"><label for="taxAdditionalDeductions" data-help="Deductions beyond the standard deduction. Leave at zero if you take the standard deduction, which most filers now do.">Additional deductions (optional, beyond the standard deduction)</label><input type="text" id="taxAdditionalDeductions" value="0" inputmode="decimal"></div>
+    <div class="field"><label for="taxAdditionalDeductions" data-help="Deductions beyond the standard deduction. Leave at zero if you take the standard deduction, which most filers now do.">Additional deductions (optional, beyond the standard deduction)</label><input type="text" id="taxAdditionalDeductions" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
     <div class="field" style="max-width:240px;"><label for="taxState" data-help="Your state of residence. Nine states levy no income tax on wages at all.">State (optional)</label>
       <select id="taxState">
         <option value="">— Federal only —</option>
@@ -145,8 +146,8 @@
     </div>
   </div>
   <div class="row">
-    <div class="field"><label for="taxChildren" data-help="Children under 17 at the end of the year whom you claim as dependents and who have a Social Security number. Used for the Child Tax Credit.">Qualifying children under 17 (optional)</label><input type="text" id="taxChildren" value="0" inputmode="numeric"></div>
-    <div class="field"><label for="taxWithheld" data-help="Federal income tax already withheld for the year: box 2 of your W-2, or the year-to-date federal withholding on your last pay stub, plus any estimated tax payments. Leave blank to skip the refund estimate.">Federal tax withheld for the year (optional)</label><input type="text" id="taxWithheld" value="" inputmode="decimal" placeholder="W-2 box 2"></div>
+    <div class="field"><label for="taxChildren" data-help="Children under 17 at the end of the year whom you claim as dependents and who have a Social Security number. Used for the Child Tax Credit.">Qualifying children under 17 (optional)</label><input type="text" id="taxChildren" value="0" inputmode="numeric" data-number-kind="number" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="taxWithheld" data-help="Federal income tax already withheld for the year: box 2 of your W-2, or the year-to-date federal withholding on your last pay stub, plus any estimated tax payments. Leave blank to skip the refund estimate.">Federal tax withheld for the year (optional)</label><input type="text" id="taxWithheld" value="" inputmode="decimal" placeholder="W-2 box 2" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="result" aria-live="polite" aria-atomic="true">
     <div class="result-label" id="taxOutputLabel">Estimated federal income tax</div>
@@ -286,11 +287,11 @@
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="numberToWords.js?v=a2080f3262"></script>
-<script src="finance.js?v=f35457de4b"></script>
+<script src="finance.js?v=f4154b6f40"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
-<script src="shareState.js?v=07248ec14b"></script>
+<script src="shareState.js?v=c98086db67"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("tax-calculator.html", "Tax Calculator (US - IRS)");</script>
 
@@ -302,7 +303,7 @@
   function el(id){ return document.getElementById(id); }
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function usd(n){ return '$' + n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e){ return mod.readInput(e); }
   var breakdownVisible = false;
   el('taxYear').value = String(mod.defaultTaxYear());
 
@@ -320,9 +321,9 @@
   });
 
   function compute(){
-    var income = parseNum(el('taxIncome').value);
+    var income = parseNum(el('taxIncome'));
     var status = el('taxFilingStatus').value;
-    var extra = parseNum(el('taxAdditionalDeductions').value);
+    var extra = parseNum(el('taxAdditionalDeductions'));
     var stateCode = el('taxState').value;
     var out = el('taxOutput'); var stats = el('taxStats');
     try {
@@ -333,7 +334,7 @@
       var kids = kidsStr === '' ? 0 : Number(kidsStr);
       if (!(Number.isInteger(kids) && kids >= 0 && kids <= 20)) throw new Error('Enter the number of qualifying children as a whole number from 0 to 20.');
       var withheldStr = String(el('taxWithheld').value).trim();
-      var withheld = withheldStr === '' ? null : parseNum(withheldStr.replace(/\$/g, ''));
+      var withheld = withheldStr === '' ? null : parseNum(el('taxWithheld'));
       if (withheld !== null && (isNaN(withheld) || withheld < 0)) throw new Error('Enter the federal tax withheld as a number, or leave it blank.');
       // Wages are treated as both AGI and earned income (line 3 and line 18a of Schedule 8812).
       var ctc = mod.calculateChildTaxCredit({ taxYear: taxYear, filingStatus: status, agi: income, earnedIncome: income, children: kids, incomeTax: r.totalTax });
@@ -519,8 +520,7 @@ document.addEventListener('click', function(e){
 (function(){
   var F=window.FinanceTools, C=window.Charts, box=document.getElementById('toolChart');
   if(!F||!C||!box) return;
-  function n(id){var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function draw(){
     try{
       var inc=n('taxIncome'); if(isNaN(inc)||inc<=0) throw 0;

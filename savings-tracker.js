@@ -39,9 +39,9 @@ let view;
 function compare(){
   result.textContent='';
   if(!view||!actual.value.trim())return;
-  const raw=actual.value.trim().replace(/,/g,'');
-  if(!/^\d+(\.\d+)?$/.test(raw)||!finite(Number(raw))){result.textContent='Enter a nonnegative balance.';return;}
-  const cents=Math.round(Number(raw)*100)-Math.round(view.expected*100);
+  const balance=window.FinanceTools.readInput(actual);
+  if(!finite(balance)){result.textContent='Enter a nonnegative balance.';return;}
+  const cents=Math.round(balance*100)-Math.round(view.expected*100);
   result.textContent=cents===0?'Your balance matches the saved plan.':
     fmt(Math.abs(cents)/100)+(cents>0?' above':' below')+' the saved projection.';
 }
@@ -80,7 +80,7 @@ save.addEventListener('click',()=>{
   }
   const x={};
   for(const [name,id] of Object.entries({amount:'goalTarget',current:'goalCurrent',rate:'goalRate',years:'goalYears'}))
-    x[name]=Number(el(id).value.replace(/,/g,''));
+    x[name]=window.FinanceTools.readInput(el(id));
   for(const f of document.querySelectorAll('[data-guide="save"] [data-key]'))x[f.dataset.key]=f.valueAsNumber;
   let plan;
   try{plan=snapshot(window.guideModel,x);}

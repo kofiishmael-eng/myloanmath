@@ -122,12 +122,13 @@
 </div>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="row">
-    <div class="field"><label for="caPrice" data-help="The purchase price of the home, in Canadian dollars.">Home price (CAD)</label><input type="text" id="caPrice" value="600000" inputmode="decimal"></div>
-    <div class="field"><label for="caDown" data-help="Cash you put down. Below 20% the mortgage must be insured, and there is a legal minimum.">Down payment (CAD)</label><input type="text" id="caDown" value="60000" inputmode="decimal"></div>
+    <div class="field"><label for="caPrice" data-help="The purchase price of the home, in Canadian dollars.">Home price (CAD)</label><input type="text" id="caPrice" value="600000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="caDown" data-help="Cash you put down. Below 20% the mortgage must be insured, and there is a legal minimum.">Down payment (CAD)</label><input type="text" id="caDown" value="60000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="caRate" data-help="The annual rate your lender quotes. Fixed rates in Canada are compounded semi-annually.">Interest rate (%)</label><input type="text" id="caRate" value="4.5" inputmode="decimal"></div>
+    <div class="field"><label for="caRate" data-help="The annual rate your lender quotes. Fixed rates in Canada are compounded semi-annually.">Interest rate (%)</label><input type="text" id="caRate" value="4.5" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
     <div class="field" style="max-width:200px;"><label for="caAmort" data-help="How long it would take to pay off the whole mortgage. Insured mortgages are capped at 25 years, or 30 for first-time buyers and new builds.">Amortization</label>
       <select id="caAmort">
         <option value="15">15 years</option><option value="20">20 years</option><option value="25" selected>25 years</option><option value="30">30 years</option>
@@ -241,11 +242,11 @@
   <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
-<script src="finance.js?v=f35457de4b"></script>
+<script src="finance.js?v=f4154b6f40"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
-<script src="shareState.js?v=07248ec14b"></script>
+<script src="shareState.js?v=c98086db67"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("canada-mortgage-calculator.html", "Mortgage Calculator (Canada)");</script>
 <script>
@@ -254,13 +255,13 @@
   if (!mod || !mod.calculateCanadianMortgage) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function money(n){ return '$' + n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str){ var s=String(str).trim().replace(/[,$\s]/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e){ return mod.readInput(e); }
   var scheduleVisible = false, last = null;
 
   function compute(){
     var out = el('caOutput'), stats = el('caStats'), note = el('caNote');
     try {
-      var price = parseNum(el('caPrice').value), down = parseNum(el('caDown').value), rate = parseNum(el('caRate').value);
+      var price = parseNum(el('caPrice')), down = parseNum(el('caDown')), rate = parseNum(el('caRate'));
       if ([price, down, rate].some(isNaN)) throw new Error('Enter valid numbers for price, down payment and rate.');
       var r = mod.calculateCanadianMortgage({
         homePrice: price, downPayment: down, annualRatePercent: rate,

@@ -156,18 +156,19 @@
 </header>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="result-label" style="color:var(--accent);">Your situation</div>
   <div class="row">
-    <div class="field"><label for="rbPrice" data-help="The purchase price of the home you are considering.">Home price</label><input type="text" id="rbPrice" value="450000" inputmode="decimal"></div>
-    <div class="field"><label for="rbRent" data-help="What renting a comparable place would cost each month.">Comparable monthly rent</label><input type="text" id="rbRent" value="2400" inputmode="decimal"></div>
+    <div class="field"><label for="rbPrice" data-help="The purchase price of the home you are considering.">Home price</label><input type="text" id="rbPrice" value="450000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rbRent" data-help="What renting a comparable place would cost each month.">Comparable monthly rent</label><input type="text" id="rbRent" value="2400" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="rbDown" data-help="Percentage paid upfront. Below 20% adds PMI, which the model charges until the loan reaches 80% of the price.">Down payment (%)</label><input type="text" id="rbDown" value="20" inputmode="decimal"></div>
-    <div class="field"><label for="rbRate" data-help="The mortgage rate you would get.">Mortgage rate (%)</label><input type="text" id="rbRate" value="6.5" inputmode="decimal"></div>
+    <div class="field"><label for="rbDown" data-help="Percentage paid upfront. Below 20% adds PMI, which the model charges until the loan reaches 80% of the price.">Down payment (%)</label><input type="text" id="rbDown" value="20" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rbRate" data-help="The mortgage rate you would get.">Mortgage rate (%)</label><input type="text" id="rbRate" value="6.5" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="rbTerm" data-help="Length of the mortgage in years.">Mortgage term (years)</label><input type="text" id="rbTerm" value="30" inputmode="decimal"></div>
-    <div class="field"><label for="rbYears" data-help="How long you expect to stay. This matters enormously — buying costs roughly 8% in round-trip transaction fees, spread over however long you own.">Years you expect to stay</label><input type="text" id="rbYears" value="7" inputmode="decimal"></div>
+    <div class="field"><label for="rbTerm" data-help="Length of the mortgage in years.">Mortgage term (years)</label><input type="text" id="rbTerm" value="30" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rbYears" data-help="How long you expect to stay. This matters enormously — buying costs roughly 8% in round-trip transaction fees, spread over however long you own.">Years you expect to stay</label><input type="text" id="rbYears" value="7" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
   </div>
 
   <div class="verdict" id="rbVerdict" aria-live="polite" aria-atomic="true">
@@ -190,24 +191,24 @@
   <div class="result-label" style="color:var(--accent);">Assumptions</div>
   <p class="assump-note">These are not facts &mdash; they are guesses about the future, and they decide the answer above. The defaults are ordinary long-run figures, not predictions for your market. Change them and watch the verdict move.</p>
   <div class="row">
-    <div class="field"><label for="rbAppreciation" data-help="How fast you expect the home to gain value. This single assumption decides the answer more than any other, which is why the tool reports the rate at which the two options come out level.">Home appreciation (% / year)</label><input type="text" id="rbAppreciation" value="3" inputmode="decimal"></div>
-    <div class="field"><label for="rbReturn" data-help="What the money would earn if invested instead of used as a deposit. The genuine opportunity cost of buying.">Investment return (% / year)</label><input type="text" id="rbReturn" value="7" inputmode="decimal"></div>
+    <div class="field"><label for="rbAppreciation" data-help="How fast you expect the home to gain value. This single assumption decides the answer more than any other, which is why the tool reports the rate at which the two options come out level.">Home appreciation (% / year)</label><input type="text" id="rbAppreciation" value="3" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rbReturn" data-help="What the money would earn if invested instead of used as a deposit. The genuine opportunity cost of buying.">Investment return (% / year)</label><input type="text" id="rbReturn" value="7" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="rbRentGrowth" data-help="How fast rents rise each year in your area.">Rent growth (% / year)</label><input type="text" id="rbRentGrowth" value="3" inputmode="decimal"></div>
-    <div class="field"><label for="rbPropertyTax" data-help="Annual property tax as a share of the home value. Charged against the current value, so it rises as the home appreciates.">Property tax (% of value / year)</label><input type="text" id="rbPropertyTax" value="1.1" inputmode="decimal"></div>
+    <div class="field"><label for="rbRentGrowth" data-help="How fast rents rise each year in your area.">Rent growth (% / year)</label><input type="text" id="rbRentGrowth" value="3" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rbPropertyTax" data-help="Annual property tax as a share of the home value. Charged against the current value, so it rises as the home appreciates.">Property tax (% of value / year)</label><input type="text" id="rbPropertyTax" value="1.1" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="rbMaintenance" data-help="Annual upkeep as a share of value. Around 1% is a common planning figure. It arrives unevenly — nothing for years, then a roof.">Maintenance (% of value / year)</label><input type="text" id="rbMaintenance" value="1" inputmode="decimal"></div>
-    <div class="field"><label for="rbInsurance" data-help="Annual homeowners insurance premium.">Home insurance (per year)</label><input type="text" id="rbInsurance" value="1800" inputmode="decimal"></div>
+    <div class="field"><label for="rbMaintenance" data-help="Annual upkeep as a share of value. Around 1% is a common planning figure. It arrives unevenly — nothing for years, then a roof.">Maintenance (% of value / year)</label><input type="text" id="rbMaintenance" value="1" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rbInsurance" data-help="Annual homeowners insurance premium.">Home insurance (per year)</label><input type="text" id="rbInsurance" value="1800" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="rbHoa" data-help="Monthly HOA or condo fee, if the property has one.">HOA / condo fee (per month)</label><input type="text" id="rbHoa" value="0" inputmode="decimal"></div>
-    <div class="field"><label for="rbPmi" data-help="Annual PMI as a share of the loan, charged while the balance exceeds 80% of the purchase price.">PMI (% of loan / year, if under 20% down)</label><input type="text" id="rbPmi" value="0.5" inputmode="decimal"></div>
+    <div class="field"><label for="rbHoa" data-help="Monthly HOA or condo fee, if the property has one.">HOA / condo fee (per month)</label><input type="text" id="rbHoa" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rbPmi" data-help="Annual PMI as a share of the loan, charged while the balance exceeds 80% of the purchase price.">PMI (% of loan / year, if under 20% down)</label><input type="text" id="rbPmi" value="0.5" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="rbBuyCosts" data-help="Purchase costs as a share of price — lender fees, appraisal, title work, typically 2 to 5%.">Costs to buy (% of price)</label><input type="text" id="rbBuyCosts" value="2" inputmode="decimal"></div>
-    <div class="field"><label for="rbSellCosts" data-help="Selling costs as a share of price, typically around 6% including agent commission. Combined with buying costs this is the round trip a short stay has to overcome.">Costs to sell (% of price)</label><input type="text" id="rbSellCosts" value="6" inputmode="decimal"></div>
+    <div class="field"><label for="rbBuyCosts" data-help="Purchase costs as a share of price — lender fees, appraisal, title work, typically 2 to 5%.">Costs to buy (% of price)</label><input type="text" id="rbBuyCosts" value="2" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rbSellCosts" data-help="Selling costs as a share of price, typically around 6% including agent commission. Combined with buying costs this is the round trip a short stay has to overcome.">Costs to sell (% of price)</label><input type="text" id="rbSellCosts" value="6" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
 </div>
 
@@ -280,11 +281,11 @@
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="numberToWords.js?v=a2080f3262"></script>
-<script src="finance.js?v=f35457de4b"></script>
+<script src="finance.js?v=f4154b6f40"></script>
 <script src="export.js?v=289f998d0c"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
-<script src="shareState.js?v=07248ec14b"></script>
+<script src="shareState.js?v=c98086db67"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("rent-vs-buy-calculator.html", "Rent vs. Buy Calculator");</script>
 <script>
@@ -299,7 +300,7 @@
     if (a >= 1000) return Math.round(n/1000) + 'k';
     return String(Math.round(n));
   }
-  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e){ return mod.readInput(e); }
 
   var FIELDS = ['rbPrice','rbRent','rbDown','rbRate','rbTerm','rbYears','rbAppreciation','rbReturn',
                 'rbRentGrowth','rbPropertyTax','rbMaintenance','rbInsurance','rbHoa','rbPmi','rbBuyCosts','rbSellCosts'];
@@ -307,7 +308,7 @@
 
   function gather(){
     var v = {};
-    FIELDS.forEach(function(id){ v[id] = parseNum(el(id).value); });
+    FIELDS.forEach(function(id){ v[id] = parseNum(el(id)); });
     if (Object.keys(v).some(function(k){ return isNaN(v[k]); })) throw new Error('Enter valid numbers for all fields.');
     return {
       homePrice: v.rbPrice, downPaymentPercent: v.rbDown, mortgageRatePercent: v.rbRate,
@@ -441,8 +442,7 @@ document.addEventListener('click', function(e){
 (function(){
   var F=window.FinanceTools, X=window.CsvExport;
   if(!F||!X) return;
-  function n(id){var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function v(id){var e=document.getElementById(id); return e?e.value:'';}
   X.attach('csvBtn', 'rent-vs-buy-projection', function(){
     var v2=function(id){return n(id);};

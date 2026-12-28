@@ -36,12 +36,13 @@
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="row">
-    <div class="field"><label for="discPrice" data-help="The original price before any discount.">Original price</label><input type="text" id="discPrice" value="100" inputmode="decimal"></div>
-    <div class="field"><label for="discPercent" data-help="The advertised discount percentage.">Discount (%)</label><input type="text" id="discPercent" value="20" inputmode="decimal"></div>
+    <div class="field"><label for="discPrice" data-help="The original price before any discount.">Original price</label><input type="text" id="discPrice" value="100" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="discPercent" data-help="The advertised discount percentage.">Discount (%)</label><input type="text" id="discPercent" value="20" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="discSecondPercent" data-help="A second discount applied after the first. Two discounts do not add — 20% then 10% is an effective 28%, not 30%.">Additional discount, stacked (%, optional)</label><input type="text" id="discSecondPercent" value="0" inputmode="decimal"></div>
+    <div class="field"><label for="discSecondPercent" data-help="A second discount applied after the first. Two discounts do not add — 20% then 10% is an effective 28%, not 30%.">Additional discount, stacked (%, optional)</label><input type="text" id="discSecondPercent" value="0" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="result" aria-live="polite" aria-atomic="true">
     <div class="result-label">Sale price</div>
@@ -56,8 +57,8 @@
 <div class="card">
   <h2 style="font-family:var(--font-display);font-size:18px;margin:0 0 14px;">Or work backward: find the discount</h2>
   <div class="row">
-    <div class="field"><label for="revOriginal" data-help="The price before the sale, when you want to work out what percentage off it actually was.">Original price</label><input type="text" id="revOriginal" value="80" inputmode="decimal"></div>
-    <div class="field"><label for="revSale" data-help="The price you actually paid or were quoted.">Sale price</label><input type="text" id="revSale" value="60" inputmode="decimal"></div>
+    <div class="field"><label for="revOriginal" data-help="The price before the sale, when you want to work out what percentage off it actually was.">Original price</label><input type="text" id="revOriginal" value="80" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="revSale" data-help="The price you actually paid or were quoted.">Sale price</label><input type="text" id="revSale" value="60" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="result" aria-live="polite" aria-atomic="true">
     <div class="result-label">Discount</div>
@@ -68,10 +69,10 @@
 </div>
 
 <script src="../numberToWords.js?v=a2080f3262"></script>
-<script src="../finance.js?v=f35457de4b"></script>
+<script src="../finance.js?v=f4154b6f40"></script>
 <script src="../charts.js?v=0b2bdf3dba"></script>
 <script src="../recentTools.js?v=6570ab093f"></script>
-<script src="../shareState.js?v=07248ec14b"></script>
+<script src="../shareState.js?v=c98086db67"></script>
 <script src="../tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("discount-calculator.html", "Discount Calculator");</script>
 <script>
@@ -80,13 +81,13 @@
   if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e){ return mod.readInput(e); }
   var lastResult = null;
 
   function compute(){
-    var price = parseNum(el('discPrice').value);
-    var pct = parseNum(el('discPercent').value);
-    var pct2 = parseNum(el('discSecondPercent').value);
+    var price = parseNum(el('discPrice'));
+    var pct = parseNum(el('discPercent'));
+    var pct2 = el('discSecondPercent').value.trim() === '' ? 0 : parseNum(el('discSecondPercent'));
     var out = el('discOutput'); var stats = el('discStats'); var note = el('discStackNote');
     try {
       if ([price, pct, pct2].some(isNaN)) throw new Error('Enter valid numbers for all fields.');
@@ -107,8 +108,8 @@
   }
 
   function computeReverse(){
-    var orig = parseNum(el('revOriginal').value);
-    var sale = parseNum(el('revSale').value);
+    var orig = parseNum(el('revOriginal'));
+    var sale = parseNum(el('revSale'));
     var out = el('revOutput');
     try {
       if ([orig, sale].some(isNaN)) throw new Error('Enter valid numbers for both prices.');
@@ -173,13 +174,12 @@ document.addEventListener('click', function(e){
 (function(){
   var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
   if (!F || !C || !box) return;
-  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
   function draw(){
     try{
-      var p=n('discPrice'), d=n('discPercent'), d2=n('discSecondPercent');
-      if([p,d].some(isNaN)) throw 0;
+      var p=n('discPrice'), d=n('discPercent'), d2=v('discSecondPercent').trim() === '' ? 0 : n('discSecondPercent');
+      if([p,d,d2].some(isNaN)||p<0||d<0||d>100||d2<0||d2>100) throw 0;
       var after=p*(1-d/100); if(!isNaN(d2)&&d2>0) after*=(1-d2/100);
       box.innerHTML = C.composition([{label:'You pay',value:after},
         {label:'You save',value:Math.max(0,p-after)}],{title:'Price breakdown'});

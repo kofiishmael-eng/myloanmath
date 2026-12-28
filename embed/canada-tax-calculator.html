@@ -41,11 +41,12 @@
 </div>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Enter amounts as 25,000.50 or 25 000,50.</p>
   <div class="row">
-    <div class="field"><label for="craIncome" data-help="Gross annual income before deductions, in Canadian dollars.">Gross annual income (CAD)</label><input type="text" id="craIncome" value="75000" inputmode="decimal"></div>
+    <div class="field"><label for="craIncome" data-help="Gross annual income before deductions, in Canadian dollars.">Gross annual income (CAD)</label><input type="text" id="craIncome" value="75000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="craAdditionalDeductions" data-help="Deductions beyond the basic personal amount, such as RRSP contributions.">Additional deductions (RRSP contributions, etc.)</label><input type="text" id="craAdditionalDeductions" value="0" inputmode="decimal"></div>
+    <div class="field"><label for="craAdditionalDeductions" data-help="Deductions beyond the basic personal amount, such as RRSP contributions.">Additional deductions (RRSP contributions, etc.)</label><input type="text" id="craAdditionalDeductions" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
     <div class="field" style="max-width:260px;"><label for="craProvince" data-help="Your province or territory. Provincial rates vary considerably and are charged on top of federal tax.">Province / territory (optional)</label>
       <select id="craProvince">
         <option value="">— Federal only —</option>
@@ -106,10 +107,10 @@
 </div>
 
 <script src="../numberToWords.js?v=a2080f3262"></script>
-<script src="../finance.js?v=f35457de4b"></script>
+<script src="../finance.js?v=f4154b6f40"></script>
 <script src="../charts.js?v=0b2bdf3dba"></script>
 <script src="../recentTools.js?v=6570ab093f"></script>
-<script src="../shareState.js?v=07248ec14b"></script>
+<script src="../shareState.js?v=c98086db67"></script>
 <script src="../tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("canada-tax-calculator.html", "Tax Calculator (Canada - CRA)");</script>
 
@@ -120,7 +121,7 @@
   if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e){ return mod.readInput(e); }
   var breakdownVisible = false;
 
   // Populate province dropdown alphabetically
@@ -136,8 +137,8 @@
   });
 
   function compute(){
-    var income = parseNum(el('craIncome').value);
-    var extra = parseNum(el('craAdditionalDeductions').value);
+    var income = parseNum(el('craIncome'));
+    var extra = parseNum(el('craAdditionalDeductions'));
     var provinceCode = el('craProvince').value;
     var out = el('craOutput'); var stats = el('craStats'); var note = el('craPhaseOutNote');
     try {

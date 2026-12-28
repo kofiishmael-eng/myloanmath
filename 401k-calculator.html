@@ -116,24 +116,25 @@
 </header>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="row">
     <div class="field" style="max-width:140px;"><label for="k401Year" data-help="Which year's IRS contribution limits to apply. The projection holds that year's limits flat for every future year rather than guessing future increases.">Limits year</label>
       <select id="k401Year"><option value="2027">2027</option><option value="2026">2026</option></select>
     </div>
-    <div class="field"><label for="k401CurrentAge" data-help="Your age now. The gap between this and your retirement age is how long contributions have to compound.">Current age</label><input type="text" id="k401CurrentAge" value="30" inputmode="decimal"></div>
-    <div class="field"><label for="k401RetireAge" data-help="The age you expect to stop contributing. Working two or three years longer moves this projection more than almost any other change.">Retirement age</label><input type="text" id="k401RetireAge" value="65" inputmode="decimal"></div>
+    <div class="field"><label for="k401CurrentAge" data-help="Your age now. The gap between this and your retirement age is how long contributions have to compound.">Current age</label><input type="text" id="k401CurrentAge" value="30" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="k401RetireAge" data-help="The age you expect to stop contributing. Working two or three years longer moves this projection more than almost any other change.">Retirement age</label><input type="text" id="k401RetireAge" value="65" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="k401Balance" data-help="What is already in the account. It compounds alongside every future contribution.">Current 401(k) balance</label><input type="text" id="k401Balance" value="15000" inputmode="decimal"></div>
-    <div class="field"><label for="k401Salary" data-help="Your gross annual salary, before tax. Contributions are usually a percentage of this.">Annual salary</label><input type="text" id="k401Salary" value="75000" inputmode="decimal"></div>
+    <div class="field"><label for="k401Balance" data-help="What is already in the account. It compounds alongside every future contribution.">Current 401(k) balance</label><input type="text" id="k401Balance" value="15000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="k401Salary" data-help="Your gross annual salary, before tax. Contributions are usually a percentage of this.">Annual salary</label><input type="text" id="k401Salary" value="75000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="k401Contribution" data-help="The percentage of salary you contribute each pay period.">Your contribution (% of salary)</label><input type="text" id="k401Contribution" value="6" inputmode="decimal"></div>
-    <div class="field"><label for="k401Return" data-help="Expected annual return on the balance. An assumption, not a forecast.">Expected annual return (%)</label><input type="text" id="k401Return" value="7" inputmode="decimal"></div>
+    <div class="field"><label for="k401Contribution" data-help="The percentage of salary you contribute each pay period.">Your contribution (% of salary)</label><input type="text" id="k401Contribution" value="6" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="k401Return" data-help="Expected annual return on the balance. An assumption, not a forecast.">Expected annual return (%)</label><input type="text" id="k401Return" value="7" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="k401MatchPercent" data-help="How much of your contribution your employer matches. 50% means they add 50 cents per dollar you put in.">Employer match (% of your contribution)</label><input type="text" id="k401MatchPercent" value="100" inputmode="decimal"></div>
-    <div class="field"><label for="k401MatchLimit" data-help="The share of your salary the match applies up to. Contributing less than this leaves part of your pay unclaimed.">Match applies up to (% of salary)</label><input type="text" id="k401MatchLimit" value="6" inputmode="decimal"></div>
+    <div class="field"><label for="k401MatchPercent" data-help="How much of your contribution your employer matches. 50% means they add 50 cents per dollar you put in.">Employer match (% of your contribution)</label><input type="text" id="k401MatchPercent" value="100" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="k401MatchLimit" data-help="The share of your salary the match applies up to. Contributing less than this leaves part of your pay unclaimed.">Match applies up to (% of salary)</label><input type="text" id="k401MatchLimit" value="6" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="result" aria-live="polite" aria-atomic="true">
     <div class="result-label">Projected balance at retirement</div>
@@ -215,10 +216,10 @@
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="numberToWords.js?v=a2080f3262"></script>
-<script src="finance.js?v=f35457de4b"></script>
+<script src="finance.js?v=f4154b6f40"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
-<script src="shareState.js?v=07248ec14b"></script>
+<script src="shareState.js?v=c98086db67"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("401k-calculator.html", "401(k) Calculator");</script>
 <script>
@@ -227,19 +228,19 @@
   if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e){ return mod.readInput(e); }
   var lastResult = null;
   el('k401Year').value = String(mod.defaultTaxYear());
 
   function compute(){
-    var currentAge = parseNum(el('k401CurrentAge').value);
-    var retireAge = parseNum(el('k401RetireAge').value);
-    var balance = parseNum(el('k401Balance').value);
-    var salary = parseNum(el('k401Salary').value);
-    var contribPct = parseNum(el('k401Contribution').value);
-    var returnPct = parseNum(el('k401Return').value);
-    var matchPct = parseNum(el('k401MatchPercent').value);
-    var matchLimitPct = parseNum(el('k401MatchLimit').value);
+    var currentAge = parseNum(el('k401CurrentAge'));
+    var retireAge = parseNum(el('k401RetireAge'));
+    var balance = parseNum(el('k401Balance'));
+    var salary = parseNum(el('k401Salary'));
+    var contribPct = parseNum(el('k401Contribution'));
+    var returnPct = parseNum(el('k401Return'));
+    var matchPct = parseNum(el('k401MatchPercent'));
+    var matchLimitPct = parseNum(el('k401MatchLimit'));
     var out = el('k401Output'); var stats = el('k401Stats');
     try {
       if ([currentAge, retireAge, balance, salary, contribPct, returnPct, matchPct, matchLimitPct].some(isNaN)) throw new Error('Enter valid numbers for all fields.');

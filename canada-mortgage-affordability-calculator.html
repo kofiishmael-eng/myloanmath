@@ -122,23 +122,24 @@
 </div>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="row">
-    <div class="field"><label for="afIncome" data-help="Total gross (before-tax) income of everyone on the mortgage.">Gross household income per year (CAD)</label><input type="text" id="afIncome" value="120000" inputmode="decimal"></div>
-    <div class="field"><label for="afDown" data-help="The cash you will put down. The minimum is 5% of the first $500,000, 10% of the part up to $1.5 million, and 20% at $1.5 million or more.">Down payment (CAD)</label><input type="text" id="afDown" value="100000" inputmode="decimal"></div>
+    <div class="field"><label for="afIncome" data-help="Total gross (before-tax) income of everyone on the mortgage.">Gross household income per year (CAD)</label><input type="text" id="afIncome" value="120000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="afDown" data-help="The cash you will put down. The minimum is 5% of the first $500,000, 10% of the part up to $1.5 million, and 20% at $1.5 million or more.">Down payment (CAD)</label><input type="text" id="afDown" value="100000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="afRate" data-help="The rate you expect to be offered. You must qualify at this rate plus 2%, or at 5.25% if that is higher.">Mortgage rate (%)</label><input type="text" id="afRate" value="4.5" inputmode="decimal"></div>
+    <div class="field"><label for="afRate" data-help="The rate you expect to be offered. You must qualify at this rate plus 2%, or at 5.25% if that is higher.">Mortgage rate (%)</label><input type="text" id="afRate" value="4.5" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
     <div class="field" style="max-width:200px;"><label for="afAmort" data-help="With less than 20% down, the maximum is 25 years, or 30 for first-time buyers and new builds.">Amortization</label>
       <select id="afAmort"><option value="25" selected>25 years</option><option value="30">30 years</option><option value="20">20 years</option><option value="15">15 years</option></select>
     </div>
   </div>
   <div class="row">
-    <div class="field"><label for="afDebts" data-help="Monthly payments on car loans, student loans, lines of credit and credit cards (use 3% of the balance for cards if you carry one).">Other debt payments per month</label><input type="text" id="afDebts" value="0" inputmode="decimal"></div>
-    <div class="field"><label for="afTax" data-help="Estimated yearly property tax on the home you want to buy.">Property tax per year</label><input type="text" id="afTax" value="4800" inputmode="decimal"></div>
+    <div class="field"><label for="afDebts" data-help="Monthly payments on car loans, student loans, lines of credit and credit cards (use 3% of the balance for cards if you carry one).">Other debt payments per month</label><input type="text" id="afDebts" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="afTax" data-help="Estimated yearly property tax on the home you want to buy.">Property tax per year</label><input type="text" id="afTax" value="4800" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="afHeat" data-help="Lenders include heating in housing costs. $100 to $150 a month is a common estimate.">Heating per month</label><input type="text" id="afHeat" value="100" inputmode="decimal"></div>
-    <div class="field"><label for="afCondo" data-help="Monthly condo fees, if any. Half of them count toward the debt ratios.">Condo fees per month</label><input type="text" id="afCondo" value="0" inputmode="decimal"></div>
+    <div class="field"><label for="afHeat" data-help="Lenders include heating in housing costs. $100 to $150 a month is a common estimate.">Heating per month</label><input type="text" id="afHeat" value="100" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="afCondo" data-help="Monthly condo fees, if any. Half of them count toward the debt ratios.">Condo fees per month</label><input type="text" id="afCondo" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="opts"><label class="opt"><input type="checkbox" id="afFirstTime"> First-time buyer or buying a new build (allows a 30-year insured mortgage)</label></div>
 
@@ -214,10 +215,10 @@
   <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
-<script src="finance.js?v=f35457de4b"></script>
+<script src="finance.js?v=f4154b6f40"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
-<script src="shareState.js?v=07248ec14b"></script>
+<script src="shareState.js?v=c98086db67"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("canada-mortgage-affordability-calculator.html", "Mortgage Affordability Calculator (Canada)");</script>
 <script>
@@ -226,7 +227,7 @@
   if (!mod || !mod.calculateCanadianAffordability) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function money(n, d){ return '$' + n.toLocaleString('en-CA',{minimumFractionDigits:d===0?0:2,maximumFractionDigits:d===0?0:2}); }
-  function num(id){ var s=String(el(id).value).trim().replace(/[,$%\s]/g,''); if(s==='') return 0; if(!/^\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function num(id){ var e=el(id); return e.value.trim()==='' ? 0 : mod.readInput(e); }
 
   function compute(){
     var out = el('afOutput'), stats = el('afStats'), note = el('afNote');

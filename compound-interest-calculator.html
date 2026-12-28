@@ -118,12 +118,13 @@
 
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="row">
-    <div class="field"><label for="ciPrincipal" data-help="What you are starting with, before any contributions.">Starting amount</label><input type="text" id="ciPrincipal" value="10000" inputmode="decimal"></div>
-    <div class="field"><label for="ciRate" data-help="Expected annual return. This is an assumption rather than a fact — try it two points either side and see how far the answer moves.">Annual interest rate (%)</label><input type="text" id="ciRate" value="5" inputmode="decimal"></div>
+    <div class="field"><label for="ciPrincipal" data-help="What you are starting with, before any contributions.">Starting amount</label><input type="text" id="ciPrincipal" value="10000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="ciRate" data-help="Expected annual return. This is an assumption rather than a fact — try it two points either side and see how far the answer moves.">Annual interest rate (%)</label><input type="text" id="ciRate" value="5" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="ciYears" data-help="How long the money stays invested. Time matters more than rate over long periods.">Time period (years)</label><input type="text" id="ciYears" value="10" inputmode="decimal"></div>
+    <div class="field"><label for="ciYears" data-help="How long the money stays invested. Time matters more than rate over long periods.">Time period (years)</label><input type="text" id="ciYears" value="10" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
     <div class="field" style="max-width:200px;"><label for="ciCompounds" data-help="How often interest is added to the balance. More frequent compounding helps slightly, but the rate and the time matter far more.">Compounding frequency</label>
       <select id="ciCompounds">
         <option value="12" selected>Monthly</option>
@@ -134,7 +135,7 @@
     </div>
   </div>
   <div class="row">
-    <div class="field"><label for="ciContribution" data-help="What you add each month. Over shorter horizons this matters more than the return does.">Monthly contribution (optional)</label><input type="text" id="ciContribution" value="0" inputmode="decimal"></div>
+    <div class="field"><label for="ciContribution" data-help="What you add each month. Over shorter horizons this matters more than the return does.">Monthly contribution (optional)</label><input type="text" id="ciContribution" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="result" aria-live="polite" aria-atomic="true">
     <div class="result-label">Future value</div>
@@ -219,12 +220,12 @@
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="numberToWords.js?v=a2080f3262"></script>
-<script src="finance.js?v=f35457de4b"></script>
+<script src="finance.js?v=f4154b6f40"></script>
 <script src="export.js?v=289f998d0c"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
-<script src="shareState.js?v=07248ec14b"></script>
+<script src="shareState.js?v=c98086db67"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("compound-interest-calculator.html", "Compound Interest Calculator");</script>
 
@@ -235,15 +236,15 @@
   if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e){ return mod.readInput(e); }
   function compute(){
     var out = el('ciOutput'); var stats = el('ciStats');
     try {
-      var principal = parseNum(el('ciPrincipal').value);
-      var rate = parseNum(el('ciRate').value);
-      var years = parseNum(el('ciYears').value);
-      var compounds = parseNum(el('ciCompounds').value);
-      var contribution = parseNum(el('ciContribution').value);
+      var principal = parseNum(el('ciPrincipal'));
+      var rate = parseNum(el('ciRate'));
+      var years = parseNum(el('ciYears'));
+      var compounds = parseNum(el('ciCompounds'));
+      var contribution = parseNum(el('ciContribution'));
       if ([principal, rate, years, compounds, contribution].some(isNaN)) throw new Error('Enter valid numbers in every field.');
       var r = mod.compoundInterest({ principal: principal, annualRatePercent: rate, years: years, compoundsPerYear: compounds, monthlyContribution: contribution });
       out.textContent = fmtMoney(r.futureValue); out.classList.remove('error');
@@ -304,8 +305,7 @@ document.addEventListener('click', function(e){
 (function(){
   var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
   if (!F || !C || !box) return;
-  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
   function draw(){
     try{
@@ -333,8 +333,7 @@ document.addEventListener('click', function(e){
 (function(){
   var F=window.FinanceTools, X=window.CsvExport;
   if(!F||!X) return;
-  function n(id){var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function v(id){var e=document.getElementById(id); return e?e.value:'';}
   X.attach('csvBtn', 'compound-interest-projection', function(){
     var p=n('ciPrincipal'), r=n('ciRate'), y=n('ciYears'), c=n('ciContribution');

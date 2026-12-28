@@ -44,21 +44,22 @@
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="compare-grid">
     <div class="compare-col" id="loanAColumn">
       <h2 class="compare-heading">Loan A</h2>
-      <div class="field" style="margin-bottom:12px;"><label for="loanAAmount" data-help="The amount borrowed under the first offer.">Amount</label><input type="text" id="loanAAmount" value="25000" inputmode="decimal"></div>
-      <div class="field" style="margin-bottom:12px;"><label for="loanARate" data-help="The rate on the first offer. Compare APRs rather than rates where you have them, since APR includes fees.">Interest rate (%)</label><input type="text" id="loanARate" value="6.5" inputmode="decimal"></div>
-      <div class="field" style="margin-bottom:12px;"><label for="loanATermValue" data-help="The term of the first offer.">Term</label><input type="text" id="loanATermValue" value="5" inputmode="decimal"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanAAmount" data-help="The amount borrowed under the first offer.">Amount</label><input type="text" id="loanAAmount" value="25000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanARate" data-help="The rate on the first offer. Compare APRs rather than rates where you have them, since APR includes fees.">Interest rate (%)</label><input type="text" id="loanARate" value="6.5" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanATermValue" data-help="The term of the first offer.">Term</label><input type="text" id="loanATermValue" value="5" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
       <div class="field"><label for="loanATermUnit" data-help="Whether the first term is in years or months.">Term unit</label>
         <select id="loanATermUnit"><option value="years" selected>Years</option><option value="months">Months</option></select>
       </div>
     </div>
     <div class="compare-col" id="loanBColumn">
       <h2 class="compare-heading">Loan B</h2>
-      <div class="field" style="margin-bottom:12px;"><label for="loanBAmount" data-help="The amount borrowed under the second offer.">Amount</label><input type="text" id="loanBAmount" value="25000" inputmode="decimal"></div>
-      <div class="field" style="margin-bottom:12px;"><label for="loanBRate" data-help="The rate on the second offer.">Interest rate (%)</label><input type="text" id="loanBRate" value="7.25" inputmode="decimal"></div>
-      <div class="field" style="margin-bottom:12px;"><label for="loanBTermValue" data-help="The term of the second offer. Different terms are exactly why comparing monthly payments alone misleads.">Term</label><input type="text" id="loanBTermValue" value="6" inputmode="decimal"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanBAmount" data-help="The amount borrowed under the second offer.">Amount</label><input type="text" id="loanBAmount" value="25000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanBRate" data-help="The rate on the second offer.">Interest rate (%)</label><input type="text" id="loanBRate" value="7.25" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+      <div class="field" style="margin-bottom:12px;"><label for="loanBTermValue" data-help="The term of the second offer. Different terms are exactly why comparing monthly payments alone misleads.">Term</label><input type="text" id="loanBTermValue" value="6" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
       <div class="field"><label for="loanBTermUnit" data-help="Whether the second term is in years or months.">Term unit</label>
         <select id="loanBTermUnit"><option value="years" selected>Years</option><option value="months">Months</option></select>
       </div>
@@ -80,7 +81,7 @@
 
   <div class="result" style="margin-top:20px; background:var(--accent); border-color:var(--accent);">
     <div class="result-label" style="color:#fff;">The difference</div>
-    <div class="result-text" id="compareSummary" style="color:#fff; font-size:16px;">-</div>
+    <div class="result-text" id="compareSummary" aria-live="polite" aria-atomic="true" style="color:#fff; font-size:16px;">-</div>
   </div>
 </div>
   <div id="toolChart"></div>
@@ -90,10 +91,10 @@
 </div>
 
 <script src="../numberToWords.js?v=a2080f3262"></script>
-<script src="../finance.js?v=f35457de4b"></script>
+<script src="../finance.js?v=f4154b6f40"></script>
 <script src="../charts.js?v=0b2bdf3dba"></script>
 <script src="../recentTools.js?v=6570ab093f"></script>
-<script src="../shareState.js?v=07248ec14b"></script>
+<script src="../shareState.js?v=c98086db67"></script>
 <script src="../tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("loan-comparison-calculator.html", "Loan Comparison Calculator");</script>
 <script>
@@ -102,12 +103,12 @@
   if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e){ return mod.readInput(e); }
 
   function computeOne(prefix){
-    var amount = parseNum(el(prefix + 'Amount').value);
-    var rate = parseNum(el(prefix + 'Rate').value);
-    var termVal = parseNum(el(prefix + 'TermValue').value);
+    var amount = parseNum(el(prefix + 'Amount'));
+    var rate = parseNum(el(prefix + 'Rate'));
+    var termVal = parseNum(el(prefix + 'TermValue'));
     var termUnit = el(prefix + 'TermUnit').value;
     var termMonths = termUnit === 'years' ? termVal * 12 : termVal;
     var out = el(prefix + 'Output'); var stats = el(prefix + 'Stats');
@@ -200,8 +201,7 @@ document.addEventListener('click', function(e){
 (function(){
   var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
   if (!F || !C || !box) return;
-  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
   function draw(){
     try{

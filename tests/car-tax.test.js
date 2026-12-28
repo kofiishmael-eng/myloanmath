@@ -5,7 +5,7 @@ for(const file of ['auto-loan-calculator.html','embed/auto-loan-calculator.html'
   const html=fs.readFileSync(path.join(__dirname,'..',file),'utf8');
   const source=html.split('<script>').find(s=>s.includes('window.vehicleQuote = quote')).split('</script>')[0];
   const nodes={};
-  function get(id){return nodes[id]??={value:'0',checked:false,style:{},classList:{add(){},remove(){}},addEventListener(type,fn){this[type]=fn;}};}
+  function get(id){const match=html.match(new RegExp('<input[^>]*id="'+id+'"[^>]*data-number-kind="([^"]+)"'));return nodes[id]??={dataset:{numberKind:match&&match[1]},value:'0',checked:false,style:{},classList:{add(){},remove(){}},addEventListener(type,fn){this[type]=fn;}};}
   for(const [id,value] of Object.entries({autoPrice:'25,000',autoDownPayment:'5,000',autoRate:'6.5',autoTermMonths:'60'}))get(id).value=value;
   const window={FinanceTools:require('../finance')};
   vm.runInNewContext(source,{window,document:{getElementById:get}});

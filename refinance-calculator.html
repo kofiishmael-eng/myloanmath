@@ -135,22 +135,23 @@
 </header>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="result-label" style="color:var(--accent);">Your current loan</div>
   <div class="row">
-    <div class="field"><label for="rfBalance" data-help="What you currently owe, not the original loan amount.">Current balance</label><input type="text" id="rfBalance" value="280000" inputmode="decimal"></div>
-    <div class="field"><label for="rfCurrentRate" data-help="The rate on your existing loan.">Current interest rate (%)</label><input type="text" id="rfCurrentRate" value="7.5" inputmode="decimal"></div>
+    <div class="field"><label for="rfBalance" data-help="What you currently owe, not the original loan amount.">Current balance</label><input type="text" id="rfBalance" value="280000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rfCurrentRate" data-help="The rate on your existing loan.">Current interest rate (%)</label><input type="text" id="rfCurrentRate" value="7.5" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="rfRemainingValue" data-help="Years left on the current loan. This matters as much as the rate — refinancing back to a full term is what makes a cheaper-looking loan cost more.">Years remaining</label><input type="text" id="rfRemainingValue" value="24" inputmode="decimal"></div>
+    <div class="field"><label for="rfRemainingValue" data-help="Years left on the current loan. This matters as much as the rate — refinancing back to a full term is what makes a cheaper-looking loan cost more.">Years remaining</label><input type="text" id="rfRemainingValue" value="24" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
   </div>
 
   <div class="result-label" style="color:var(--accent); margin-top:22px;">The refinance you're considering</div>
   <div class="row">
-    <div class="field"><label for="rfNewRate" data-help="The rate being offered on the new loan.">New interest rate (%)</label><input type="text" id="rfNewRate" value="6" inputmode="decimal"></div>
-    <div class="field"><label for="rfNewTerm" data-help="The term of the new loan. Resetting a part-paid loan to a fresh full term lowers the payment while raising the total.">New loan term (years)</label><input type="text" id="rfNewTerm" value="30" inputmode="decimal"></div>
+    <div class="field"><label for="rfNewRate" data-help="The rate being offered on the new loan.">New interest rate (%)</label><input type="text" id="rfNewRate" value="6" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rfNewTerm" data-help="The term of the new loan. Resetting a part-paid loan to a fresh full term lowers the payment while raising the total.">New loan term (years)</label><input type="text" id="rfNewTerm" value="30" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="rfClosingCosts" data-help="Fees charged to complete the refinance. Dividing these by the monthly saving gives the break-even month.">Closing costs</label><input type="text" id="rfClosingCosts" value="6000" inputmode="decimal"></div>
+    <div class="field"><label for="rfClosingCosts" data-help="Fees charged to complete the refinance. Dividing these by the monthly saving gives the break-even month.">Closing costs</label><input type="text" id="rfClosingCosts" value="6000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
     <div class="field"><label for="rfRollIn" data-help="Rolling costs into the loan avoids paying cash upfront, but you then borrow and pay interest on them for the whole term.">Pay closing costs</label><select id="rfRollIn"><option value="0" selected>Upfront, in cash</option><option value="1">Roll into the new loan</option></select></div>
   </div>
 
@@ -228,11 +229,11 @@
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="numberToWords.js?v=a2080f3262"></script>
-<script src="finance.js?v=f35457de4b"></script>
+<script src="finance.js?v=f4154b6f40"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
-<script src="shareState.js?v=07248ec14b"></script>
+<script src="shareState.js?v=c98086db67"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("refinance-calculator.html", "Refinance Break-Even Calculator");</script>
 <script>
@@ -241,7 +242,7 @@
   if (!mod) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function fmtMoney(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str){ var s=String(str).trim().replace(/,/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e){ return mod.readInput(e); }
   function duration(months){
     var y = Math.floor(months/12), m = months%12;
     if (y===0) return m + (m===1?' month':' months');
@@ -251,12 +252,12 @@
   var lastResult = null;
 
   function compute(){
-    var balance = parseNum(el('rfBalance').value);
-    var curRate = parseNum(el('rfCurrentRate').value);
-    var remainingYears = parseNum(el('rfRemainingValue').value);
-    var newRate = parseNum(el('rfNewRate').value);
-    var newTermYears = parseNum(el('rfNewTerm').value);
-    var costs = parseNum(el('rfClosingCosts').value);
+    var balance = parseNum(el('rfBalance'));
+    var curRate = parseNum(el('rfCurrentRate'));
+    var remainingYears = parseNum(el('rfRemainingValue'));
+    var newRate = parseNum(el('rfNewRate'));
+    var newTermYears = parseNum(el('rfNewTerm'));
+    var costs = parseNum(el('rfClosingCosts'));
     var rollIn = el('rfRollIn').value === '1';
     var out = el('rfOutput'), stats = el('rfStats');
     var warnCard = el('rfWarningCard'), warnText = el('rfWarningText');
@@ -358,8 +359,7 @@ document.addEventListener('click', function(e){
 (function(){
   var F = window.FinanceTools, C = window.Charts, box = document.getElementById('toolChart');
   if (!F || !C || !box) return;
-  function n(id){ var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function v(id){ var e=document.getElementById(id); return e ? e.value : ''; }
   function draw(){
     try{

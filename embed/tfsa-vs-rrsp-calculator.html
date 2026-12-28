@@ -41,6 +41,7 @@
 </div>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="row">
     <div class="field" style="max-width:260px;"><label for="tvProvince" data-help="Where you live now. The calculator assumes you retire in the same province.">Province or territory</label><select id="tvProvince"></select></div>
     <div class="field" style="max-width:160px;"><label for="tvYear" data-help="The tax year whose rates are used, for both your tax now and in retirement (in today's dollars).">Tax year</label>
@@ -48,16 +49,16 @@
     </div>
   </div>
   <div class="row">
-    <div class="field"><label for="tvIncome" data-help="Your income this year, before any RRSP deduction.">Income now (CAD)</label><input type="text" id="tvIncome" value="80000" inputmode="decimal"></div>
-    <div class="field"><label for="tvAmount" data-help="The amount of your pre-tax income you want to save. In the RRSP it all goes in and you get the tax back as a refund. In the TFSA you pay the tax first, so less goes in.">Amount to save, before tax (CAD)</label><input type="text" id="tvAmount" value="5000" inputmode="decimal"></div>
+    <div class="field"><label for="tvIncome" data-help="Your income this year, before any RRSP deduction.">Income now (CAD)</label><input type="text" id="tvIncome" value="80000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="tvAmount" data-help="The amount of your pre-tax income you want to save. In the RRSP it all goes in and you get the tax back as a refund. In the TFSA you pay the tax first, so less goes in.">Amount to save, before tax (CAD)</label><input type="text" id="tvAmount" value="5000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="tvYears" data-help="How long the money stays invested before you start withdrawing.">Years until retirement</label><input type="text" id="tvYears" value="25" inputmode="numeric"></div>
-    <div class="field"><label for="tvReturn" data-help="Expected yearly return after inflation. Everything is shown in today's dollars, so use a real return (for example 4% if you expect 6% with 2% inflation).">Annual return after inflation (%)</label><input type="text" id="tvReturn" value="4" inputmode="decimal"></div>
+    <div class="field"><label for="tvYears" data-help="How long the money stays invested before you start withdrawing.">Years until retirement</label><input type="text" id="tvYears" value="25" inputmode="numeric" data-number-kind="number" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="tvReturn" data-help="Expected yearly return after inflation. Everything is shown in today's dollars, so use a real return (for example 4% if you expect 6% with 2% inflation).">Annual return after inflation (%)</label><input type="text" id="tvReturn" value="4" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="tvRetIncome" data-help="Your expected yearly income in retirement from other sources, in today's dollars: CPP, OAS, workplace pensions and other RRSP or RRIF withdrawals. Not counting this savings.">Other retirement income per year (today&rsquo;s $)</label><input type="text" id="tvRetIncome" value="40000" inputmode="decimal"></div>
-    <div class="field"><label for="tvWithdraw" data-help="How many years you will spread the RRSP withdrawals over. Spreading them keeps each year's withdrawal in a lower bracket.">Years of withdrawals</label><input type="text" id="tvWithdraw" value="20" inputmode="numeric"></div>
+    <div class="field"><label for="tvRetIncome" data-help="Your expected yearly income in retirement from other sources, in today's dollars: CPP, OAS, workplace pensions and other RRSP or RRIF withdrawals. Not counting this savings.">Other retirement income per year (today&rsquo;s $)</label><input type="text" id="tvRetIncome" value="40000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="tvWithdraw" data-help="How many years you will spread the RRSP withdrawals over. Spreading them keeps each year's withdrawal in a lower bracket.">Years of withdrawals</label><input type="text" id="tvWithdraw" value="20" inputmode="numeric" data-number-kind="number" aria-describedby="numberFormatHint"></div>
   </div>
 
   <div class="result" aria-live="polite" aria-atomic="true">
@@ -71,10 +72,10 @@
 </div>
 </div>
 
-<script src="../finance.js?v=f35457de4b"></script>
+<script src="../finance.js?v=f4154b6f40"></script>
 <script src="../recentTools.js?v=6570ab093f"></script>
 <script src="../usage.js?v=cbc758eb9d"></script>
-<script src="../shareState.js?v=07248ec14b"></script>
+<script src="../shareState.js?v=c98086db67"></script>
 <script src="../tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("tfsa-vs-rrsp-calculator.html", "TFSA vs RRSP Calculator");</script>
 <script>
@@ -83,7 +84,7 @@
   if (!mod || !mod.calculateTfsaVsRrsp) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function money(n){ return '$' + n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function num(id){ var s=String(el(id).value).trim().replace(/[,$%\s]/g,''); if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function num(id){ return mod.readInput(el(id)); }
 
   var provs = mod.PROVINCE_TAX_2027, sel = el('tvProvince');
   Object.keys(provs).sort(function(a,b){ return provs[a].name.localeCompare(provs[b].name); }).forEach(function(code){

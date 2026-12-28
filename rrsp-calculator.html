@@ -122,6 +122,7 @@
 </div>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Enter amounts as 25,000.50 or 25 000,50.</p>
   <div class="row">
     <div class="field" style="max-width:260px;"><label for="rrProvince" data-help="Where you lived on December 31 of the tax year. That decides which province taxes you.">Province or territory</label><select id="rrProvince"></select></div>
     <div class="field" style="max-width:160px;"><label for="rrYear" data-help="The tax return you are claiming the deduction on. Contributions made up to March 1, 2027 can go on your 2026 return.">Tax year</label>
@@ -129,12 +130,12 @@
     </div>
   </div>
   <div class="row">
-    <div class="field"><label for="rrIncome" data-help="Your total income for the year before the RRSP deduction: salary, self-employment, interest and so on.">Income for the year (CAD)</label><input type="text" id="rrIncome" value="80000" inputmode="decimal"></div>
-    <div class="field"><label for="rrContribution" data-help="The amount you contribute and deduct for this tax year.">RRSP contribution (CAD)</label><input type="text" id="rrContribution" value="5000" inputmode="decimal"></div>
+    <div class="field"><label for="rrIncome" data-help="Your total income for the year before the RRSP deduction: salary, self-employment, interest and so on.">Income for the year (CAD)</label><input type="text" id="rrIncome" value="80000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rrContribution" data-help="The amount you contribute and deduct for this tax year.">RRSP contribution (CAD)</label><input type="text" id="rrContribution" value="5000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="rrLimit" data-help="Optional. Your &quot;RRSP deduction limit&quot; is printed on your latest Notice of Assessment and in CRA My Account. Leave blank if you don't know it.">Your RRSP deduction limit (optional)</label><input type="text" id="rrLimit" value="" inputmode="decimal" placeholder="From your Notice of Assessment"></div>
-    <div class="field"><label for="rrOther" data-help="Optional. Other deductions you are already claiming, such as union dues or child care expenses.">Other deductions (optional)</label><input type="text" id="rrOther" value="" inputmode="decimal" placeholder="0"></div>
+    <div class="field"><label for="rrLimit" data-help="Optional. Your &quot;RRSP deduction limit&quot; is printed on your latest Notice of Assessment and in CRA My Account. Leave blank if you don't know it.">Your RRSP deduction limit (optional)</label><input type="text" id="rrLimit" value="" inputmode="decimal" placeholder="From your Notice of Assessment" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="rrOther" data-help="Optional. Other deductions you are already claiming, such as union dues or child care expenses.">Other deductions (optional)</label><input type="text" id="rrOther" value="" inputmode="decimal" placeholder="0" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
 
   <div class="result" aria-live="polite" aria-atomic="true">
@@ -212,11 +213,11 @@
   <p style="margin-top:10px;">Calculations run in your browser. Share links only with people you trust.</p>
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
-<script src="finance.js?v=f35457de4b"></script>
+<script src="finance.js?v=f4154b6f40"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
-<script src="shareState.js?v=07248ec14b"></script>
+<script src="shareState.js?v=c98086db67"></script>
 <script src="tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("rrsp-calculator.html", "RRSP Tax Refund Calculator");</script>
 <script>
@@ -225,7 +226,7 @@
   if (!mod || !mod.calculateRRSPRefund) { document.getElementById('fallbackBanner').style.display='block'; return; }
   function el(id){ return document.getElementById(id); }
   function money(n){ return '$' + n.toLocaleString('en-CA',{minimumFractionDigits:2,maximumFractionDigits:2}); }
-  function parseNum(str, blankOk){ var s=String(str).trim().replace(/[,$\s]/g,''); if(s==='' && blankOk) return null; if(!/^-?\d+(\.\d+)?$/.test(s)) return NaN; return parseFloat(s); }
+  function parseNum(e, blankOk){ if (blankOk && !e.value.trim()) return null; return mod.readInput(e); }
 
   // Province list, alphabetical, Ontario selected.
   var provs = mod.PROVINCE_TAX_2027, sel = el('rrProvince');
@@ -242,8 +243,8 @@
   function compute(){
     var out = el('rrOutput'), stats = el('rrStats'), note = el('rrNote');
     try {
-      var income = parseNum(el('rrIncome').value), c = parseNum(el('rrContribution').value);
-      var limit = parseNum(el('rrLimit').value, true), other = parseNum(el('rrOther').value, true);
+      var income = parseNum(el('rrIncome')), c = parseNum(el('rrContribution'));
+      var limit = parseNum(el('rrLimit'), true), other = parseNum(el('rrOther'), true);
       if (isNaN(income) || isNaN(c)) throw new Error('Enter valid numbers for income and contribution.');
       if (limit !== null && isNaN(limit)) throw new Error('Enter your deduction limit as a number, or leave it blank.');
       if (other !== null && isNaN(other)) throw new Error('Enter other deductions as a number, or leave it blank.');
