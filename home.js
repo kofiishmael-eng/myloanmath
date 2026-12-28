@@ -14,7 +14,7 @@
     const hay=normalise([entry.title,entry.keywords,entry.group].join(' '));
     const terms=q.split(' ').filter(t=>t&&!stop.has(t));
     if(!terms.length) return q && title.includes(q)?100:0;
-    const matches=(text,t)=>text.includes(t)||(t.length>3&&t.endsWith('s')&&text.includes(t.slice(0,-1)));
+    const matches=(text,t)=>t.length<=3?text.split(' ').includes(t):text.includes(t)||(t.endsWith('s')&&text.includes(t.slice(0,-1)));
     if(!terms.every(t=>matches(hay,t)))return 0;
     return (title===q?1000:0)+(title.includes(q)?100:0)+terms.reduce((n,t)=>n+(matches(title,t)?15:matches(group,t)?3:1),0);
   }
@@ -30,6 +30,14 @@
       title:a.textContent.trim(),href:a.getAttribute('href'),keywords:a.dataset.search||'',
       group:a.closest('.idx-col').querySelector('h3').textContent.trim()
     }));
+    const seen=new Set(entries.map(e=>e.href));
+    doc.querySelectorAll('.home-goals a[href^="blog-"], .home-guides a[href^="blog-"]').forEach(a=>{
+      const href=a.getAttribute('href');
+      if(seen.has(href))return;
+      const strong=a.querySelector('strong');
+      entries.push({href,title:(strong||a).textContent.trim(),keywords:a.textContent.trim(),group:'Financial guides'});
+      seen.add(href);
+    });
     const results=el('searchResults'),list=el('resultList'),status=el('searchStatus'),browse=el('homeBrowse');
     function render(){
       const query=input.value.trim();

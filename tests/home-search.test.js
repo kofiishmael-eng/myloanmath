@@ -22,6 +22,7 @@ test('multiword search ranks natural queries and Canadian/US aliases',()=>{
     ['mortgage affordability','canada-mortgage-affordability-calculator.html'],
     ['savings goal','savings-goal-calculator.html'],['percentage','percentage-calculator.html'],
   ])assert.equal(find(query)[0],expected,query);
+  assert.deepEqual(find('car payments'),['auto-loan-calculator.html']);
   assert.deepEqual(find('xyzabc nonsense'),[]);
   assert.deepEqual(find(''),[]);
   assert.equal(normalise(' Québec  '),'quebec');
