@@ -46,6 +46,9 @@
       return rawValue === '0' || rawValue === '1';
     }
     if (isNumericField(elementNode)) {
+      if (elementNode.dataset && elementNode.dataset.numberKind && window.FinanceTools) {
+        return Number.isFinite(window.FinanceTools.parseInput(rawValue, elementNode.dataset.numberKind));
+      }
       return NUMERIC.test(rawValue) && /[0-9]/.test(rawValue);
     }
     return false;
@@ -98,20 +101,28 @@
     return out;
   }
 
-  function buildQuery(fields) {
+  function buildQuery(fields, config) {
     var parts = [];
     Object.keys(fields).forEach(function (param) {
       var node = document.getElementById(fields[param]);
       if (!node) return;
-      var value = readValue(node);
+      var value = config && config.readValue ? config.readValue(node) : undefined;
+      if (value === undefined) value = readValue(node);
+      // Validate the exact text using the same field parser as the calculator.
+      if (value !== '' && node.dataset && node.dataset.numberKind && window.FinanceTools) {
+        // A page override already returns a canonical value in its stored unit.
+        var parsed = window.FinanceTools.parseInput(value, node.dataset.numberKind);
+        if (!Number.isFinite(parsed)) return;
+        // Keep the validated spelling: even small decimals must not become exponent notation.
+      }
       if (value === '' || value === null || typeof value === 'undefined') return;
       parts.push(encodeURIComponent(param) + '=' + encodeURIComponent(value));
     });
     return parts.length ? '?shared=1#scenario=' + parts.join('&') : '';
   }
 
-  function shareUrl(fields) {
-    return window.location.origin + window.location.pathname + buildQuery(fields);
+  function shareUrl(fields, config) {
+    return window.location.origin + window.location.pathname + buildQuery(fields, config);
   }
 
   function copyText(text) {
@@ -158,7 +169,7 @@
       var idleLabel = button.textContent;
       button.addEventListener('click', function () {
         if (!window.confirm('Anyone with this link can read the calculator inputs. Only share values you are comfortable disclosing. Copy this scenario?')) return;
-        var url = shareUrl(fields);
+        var url = shareUrl(fields, config);
         copyText(url).then(function () {
           button.textContent = 'Link copied!';
           if (window.toolEvent) window.toolEvent('calculator_share');
@@ -172,7 +183,7 @@
       });
     }
 
-    return { applied: applied, shareUrl: function () { return shareUrl(fields); } };
+    return { applied: applied, shareUrl: function () { return shareUrl(fields, config); } };
   }
 
   window.ShareState = { init: init };

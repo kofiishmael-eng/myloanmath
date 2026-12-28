@@ -36,40 +36,41 @@
 <div class="fallback-banner" id="fallbackBanner">Something went wrong loading the calculator engine. Open your browser's console (F12) to see the error.</div>
 
 <div class="card">
+  <p class="note" id="numberFormatHint">Amounts: 25,000.50 or 25 000,50. Rates: 6.5 or 6,5 (optional %).</p>
   <div class="row">
-    <div class="field"><label for="homePrice" data-help="The agreed purchase price, before any down payment. Not the amount you are borrowing — that is this figure minus the down payment.">Home price</label><input type="text" id="homePrice" value="400000" inputmode="decimal"></div>
-    <div class="field"><label for="downPayment" data-help="Cash you pay upfront. Below 20% most US lenders require PMI, which this calculator adds automatically and removes once the balance reaches 78% of the purchase price.">Down payment</label><span class="unit-toggle" role="group" aria-label="Units for Down payment"><button type="button" data-unit-for="downPayment" data-unit="pct" aria-pressed="true">%</button><button type="button" data-unit-for="downPayment" data-unit="amt" aria-pressed="false">$</button></span><input type="text" id="downPayment" value="20" inputmode="decimal"></div>
+    <div class="field"><label for="homePrice" data-help="The agreed purchase price, before any down payment. Not the amount you are borrowing — that is this figure minus the down payment.">Home price</label><input type="text" id="homePrice" value="400000" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="downPayment" data-help="Cash you pay upfront. Below 20% most US lenders require PMI, which this calculator adds automatically and removes once the balance reaches 78% of the purchase price.">Down payment</label><span class="unit-toggle" role="group" aria-label="Units for Down payment"><button type="button" data-unit-for="downPayment" data-unit="pct" aria-pressed="true">%</button><button type="button" data-unit-for="downPayment" data-unit="amt" aria-pressed="false">$</button></span><input type="text" id="downPayment" value="20" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="mortgageRate" data-help="The interest rate on the loan, not the APR. APR also folds in lender fees charged at closing, so it is usually slightly higher.">Interest rate (%)</label><input type="text" id="mortgageRate" value="6.5" inputmode="decimal"></div>
-    <div class="field"><label for="mortgageTerm" data-help="How many years the loan runs. A shorter term means a higher payment but far less total interest.">Loan term (years)</label><input type="text" id="mortgageTerm" value="30" inputmode="decimal"></div>
+    <div class="field"><label for="mortgageRate" data-help="The interest rate on the loan, not the APR. APR also folds in lender fees charged at closing, so it is usually slightly higher.">Interest rate (%)</label><input type="text" id="mortgageRate" value="6.5" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="mortgageTerm" data-help="How many years the loan runs. A shorter term means a higher payment but far less total interest.">Loan term (years)</label><input type="text" id="mortgageTerm" value="30" inputmode="decimal" data-number-kind="number" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="propertyTax" data-help="Annual property tax as a share of the home value. Rates vary enormously by state and county — the figure on a recent tax bill for the specific address beats any average.">Property tax</label><span class="unit-toggle" role="group" aria-label="Units for Property tax"><button type="button" data-unit-for="propertyTax" data-unit="pct" aria-pressed="true">%/yr</button><button type="button" data-unit-for="propertyTax" data-unit="amt" aria-pressed="false">$/yr</button></span><input type="text" id="propertyTax" value="1.1" inputmode="decimal"></div>
-    <div class="field"><label for="homeInsurance" data-help="Annual homeowners insurance premium. Collected monthly through escrow alongside your payment on most mortgages.">Home insurance ($ / year)</label><input type="text" id="homeInsurance" value="1800" inputmode="decimal"></div>
+    <div class="field"><label for="propertyTax" data-help="Annual property tax as a share of the home value. Rates vary enormously by state and county — the figure on a recent tax bill for the specific address beats any average.">Property tax</label><span class="unit-toggle" role="group" aria-label="Units for Property tax"><button type="button" data-unit-for="propertyTax" data-unit="pct" aria-pressed="true">%/yr</button><button type="button" data-unit-for="propertyTax" data-unit="amt" aria-pressed="false">$/yr</button></span><input type="text" id="propertyTax" value="1.1" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="homeInsurance" data-help="Annual homeowners insurance premium. Collected monthly through escrow alongside your payment on most mortgages.">Home insurance ($ / year)</label><input type="text" id="homeInsurance" value="1800" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
   <div class="row">
-    <div class="field"><label for="hoaFee" data-help="Monthly homeowners association or condo fee, if the property has one. It is not part of the loan and does not build equity.">HOA dues ($ / month)</label><input type="text" id="hoaFee" value="0" inputmode="decimal"></div>
-    <div class="field"><label for="otherCost" data-help="Anything else recurring you want included — maintenance, utilities a landlord used to cover, flood insurance. A common maintenance figure is about 1% of the home value a year.">Other monthly costs ($)</label><input type="text" id="otherCost" value="0" inputmode="decimal"></div>
+    <div class="field"><label for="hoaFee" data-help="Monthly homeowners association or condo fee, if the property has one. It is not part of the loan and does not build equity.">HOA dues ($ / month)</label><input type="text" id="hoaFee" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+    <div class="field"><label for="otherCost" data-help="Anything else recurring you want included — maintenance, utilities a landlord used to cover, flood insurance. A common maintenance figure is about 1% of the home value a year.">Other monthly costs ($)</label><input type="text" id="otherCost" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
   </div>
 
   <details class="more-options">
     <summary>More options &mdash; extra payments, cost increases, start date</summary>
     <div class="row" style="margin-top:10px;">
-      <div class="field"><label for="extraMonthly" data-help="An additional amount paid to principal every month. It does not reduce your required payment — it shortens the loan instead.">Extra payment each month ($)</label><input type="text" id="extraMonthly" value="0" inputmode="decimal"></div>
-      <div class="field"><label for="extraAnnual" data-help="A once-a-year extra payment, such as from a bonus or tax refund.">Extra payment each year ($)</label><input type="text" id="extraAnnual" value="0" inputmode="decimal"></div>
+      <div class="field"><label for="extraMonthly" data-help="An additional amount paid to principal every month. It does not reduce your required payment — it shortens the loan instead.">Extra payment each month ($)</label><input type="text" id="extraMonthly" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+      <div class="field"><label for="extraAnnual" data-help="A once-a-year extra payment, such as from a bonus or tax refund.">Extra payment each year ($)</label><input type="text" id="extraAnnual" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
     </div>
     <div class="row">
-      <div class="field"><label for="extraOneTime" data-help="A single lump sum. The earlier it lands, the more interest it removes, because it stops accruing from that moment.">One-time extra payment ($)</label><input type="text" id="extraOneTime" value="0" inputmode="decimal"></div>
-      <div class="field"><label for="extraOneTimeMonth" data-help="Which payment number the lump sum lands on. Earlier is worth substantially more.">Paid at payment number</label><input type="text" id="extraOneTimeMonth" value="12" inputmode="numeric"></div>
+      <div class="field"><label for="extraOneTime" data-help="A single lump sum. The earlier it lands, the more interest it removes, because it stops accruing from that moment.">One-time extra payment ($)</label><input type="text" id="extraOneTime" value="0" inputmode="decimal" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+      <div class="field"><label for="extraOneTimeMonth" data-help="Which payment number the lump sum lands on. Earlier is worth substantially more.">Paid at payment number</label><input type="text" id="extraOneTimeMonth" value="12" inputmode="numeric" data-number-kind="number" aria-describedby="numberFormatHint"></div>
     </div>
     <div class="row">
-      <div class="field"><label for="taxIncrease" data-help="How fast you expect property tax to rise each year. Assessments generally track home values, so leaving this at zero understates a 30-year total considerably.">Property tax increase (% / year)</label><input type="text" id="taxIncrease" value="0" inputmode="decimal"></div>
-      <div class="field"><label for="insIncrease" data-help="How fast you expect insurance premiums to rise each year. In several states these have risen far faster than general inflation.">Insurance increase (% / year)</label><input type="text" id="insIncrease" value="0" inputmode="decimal"></div>
+      <div class="field"><label for="taxIncrease" data-help="How fast you expect property tax to rise each year. Assessments generally track home values, so leaving this at zero understates a 30-year total considerably.">Property tax increase (% / year)</label><input type="text" id="taxIncrease" value="0" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
+      <div class="field"><label for="insIncrease" data-help="How fast you expect insurance premiums to rise each year. In several states these have risen far faster than general inflation.">Insurance increase (% / year)</label><input type="text" id="insIncrease" value="0" inputmode="decimal" data-number-kind="percent" aria-describedby="numberFormatHint"></div>
     </div>
     <div class="row">
       <div class="field"><label for="startMonth" data-help="When the first payment is due. Used to turn payment numbers into real calendar dates and to give you a payoff date.">First payment month</label><select id="startMonth"></select></div>
-      <div class="field"><label for="startYear" data-help="The year of your first payment. Used to turn payment numbers into real calendar dates.">First payment year</label><input type="text" id="startYear" value="2026" inputmode="numeric"></div>
+      <div class="field"><label for="startYear" data-help="The year of your first payment. Used to turn payment numbers into real calendar dates.">First payment year</label><input type="text" id="startYear" value="2026" inputmode="numeric" data-number-kind="number" aria-describedby="numberFormatHint"></div>
     </div>
   </details>
 
@@ -99,10 +100,10 @@
 </div>
 
 <script src="../numberToWords.js?v=a2080f3262"></script>
-<script src="../finance.js?v=f35457de4b"></script>
+<script src="../finance.js?v=f4154b6f40"></script>
 <script src="../export.js?v=289f998d0c"></script>
 <script src="../recentTools.js?v=6570ab093f"></script>
-<script src="../shareState.js?v=07248ec14b"></script>
+<script src="../shareState.js?v=c98086db67"></script>
 <script src="../tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("mortgage-calculator.html", "Mortgage Calculator");</script>
 
@@ -113,7 +114,7 @@
   function el(id){ return document.getElementById(id); }
   function money(n){ return n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2}); }
   function money0(n){ return n.toLocaleString(undefined,{maximumFractionDigits:0}); }
-  function num(s){ s=String(s).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s); }
+  function num(e){ return mod.readInput(e); }
   function dur(m){ var y=Math.floor(m/12), r=m%12;
     if(y===0) return r+(r===1?' month':' months');
     if(r===0) return y+(y===1?' year':' years');
@@ -137,14 +138,14 @@
       var field = btn.getAttribute('data-unit-for');
       var to = btn.getAttribute('data-unit');
       if (units[field] === to) return;
-      var price = num(el('homePrice').value);
-      var v = num(el(field).value);
-      if (!isNaN(price) && !isNaN(v) && price > 0) {
-        el(field).value = (to === 'amt')
-          ? String(Math.round(price * v / 100))
-          : String(Math.round((v / price) * 10000) / 100);
-      }
+      var price = num(el('homePrice'));
+      var v = num(el(field));
+      if (isNaN(price) || isNaN(v) || price <= 0) { compute(); return; }
+      el(field).value = (to === 'amt')
+          ? String(Math.round(price * v) / 100)
+          : String(Number((v / price * 100).toPrecision(15)));
       units[field] = to;
+      el(field).dataset.numberKind = to === 'pct' ? 'percent' : 'amount';
       Array.prototype.forEach.call(document.querySelectorAll('.unit-toggle button[data-unit-for="'+field+'"]'), function(b){
         b.setAttribute('aria-pressed', String(b.getAttribute('data-unit') === to));
       });
@@ -153,14 +154,20 @@
   });
 
   function asPercent(field){
-    var v = num(el(field).value);
+    var v = num(el(field));
     if (isNaN(v)) return NaN;
     if (units[field] === 'pct') return v;
-    var price = num(el('homePrice').value);
+    var price = num(el('homePrice'));
     return (isNaN(price) || price <= 0) ? NaN : (v / price) * 100;
   }
 
   var last=null, lastResult=null, scheduleOpen=false;
+  window.mortgageScheduleResult = function(){ return lastResult; };
+  window.mortgageScenarioValue = function(field){
+    if (!units[field]) return undefined;
+    var value = asPercent(field);
+    return Number.isFinite(value) ? String(Number(value.toPrecision(15))) : '';
+  };
 
   function composition(r){
     var parts = [
@@ -188,13 +195,13 @@
   function compute(){
     var out=el('mortgageOutput'), stats=el('mortgageStats');
     try{
-      var price=num(el('homePrice').value), rate=num(el('mortgageRate').value),
-          term=num(el('mortgageTerm').value), ins=num(el('homeInsurance').value),
-          hoa=num(el('hoaFee').value), other=num(el('otherCost').value),
-          exM=num(el('extraMonthly').value), exA=num(el('extraAnnual').value),
-          exO=num(el('extraOneTime').value), exOM=num(el('extraOneTimeMonth').value),
-          taxUp=num(el('taxIncrease').value), insUp=num(el('insIncrease').value),
-          sYear=num(el('startYear').value);
+      var price=num(el('homePrice')), rate=num(el('mortgageRate')),
+          term=num(el('mortgageTerm')), ins=num(el('homeInsurance')),
+          hoa=num(el('hoaFee')), other=num(el('otherCost')),
+          exM=num(el('extraMonthly')), exA=num(el('extraAnnual')),
+          exO=num(el('extraOneTime')), exOM=num(el('extraOneTimeMonth')),
+          taxUp=num(el('taxIncrease')), insUp=num(el('insIncrease')),
+          sYear=num(el('startYear'));
       var dpPct=asPercent('downPayment'), taxPct=asPercent('propertyTax');
       if ([price,rate,term,ins,hoa,other,exM,exA,exO,exOM,taxUp,insUp,sYear,dpPct,taxPct].some(isNaN))
         throw new Error('Enter valid numbers for all fields.');
@@ -207,6 +214,7 @@
         startMonth:parseInt(sm.value,10), startYear:Math.round(sYear)
       });
       lastResult = r;
+      el('csvBtn').disabled=false;
 
       out.textContent = money(r.totalMonthly) + ' / month';
       out.classList.remove('error');
@@ -257,6 +265,8 @@
       stats.innerHTML='<div class="stat" style="grid-column:1/-1;"><div class="stat-label">Problem</div><div class="stat-value" style="font-size:14px;">'+e.message+'</div></div>';
       el('mortgageTotals').innerHTML=''; el('mortgageNote').textContent=''; el('mortgageBiweeklyText').textContent='';
       last=null; lastResult=null;
+      el('csvBtn').disabled=true;
+      el('mortgageScheduleTable').innerHTML=''; el('mortgageScheduleChart').innerHTML='';
     }
   }
 
@@ -304,11 +314,13 @@
 // registered its listeners, so applying URL values recalculates the page.
 if (window.ShareState) ShareState.init({
   buttonId: 'mortgageShareBtn',
+  readValue: function(node){ return window.mortgageScenarioValue(node.id); },
   fields: {
     'price': 'homePrice', 'down': 'downPayment', 'rate': 'mortgageRate',
     'term': 'mortgageTerm', 'proptax': 'propertyTax', 'insurance': 'homeInsurance',
     'hoa': 'hoaFee', 'other': 'otherCost', 'extram': 'extraMonthly', 'extraa': 'extraAnnual',
-    'extrao': 'extraOneTime', 'taxup': 'taxIncrease', 'insup': 'insIncrease'
+    'extrao': 'extraOneTime', 'extraom': 'extraOneTimeMonth', 'taxup': 'taxIncrease', 'insup': 'insIncrease',
+    'startmonth': 'startMonth', 'startyear': 'startYear'
   }
 });
 </script>
@@ -319,24 +331,12 @@ if (window.ShareState) ShareState.init({
 (function(){
   var F=window.FinanceTools, X=window.CsvExport;
   if(!F||!X) return;
-  function n(id){var e=document.getElementById(id); if(!e) return NaN;
-    var s=String(e.value).trim().replace(/,/g,''); if(!/^-?\d*\.?\d+$/.test(s)) return NaN; return parseFloat(s);}
+  function n(id){ return window.FinanceTools.readInput(document.getElementById(id)); }
   function v(id){var e=document.getElementById(id); return e?e.value:'';}
   X.attach('csvBtn', 'mortgage-schedule', function(){
-    var price=n('homePrice'), rate=n('mortgageRate'), term=n('mortgageTerm'),
-        ins=n('homeInsurance'), hoa=n('hoaFee'), other=n('otherCost'),
-        exM=n('extraMonthly'), exA=n('extraAnnual'), exO=n('extraOneTime'), exOM=n('extraOneTimeMonth'),
-        taxUp=n('taxIncrease'), insUp=n('insIncrease'), sYear=n('startYear');
-    var dp=n('downPayment'), tax=n('propertyTax');
-    if([price,rate,term,ins,hoa,other,dp,tax].some(isNaN)) throw new Error('bad input');
-    var dpPct = dp, taxPct = tax;
-    var res=F.calculateMortgageDetailed({homePrice:price, downPayment:price*dpPct/100,
-      annualRatePercent:rate, termYears:term, propertyTaxAnnualPercent:taxPct,
-      homeInsuranceAnnual:ins, hoaMonthly:hoa, otherMonthly:other,
-      taxIncreasePercent:isNaN(taxUp)?0:taxUp, insuranceIncreasePercent:isNaN(insUp)?0:insUp,
-      extraMonthly:isNaN(exM)?0:exM, extraAnnual:isNaN(exA)?0:exA,
-      extraOneTime:isNaN(exO)?0:exO, extraOneTimeMonth:isNaN(exOM)?1:exOM,
-      startMonth:parseInt(v('startMonth')||'1',10), startYear:isNaN(sYear)?2026:Math.round(sYear)});
+    var res=window.mortgageScheduleResult();
+    if(!res) throw new Error('Correct the mortgage inputs before exporting.');
+    var price=n('homePrice'), rate=n('mortgageRate');
     var rows=[['Payment','Date','Interest','Principal','Extra','PMI','Remaining balance']];
     res.rows.forEach(function(x){
       rows.push([x.month, x.label, x.interest, x.principal, x.extra, x.pmi, x.balance]);

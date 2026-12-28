@@ -21,7 +21,7 @@ function update(){
       const key=f.dataset.key||main[f.id];
       if(key==='status'||key==='region'){x[key]=f.value;continue;}
       const raw=f.value.trim().replace(/^\$/,'').replace(/,(?=\d{3}(?:,|\.|$))/g,'')||(key==='second'?'0':'');
-      const value=Number(raw),min=Number(f.min||(['amount','years'].includes(key)&&kind==='save'?0.01:0));
+      const value=key==='second' && !f.value.trim() ? 0 : f.dataset.numberKind && window.FinanceTools ? window.FinanceTools.readInput(f) : Number(raw),min=Number(f.min||(['amount','years'].includes(key)&&kind==='save'?0.01:0));
       const max=Number(f.max||({first:100,second:100,rate:50,years:60}[key]||100000000));
       if(!raw||!Number.isFinite(value)||!f.validity.valid||value<min||value>max){
         throw Error('Check '+f.labels[0].textContent.trim()+'. Enter a value from '+min+' to '+max+(f.step==='1'?' in whole numbers.':'.'));

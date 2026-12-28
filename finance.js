@@ -3079,6 +3079,34 @@ for (const key of Object.keys(FinanceTools)) {
 }
 FinanceTools.NON_FINITE_MESSAGE = NON_FINITE_MESSAGE;
 
+// Parse visitor input without silently stripping decimal separators.
+// Percentages use dot or comma as decimal (never thousands grouping).
+// Amounts/other numbers accept US grouping or space-grouped decimal comma.
+// A lone comma with exactly three following digits is a thousands separator
+// for amounts/numbers, not percentages. Invalid or ambiguous mixed grouping
+// returns NaN; the calculator's existing validation displays the error.
+function parseFinancialInput(raw, kind = 'number') {
+  if (raw == null) return NaN;
+  let s = String(raw).trim(), sign = '';
+  if (s.startsWith('-')) { sign = '-'; s = s.slice(1); }
+  if (kind === 'amount' && s.startsWith('$')) s = s.slice(1).trimStart();
+  if (kind === 'percent') s = s.replace(/\s*%$/, '');
+  let normalized;
+  if (/^(?:\d+(?:\.\d*)?|\.\d+)$/.test(s)) normalized = s;
+  else if (kind !== 'percent' && /^\d{1,3}(?:,\d{3})+(?:\.\d+)?$/.test(s)) normalized = s.replace(/,/g, '');
+  else if (kind !== 'percent' && /^\d{1,3}(?:[ \u00a0\u202f]\d{3})+(?:[.,]\d+)?$/.test(s))
+    normalized = s.replace(/[ \u00a0\u202f]/g, '').replace(',', '.');
+  else if (/^(?:\d+,\d+|,\d+)$/.test(s)) normalized = s.replace(',', '.');
+  else return NaN;
+  const value = Number(sign + normalized);
+  return Number.isFinite(value) ? value : NaN;
+}
+// Input parsing deliberately sits outside the finite-output engine guard:
+FinanceTools.parseInput = parseFinancialInput;
+FinanceTools.readInput = function (element) {
+  return element ? parseFinancialInput(element.value, element.dataset && element.dataset.numberKind) : NaN;
+};
+
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = FinanceTools;
 } else if (typeof window !== 'undefined') {
