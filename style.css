@@ -196,32 +196,33 @@ footer.site-footer a:hover{color:var(--accent);}
   text-transform:uppercase; color:var(--brass); width:100%;
 }
 
-@media (min-width:900px){
-  /* Desktop: no disclosure, show the grouped links inline. */
-  .nav-disclosure > summary{display:none;}
-  .nav-disclosure > .links{display:flex !important; position:static; flex-direction:row;
-    align-items:center; border:0; background:none; box-shadow:none; padding:0; margin:0; gap:16px;}
-  .nav-group{gap:14px; width:auto;}
-  .nav-group-title{display:none;}
+/* Native details must stay operable at every viewport. Hiding its summary
+   while leaving it closed hides the entire desktop menu in modern browsers. */
+.topnav{position:relative;}
+.nav-disclosure{position:static;}
+.nav-disclosure > summary{min-height:44px;font-family:inherit;font-size:14px;color:var(--accent);}
+.nav-disclosure:not([open]) > .links{display:none;}
+.nav-disclosure[open] > .links{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:start;
+  position:absolute;right:24px;top:calc(100% + 6px);width:min(920px,calc(100% - 48px));
+  gap:18px;padding:22px;z-index:60;max-height:75vh;overflow-y:auto;
+  background:var(--card);border:1px solid var(--line);border-radius:13px;
+  box-shadow:0 12px 36px rgba(25,31,27,0.16);
 }
-
+.nav-disclosure .nav-home{grid-column:1/-1;border-bottom:1px solid var(--line);}
+.nav-disclosure .nav-group{display:flex;flex-direction:column;align-items:stretch;gap:0;min-width:0;}
+.nav-disclosure .nav-group-title{font-family:inherit;font-size:11px;margin:0 0 6px;}
+.topnav .nav-disclosure .links a{font-family:inherit;font-size:14px;line-height:1.35;display:flex;align-items:center;min-height:40px;padding:7px 8px;border-radius:5px;color:var(--ink);}
+.topnav .nav-disclosure .links a:hover,.topnav .nav-disclosure .links a:focus-visible{background:var(--accent-soft);color:var(--accent);}
+@media (min-width:900px){
+  .topnav .nav-disclosure{order:3;}
+}
 @media (max-width:899px){
-  .topnav{position:relative;}
-  /* The panel must size against the full-width .topnav, not the small Menu
-     button: with .nav-disclosure left position:relative (as on desktop), the
-     panel's left/right:16px insets were measured inside a ~70px box and the
-     menu opened as a sliver on every phone. */
-  .nav-disclosure{position:static;}
-  .nav-disclosure > .links{
-    display:flex; flex-direction:column; flex-wrap:nowrap; gap:15px; align-items:flex-start;
-    position:absolute; left:16px; right:16px; top:calc(100% + 8px); z-index:40;
-    background:var(--card); border:1px solid var(--line); border-radius:8px;
-    padding:18px; box-shadow:0 8px 24px rgba(25,31,27,0.12); max-height:70vh; overflow-y:auto;
-  }
-  .nav-disclosure > .links a{padding:3px 0;}
-  /* Full width so each group's links wrap instead of scrolling sideways
-     (align-items:flex-start would otherwise size groups to their longest row). */
-  .nav-group{gap:12px; width:100%;}
+  .nav-disclosure[open] > .links{right:16px;width:calc(100% - 32px);grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+@media(max-width:540px){
+  .nav-disclosure[open] > .links{grid-template-columns:1fr;padding:14px;gap:14px;max-height:65vh;}
+  .topnav .nav-disclosure .links a{min-height:44px;}
 }
 
 /* ---- Print: strip everything that isn't the answer --------------------- */

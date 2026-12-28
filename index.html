@@ -27,12 +27,13 @@
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=2e0ce52a07">
+<link rel="stylesheet" href="style.css?v=8f0de1e362">
+<link rel="stylesheet" href="home.css?v=d8924b7fa1">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebSite", "name": "MyLoanMath", "url": "https://myloanmath.com/"}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "name": "MyLoanMath", "url": "https://myloanmath.com/", "logo": "https://myloanmath.com/assets/icon-512.png", "email": "contact@myloanmath.com", "foundingDate": "2026", "description": "Free, browser-based financial calculators with every figure verified against primary sources and every correction published.", "publishingPrinciples": "https://myloanmath.com/methodology.html", "correctionsPolicy": "https://myloanmath.com/changelog.html", "contactPoint": {"@type": "ContactPoint", "contactType": "editorial", "email": "contact@myloanmath.com", "availableLanguage": "English"}}</script>
 </head>
-<body>
+<body class="home-page">
 <a href="#main-heading" class="skip-link">Skip to content</a>
 <nav class="topnav" aria-label="Main">
   <a class="brand" href="/"><svg class="brand-logo" viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" role="img">
@@ -95,141 +96,172 @@
     </div>
   </details>
 </nav>
-<div class="wrap">
-
-<header class="page-head">
-  <div class="eyebrow">// myloanmath</div>
-  <h1 id="main-heading">Loan, Mortgage, Tax &amp; Money Calculators</h1>
-  <p class="sub">Compare monthly payments, estimate take-home pay and plan savings in Canada and the United States. Start with a question or search all tools.</p>
-</header>
-
-<div class="trust-strip">
-  <span>&#10003; No sign-up required</span>
-  <span>&#10003; Calculate in your browser</span>
-  <span>&#10003; <a href="accuracy.html">Check our calculations</a></span>
-</div>
-
-<div id="continueSection" style="display:none; margin-bottom:24px;">
-  <p class="label" style="font-family:var(--font-mono); font-size:11px; color:var(--brass); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:10px; font-weight:700;">Continue where you left off</p>
-  <div class="related-list" id="continueList"></div>
-  <button type="button" class="action" id="clearRecent">Clear recent tools</button>
-</div>
-
-<div class="row" style="margin-bottom:8px;">
-  <div class="field">
-    <label for="siteSearch">Search tools</label>
-    <input type="text" id="siteSearch" autocomplete="off" placeholder="Try 'mortgage', 'tax', or 'percentage'...">
+<main class="wrap home-wrap" id="main-content">
+<header class="home-hero">
+  <div class="hero-intro">
+    <h1 id="main-heading" tabindex="-1">Free loan, mortgage &amp; money calculators</h1>
+    <p>Make informed decisions about borrowing, take-home pay and savings with tools for Canada and the United States.</p>
+    <form class="home-search" role="search" id="homeSearch">
+      <label for="siteSearch">Find a calculator or guide</label>
+      <div class="search-row">
+        <input type="search" id="siteSearch" placeholder="Try car payments, Canadian tax, or savings" autocomplete="off" aria-controls="searchResults">
+        <button type="button" id="clearSearch" hidden>Clear</button>
+      </div>
+      <p class="search-hint">Search by topic or the question you want to answer.</p>
+    </form>
+    <noscript><p>Browse the complete directory below.</p></noscript>
+    <div class="hero-actions">
+      <a class="home-primary" href="#directory">Browse all 50 tools</a>
+      <a href="which-calculator-do-i-need.html">Help me choose &rarr;</a>
+    </div>
   </div>
+  <div class="hero-panel">
+    <h2>Start with a common task</h2>
+    <a href="loan-calculator.html"><span>Loan payments<small>Monthly cost and total interest</small></span><span aria-hidden="true">&rarr;</span></a>
+    <a href="canada-tax-calculator.html"><span>Canadian take-home pay<small>Federal and provincial estimates</small></span><span aria-hidden="true">&rarr;</span></a>
+    <a href="mortgage-calculator.html"><span>US mortgage payments<small>Principal, interest and housing costs</small></span><span aria-hidden="true">&rarr;</span></a>
+    <a href="auto-loan-calculator.html"><span>Car financing<small>Trade-in, sales tax and term</small></span><span aria-hidden="true">&rarr;</span></a>
+  </div>
+</header>
+<div class="home-trust">
+  <span><strong>50</strong> free calculators &amp; converters</span>
+  <span>No account required</span>
+  <span>Calculations run in your browser</span>
+  <a href="accuracy.html">See accuracy checks &rarr;</a>
 </div>
-<p class="note" id="searchStatus" role="status" style="margin-bottom:20px;"></p>
-
-<div class="paths" id="paths">
-<a href="canada-mortgage-affordability-calculator.html">Can I afford this home?<span>Canadian income, debts and down payment</span></a>
-<a href="canada-tax-calculator.html">What will I take home?<span>Compare Canadian pay periods</span></a>
-<a href="auto-loan-calculator.html">Which car loan costs less?<span>Compare 48, 60 and 72 months</span></a>
-<a href="mortgage-calculator.html">What will my US home cost?<span>Mortgage, taxes and insurance</span></a>
-<a href="tfsa-vs-rrsp-calculator.html">TFSA or RRSP?<span>Compare after-tax savings</span></a>
-<a href="debt-payoff-calculator.html">When will I be debt free?<span>See the effect of extra payments</span></a>
-</div>
-<h2 style="font-family:var(--font-display);font-size:20px;margin:0 0 4px;">All calculators and converters</h2>
-<p class="note" style="margin:0 0 4px;">50 free tools, grouped by what you are trying to work out. Every one runs in your browser and shows its working.</p>
-<div id="toolGrid" class="idx-columns">
-<div class="idx-col" data-cat="financial">
-  <h3 class="idx-title"><a href="financial-calculators.html">Financial Calculators</a></h3>
-  <ul class="idx-list">
-    <li><a href="mortgage-calculator.html">Mortgage Calculator</a></li>
-    <li><a href="loan-calculator.html">Loan Calculator</a></li>
-    <li><a href="auto-loan-calculator.html">Auto Loan Calculator</a></li>
-    <li><a href="amortization-calculator.html">Amortization Calculator</a></li>
-    <li><a href="refinance-calculator.html">Refinance Calculator</a></li>
-    <li><a href="extra-payment-calculator.html">Extra Payment Calculator</a></li>
-    <li><a href="loan-comparison-calculator.html">Loan Comparison Calculator</a></li>
-    <li><a href="interest-rate-calculator.html">Interest Rate Calculator</a></li>
-    <li><a href="debt-payoff-calculator.html">Debt Payoff Calculator</a></li>
-    <li><a href="rent-vs-buy-calculator.html">Rent vs. Buy Calculator</a></li>
-    <li><a href="retirement-calculator.html">Retirement Calculator</a></li>
-    <li><a href="401k-calculator.html">401(k) Calculator</a></li>
-    <li><a href="investment-calculator.html">Investment Calculator</a></li>
-    <li><a href="compound-interest-calculator.html">Compound Interest Calculator</a></li>
-    <li><a href="savings-goal-calculator.html">Savings Goal Calculator</a></li>
-    <li><a href="inflation-calculator.html">Inflation Calculator</a></li>
-    <li><a href="salary-calculator.html">Salary Calculator</a></li>
-    <li><a href="tax-calculator.html">Income Tax Calculator (US)</a></li>
-    <li><a href="canada-tax-calculator.html">Income Tax Calculator (Canada)</a></li>
-    <li><a href="canada-mortgage-calculator.html">Mortgage Calculator (Canada)</a></li>
-    <li><a href="canada-mortgage-affordability-calculator.html">Mortgage Affordability (Canada)</a></li>
-    <li><a href="rrsp-calculator.html">RRSP Refund Calculator (Canada)</a></li>
-    <li><a href="tfsa-vs-rrsp-calculator.html">TFSA vs RRSP Calculator</a></li>
-  </ul>
-</div>
-
-<div class="idx-col" data-cat="everyday">
-  <h3 class="idx-title"><a href="everyday-math-calculators.html">Everyday Math &amp; Words</a></h3>
-  <ul class="idx-list">
-    <li><a href="percentage-calculator.html">Percentage Calculator</a></li>
-    <li><a href="discount-calculator.html">Discount Calculator</a></li>
-    <li><a href="sales-tax-calculator.html">Sales Tax Calculator</a></li>
-    <li><a href="tip-calculator.html">Tip Calculator</a></li>
-    <li><a href="numbers-to-words.html">Numbers to Words</a></li>
-    <li><a href="words-to-numbers.html">Words to Numbers</a></li>
-    <li><a href="currency-to-words.html">Currency to Words</a></li>
-  </ul>
-</div>
-
-<div class="idx-col" data-cat="reference">
-  <h3 class="idx-title"><a href="blog.html">Guides &amp; Reference</a></h3>
-  <ul class="idx-list">
-    <li><a href="blog.html">Guides &amp; Walkthroughs</a></li>
-    <li><a href="financial-calendar.html">Financial Calendar</a></li>
-    <li><a href="glossary.html">Financial Glossary</a></li>
-    <li><a href="which-calculator-do-i-need.html">Which Calculator Do I Need?</a></li>
-    <li><a href="methodology.html">Methodology &amp; Sources</a></li>
-    <li><a href="changelog.html">Corrections &amp; Changes</a></li>
-    <li><a href="about.html">About This Site</a></li>
-  </ul>
-</div>
-
-<div class="idx-col" data-cat="convert">
-  <h3 class="idx-title"><a href="unit-converters.html">Unit Converters</a></h3>
-  <ul class="idx-list">
-    <li><a href="kg-to-lbs-converter.html">kg to lbs Converter</a></li>
-    <li><a href="grams-to-ounces-converter.html">Grams to Ounces Converter</a></li>
-    <li><a href="stone-to-kg-converter.html">Stone to kg Converter</a></li>
-    <li><a href="cm-to-inches-converter.html">cm to Inches Converter</a></li>
-    <li><a href="mm-to-inches-converter.html">mm to Inches Converter</a></li>
-    <li><a href="feet-to-meters-converter.html">Feet to Meters Converter</a></li>
-    <li><a href="yards-to-meters-converter.html">Yards to Meters Converter</a></li>
-    <li><a href="miles-to-km-converter.html">Miles to km Converter</a></li>
-    <li><a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a></li>
-    <li><a href="liters-to-gallons-converter.html">Liters to Gallons Converter</a></li>
-    <li><a href="ml-to-fl-oz-converter.html">ml to fl oz Converter</a></li>
-    <li><a href="cups-to-grams-converter.html">Cups to Grams Converter</a></li>
-    <li><a href="sq-ft-to-sq-m-converter.html">Square Feet to Square Meters</a></li>
-    <li><a href="acres-to-hectares-converter.html">Acres to Hectares Converter</a></li>
-    <li><a href="mph-to-kph-converter.html">mph to km/h Converter</a></li>
-    <li><a href="knots-to-mph-converter.html">Knots to mph Converter</a></li>
-    <li><a href="mpg-to-l-100km-converter.html">mpg to L/100km Converter</a></li>
-    <li><a href="psi-to-bar-converter.html">psi to bar Converter</a></li>
-    <li><a href="calories-to-kilojoules-converter.html">Calories to Kilojoules</a></li>
-    <li><a href="mb-to-gb-converter.html">MB to GB Converter</a></li>
-  </ul>
-</div>
-</div>
-
-<section class="content">
-  <h2>Which calculator fits your question?</h2>
-  <ul>
-    <li>Shopping for a car? Use the <a href="auto-loan-calculator.html">auto loan calculator</a> to see how a trade-in changes the amount you borrow.</li>
-    <li>Buying a home in Canada? Compare monthly and accelerated payments with the <a href="canada-mortgage-calculator.html">Canadian mortgage calculator</a>.</li>
-    <li>Does your employer match contributions? Try two savings rates in the <a href="401k-calculator.html">401(k) calculator</a> to see how much your employer adds.</li>
-  </ul>
-
-  <h2>Why these tools</h2>
-  <p>They fall into four groups people run into at different moments. Numbers to words, words to numbers, and currency to words solve the same underlying problem — turning digits into the exact words a document, bank, or contract requires. The loan, auto loan, mortgage, and debt payoff calculators handle borrowing and paying down debt. Discount, percentage, compound interest, and the savings goal calculator handle everyday money math and building savings. The salary calculator and both tax calculators handle the other side of money: what you actually take home, and the <a href="financial-calendar.html">Financial Calendar</a> tracks the deadlines those tax and contribution numbers have to be filed and paid by. Every tool runs entirely in your browser.</p>
-  <p>New to some of these terms? The <a href="glossary.html">Financial Glossary</a> defines every term used across these calculators in plain English, from APR to marginal tax rate. Not sure where to start? <a href="which-calculator-do-i-need.html">Which Calculator Do I Need?</a> matches your actual situation to the right tool. And every number is sourced — the <a href="methodology.html">Methodology &amp; Sources</a> page lists exactly what backs each calculator.</p>
+<section class="search-results" id="searchResults" hidden aria-labelledby="resultsHeading">
+  <h2 id="resultsHeading" tabindex="-1">Search results</h2>
+  <p id="searchStatus" role="status" aria-live="polite"></p>
+  <ul id="resultList" class="result-list"></ul>
+  <p id="noMatches" hidden>Try a broader topic, such as mortgage, salary, debt, savings, or percentage. <a href="all-calculators.html">View the complete A&ndash;Z list.</a></p>
 </section>
-
+<div id="homeBrowse">
+<section id="continueSection" class="home-recent" hidden aria-labelledby="recentHeading">
+  <div class="section-heading"><h2 id="recentHeading">Continue where you left off</h2><button type="button" id="clearRecent">Clear recent tools</button></div>
+  <div class="related-list" id="continueList"></div>
+</section>
+<section class="home-section" aria-labelledby="goalsHeading">
+  <div class="section-heading"><h2 id="goalsHeading">What are you working toward?</h2><a href="which-calculator-do-i-need.html">Find the right calculator &rarr;</a></div>
+  <div class="home-goals">
+    <article><h3>Buy a home</h3><p>Estimate a home budget before comparing mortgage payments.</p><a href="canada-mortgage-affordability-calculator.html">Affordability (Canada)</a><a href="canada-mortgage-calculator.html">Mortgage (Canada)</a><a href="mortgage-calculator.html">Mortgage (US)</a></article>
+    <article><h3>Compare financing</h3><p>See the monthly and total cost before choosing a loan term.</p><a href="auto-loan-calculator.html">Auto loan</a><a href="loan-comparison-calculator.html">Compare loan offers</a><a href="blog-apr-vs-interest-rate.html">Understand APR</a></article>
+    <article><h3>Understand your pay</h3><p>Start with gross income and explore estimated taxes and deductions.</p><a href="salary-calculator.html">Salary &amp; hourly pay</a><a href="canada-tax-calculator.html">Income tax (Canada)</a><a href="tax-calculator.html">Income tax (US)</a></article>
+    <article><h3>Get out of debt</h3><p>Compare repayment schedules and see what extra payments change.</p><a href="debt-payoff-calculator.html">Debt payoff</a><a href="extra-payment-calculator.html">Extra payments</a><a href="blog-paying-off-credit-card-debt-walkthrough.html">Credit card debt guide</a></article>
+    <article><h3>Build savings</h3><p>Choose a target, then test the effect of time and contributions.</p><a href="savings-goal-calculator.html">Savings goal</a><a href="compound-interest-calculator.html">Compound interest</a><a href="blog-how-compound-interest-works.html">How compounding works</a></article>
+    <article><h3>Plan retirement</h3><p>Explore how investment returns, time and contributions affect a plan.</p><a href="retirement-calculator.html">Retirement calculator</a><a href="tfsa-vs-rrsp-calculator.html">TFSA vs RRSP (Canada)</a><a href="401k-calculator.html">401(k) (US)</a></article>
+  </div>
+</section>
+<section id="directory" class="home-section" aria-labelledby="directoryHeading">
+  <div class="section-heading"><h2 id="directoryHeading">All calculators &amp; converters</h2><a href="all-calculators.html">Alphabetical list &rarr;</a></div>
+  <div id="toolGrid" class="idx-columns">
+<div class="idx-col" data-cat="loans">
+  <h3 class="idx-title"><a href="financial-calculators.html">Loans &amp; mortgages</a></h3>
+  <p class="directory-description">Estimate payments, compare borrowing and understand interest.</p>
+  <ul class="idx-list"><li><a href="mortgage-calculator.html" data-search="Monthly US mortgage cost including tax and insurance home house housing USA American property monthly payment loan">Mortgage Calculator</a></li>
+<li><a href="loan-calculator.html" data-search="Monthly payments, interest and repayment schedule borrow personal loan repayment instalment installment monthly payment">Loan Calculator</a></li>
+<li><a href="auto-loan-calculator.html" data-search="Car payment, trade-in, down payment and sales tax car vehicle truck financing car payment auto">Auto Loan Calculator</a></li>
+<li><a href="amortization-calculator.html" data-search="Principal and interest over time schedule balance table principal repayment">Amortization Calculator</a></li>
+<li><a href="refinance-calculator.html" data-search="Compare loan terms and break-even time ">Refinance Calculator</a></li>
+<li><a href="extra-payment-calculator.html" data-search="Interest savings from paying more each month ">Extra Payment Calculator</a></li>
+<li><a href="loan-comparison-calculator.html" data-search="Compare two offers and total borrowing costs ">Loan Comparison Calculator</a></li>
+<li><a href="interest-rate-calculator.html" data-search="Estimate annual rate from a known payment ">Interest Rate Calculator</a></li>
+<li><a href="debt-payoff-calculator.html" data-search="Compare repayment strategies and debt-free date credit card snowball avalanche debt repayment">Debt Payoff Calculator</a></li>
+<li><a href="rent-vs-buy-calculator.html" data-search="Compare the long-term cost of renting or owning ">Rent vs. Buy Calculator</a></li>
+<li><a href="canada-mortgage-calculator.html" data-search="Canadian mortgage payment and compounding Canadian house home housing CAD mortgage loan">Mortgage Calculator (Canada)</a></li>
+<li><a href="canada-mortgage-affordability-calculator.html" data-search="Estimate home price from income, debt and down payment Canadian house home housing CAD afford qualify stress test">Mortgage Affordability (Canada)</a></li></ul>
 </div>
+<div class="idx-col" data-cat="income">
+  <h3 class="idx-title"><a href="financial-calculators.html">Income &amp; tax</a></h3>
+  <p class="directory-description">Understand earnings and estimated take-home pay.</p>
+  <ul class="idx-list"><li><a href="salary-calculator.html" data-search="Convert hourly, weekly, monthly and annual pay wage hourly annual earnings paycheck paycheque">Salary Calculator</a></li>
+<li><a href="tax-calculator.html" data-search="Estimate US federal and state income tax and payroll contributions US USA American paycheck paycheque payroll net salary IRS">Income Tax Calculator (US)</a></li>
+<li><a href="canada-tax-calculator.html" data-search="Estimate Canadian income tax and take-home pay Canadian paycheck paycheque payroll net salary CRA province Ontario">Income Tax Calculator (Canada)</a></li></ul>
+</div>
+<div class="idx-col" data-cat="saving">
+  <h3 class="idx-title"><a href="financial-calculators.html">Savings &amp; retirement</a></h3>
+  <p class="directory-description">Plan contributions and see how money could grow.</p>
+  <ul class="idx-list"><li><a href="retirement-calculator.html" data-search="Estimate retirement savings and future income ">Retirement Calculator</a></li>
+<li><a href="401k-calculator.html" data-search="Project 401(k) savings and employer match 401k 401 k retirement US employer matching">401(k) Calculator</a></li>
+<li><a href="investment-calculator.html" data-search="Project portfolio growth with contributions ">Investment Calculator</a></li>
+<li><a href="compound-interest-calculator.html" data-search="Explore interest earned on savings over time growth compounding future value saving">Compound Interest Calculator</a></li>
+<li><a href="savings-goal-calculator.html" data-search="Find monthly savings needed for a target and track progress saving target emergency fund down payment">Savings Goal Calculator</a></li>
+<li><a href="inflation-calculator.html" data-search="Compare purchasing power over time ">Inflation Calculator</a></li>
+<li><a href="rrsp-calculator.html" data-search="Estimate registered retirement savings plan tax reduction in Canada RRSP Canada Canadian refund deduction tax">RRSP Refund Calculator (Canada)</a></li>
+<li><a href="tfsa-vs-rrsp-calculator.html" data-search="Compare Canadian retirement account outcomes after tax TFSA RRSP Canada Canadian tax free savings account">TFSA vs RRSP Calculator</a></li></ul>
+</div>
+<div class="idx-col" data-cat="everyday">
+  <h3 class="idx-title"><a href="everyday-math-calculators.html">Everyday math &amp; words</a></h3>
+  <p class="directory-description">Work out prices, percentages and written amounts.</p>
+  <ul class="idx-list"><li><a href="percentage-calculator.html" data-search="Percent of a number, change, increase or decrease ">Percentage Calculator</a></li>
+<li><a href="discount-calculator.html" data-search="Sale price, savings and discount percent ">Discount Calculator</a></li>
+<li><a href="sales-tax-calculator.html" data-search="Tax amount and final price VAT GST HST PST sales tax">Sales Tax Calculator</a></li>
+<li><a href="tip-calculator.html" data-search="Tip amount and split a bill ">Tip Calculator</a></li>
+<li><a href="numbers-to-words.html" data-search="Write a number in English words ">Numbers to Words</a></li>
+<li><a href="words-to-numbers.html" data-search="Convert written numbers to digits ">Words to Numbers</a></li>
+<li><a href="currency-to-words.html" data-search="Write currency amounts for checks and cheques amount check cheque dollars cents written">Currency to Words</a></li></ul>
+</div>
+<div class="idx-col" data-cat="convert">
+  <h3 class="idx-title"><a href="unit-converters.html">Unit conversions</a></h3>
+  <p class="directory-description">Convert common measurements and units.</p>
+  <ul class="idx-list"><li><a href="kg-to-lbs-converter.html">kg to lbs Converter</a></li>
+<li><a href="grams-to-ounces-converter.html">Grams to Ounces Converter</a></li>
+<li><a href="stone-to-kg-converter.html">Stone to kg Converter</a></li>
+<li><a href="cm-to-inches-converter.html">cm to Inches Converter</a></li>
+<li><a href="mm-to-inches-converter.html">mm to Inches Converter</a></li>
+<li><a href="feet-to-meters-converter.html">Feet to Meters Converter</a></li>
+<li><a href="yards-to-meters-converter.html">Yards to Meters Converter</a></li>
+<li><a href="miles-to-km-converter.html">Miles to km Converter</a></li>
+<li><a href="celsius-to-fahrenheit-converter.html">Celsius to Fahrenheit</a></li>
+<li><a href="liters-to-gallons-converter.html">Liters to Gallons Converter</a></li>
+<li><a href="ml-to-fl-oz-converter.html">ml to fl oz Converter</a></li>
+<li><a href="cups-to-grams-converter.html">Cups to Grams Converter</a></li>
+<li><a href="sq-ft-to-sq-m-converter.html">Square Feet to Square Meters</a></li>
+<li><a href="acres-to-hectares-converter.html">Acres to Hectares Converter</a></li>
+<li><a href="mph-to-kph-converter.html">mph to km/h Converter</a></li>
+<li><a href="knots-to-mph-converter.html">Knots to mph Converter</a></li>
+<li><a href="mpg-to-l-100km-converter.html">mpg to L/100km Converter</a></li>
+<li><a href="psi-to-bar-converter.html">psi to bar Converter</a></li>
+<li><a href="calories-to-kilojoules-converter.html">Calories to Kilojoules</a></li>
+<li><a href="mb-to-gb-converter.html">MB to GB Converter</a></li></ul>
+</div>
+<div class="idx-col" data-cat="reference">
+  <h3 class="idx-title"><a href="blog.html">Guides &amp; reference</a></h3>
+  <p class="directory-description">Understand terms, assumptions and how to use the tools.</p>
+  <ul class="idx-list"><li><a href="blog.html">Guides &amp; Walkthroughs</a></li>
+<li><a href="financial-calendar.html">Financial Calendar</a></li>
+<li><a href="glossary.html">Financial Glossary</a></li>
+<li><a href="which-calculator-do-i-need.html">Which Calculator Do I Need?</a></li>
+<li><a href="methodology.html">Methodology &amp; Sources</a></li>
+<li><a href="changelog.html">Corrections &amp; Changes</a></li>
+<li><a href="about.html">About This Site</a></li>
+<li><a href="accuracy.html">Accuracy Checks</a></li>
+<li><a href="contact.html">Contact &amp; Report a Problem</a></li></ul>
+</div>
+  </div>
+</section>
+<section class="home-section" aria-labelledby="guidesHeading">
+  <div class="section-heading"><h2 id="guidesHeading">Make sense of the numbers</h2><a href="blog.html">All financial guides &rarr;</a></div>
+  <div class="home-guides">
+    <a href="blog-how-to-read-amortization-schedule.html"><strong>Read an amortization schedule</strong><span>See how each payment changes principal and interest.</span></a>
+    <a href="blog-fixed-vs-floating-interest-rates.html"><strong>Fixed vs. floating rates</strong><span>Explore what changing rates do to a payment.</span></a>
+    <a href="blog-debt-consolidation-walkthrough.html"><strong>Compare debt consolidation options</strong><span>Work through total cost, not just the monthly payment.</span></a>
+    <a href="blog-marginal-vs-effective-tax-rate.html"><strong>Marginal vs. effective tax rate</strong><span>Understand why your top tax rate is not your average rate.</span></a>
+  </div>
+</section>
+<section class="home-standards" aria-labelledby="standardsHeading">
+  <div><h2 id="standardsHeading">Know what goes into the result</h2><p>Use estimates to compare scenarios, not as guaranteed loan offers or personalized financial advice. Tax figures and financial rules depend on your location, year and circumstances.</p></div>
+  <div class="standards-links">
+    <a href="methodology.html"><strong>Methodology &amp; sources</strong><span>Read formulas, assumptions and references.</span></a>
+    <a href="accuracy.html"><strong>Accuracy checks</strong><span>Review how results are checked.</span></a>
+    <a href="changelog.html"><strong>Corrections</strong><span>See published fixes and changes.</span></a>
+    <a href="about.html"><strong>About MyLoanMath</strong><span>Meet Ishmael and learn how the site is maintained.</span></a>
+    <a href="privacy-policy.html"><strong>Privacy</strong><span>See how the site handles data.</span></a>
+    <a href="contact.html"><strong>Report a problem</strong><span>Tell us about an incorrect or confusing result.</span></a>
+  </div>
+</section>
+</div>
+</main>
+
 <footer class="site-footer">
   <div><a href="accuracy.html">Accuracy checks</a> &middot; <a href="methodology.html">Sources</a> &middot; <a href="contact.html">Report a problem</a></div>
   <div>
@@ -247,69 +279,6 @@
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="recentTools.js?v=6570ab093f"></script>
-<script>
-(function(){
-  function el(id){ return document.getElementById(id); }
-
-  // Continue where you left off
-  if (window.RecentTools) {
-    el('clearRecent').addEventListener('click',function(){
-      try { localStorage.removeItem('myloanmath_recent_tools'); }
-      catch (err) { this.textContent = 'Clear site data in browser settings'; return; }
-      el('continueList').textContent = '';
-      el('continueSection').style.display = 'none';
-    });
-    var recent = window.RecentTools.getRecentTools();
-    if (recent.length > 0) {
-      var list = el('continueList');
-      recent.forEach(function(item){
-        var a = document.createElement('a');
-        a.href = item.url;
-        a.textContent = item.title;
-        list.appendChild(a);
-      });
-      el('continueSection').style.display = 'block';
-    }
-  }
-
-  function applyFilter(query){
-    var q = query.trim().toLowerCase();
-    el('paths').style.display = q ? 'none' : '';
-    var aliases = {paycheck:'income tax',paycheque:'income tax',payroll:'income tax',car:'auto',vehicle:'auto',house:'mortgage',home:'mortgage',investment:'investment', '401k':'401(k)'};
-    q = Object.prototype.hasOwnProperty.call(aliases,q) ? aliases[q] : q;
-    var items = document.querySelectorAll('#toolGrid .idx-list li');
-    var cols = document.querySelectorAll('#toolGrid .idx-col');
-    var visibleCount = 0;
-    Array.prototype.forEach.call(items, function(li){
-      var text = li.textContent.toLowerCase();
-      var match = q === '' || text.indexOf(q) !== -1;
-      li.style.display = match ? '' : 'none';
-      if (match) visibleCount++;
-    });
-    // hide a whole column when nothing inside it matched
-    Array.prototype.forEach.call(cols, function(c){
-      var any = Array.prototype.some.call(c.querySelectorAll('.idx-list li'), function(li){
-        return li.style.display !== 'none';
-      });
-      c.style.display = any ? '' : 'none';
-    });
-    var status = el('searchStatus');
-    if (q === '') { status.textContent = ''; }
-    else { status.textContent = visibleCount + ' tool' + (visibleCount === 1 ? '' : 's') + ' matching "' + query.trim() + '"' + (visibleCount === 0 ? ' — try a different word' : ''); }
-  }
-  var input = el('siteSearch');
-  input.addEventListener('input', function(){ applyFilter(input.value); });
-
-  // If the page was loaded with ?q=..., pre-filter the tool list. Kept as a
-  // convenience for sharing a filtered view; it is not advertised in structured
-  // data, since Google retired the sitelinks search box that used to consume it.
-  var params = new URLSearchParams(window.location.search);
-  var initialQuery = params.get('q');
-  if (initialQuery) {
-    input.value = initialQuery;
-    applyFilter(initialQuery);
-  }
-})();
-</script>
+<script src="home.js?v=3e8da18746"></script>
 </body>
 </html>
