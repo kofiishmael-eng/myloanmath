@@ -6,6 +6,8 @@ would be wrong.
 Run this after adding or removing any page:
 
     python3 build-sitemap.py
+    python3 build-sitemap.py --updated index.html loan-calculator.html --date YYYY-MM-DD
+    python3 build-sitemap.py --check
 
 Why generate rather than hand-edit: every sitemap error this site has had came
 from a human editing the file. A noindex page was submitted twice, a retired
@@ -22,10 +24,12 @@ The script also reports orphans. A page in the sitemap that nothing links to is
 not an error Google will flag, but it is almost always an oversight, so it is
 surfaced loudly rather than silently published.
 """
-import pathlib, re, sys, datetime
+import argparse, datetime, pathlib, re, sys
+import xml.etree.ElementTree as ET
 
 SITE = pathlib.Path(__file__).resolve().parent
 DOMAIN = 'https://myloanmath.com/'
+SITEMAP_NS = {'s': 'http://www.sitemaps.org/schemas/sitemap/0.9'}
 
 # Files that exist to serve a purpose other than being found in search.
 INFRASTRUCTURE = {
@@ -63,7 +67,35 @@ def internal_links(html):
     return set(re.findall(r'href="([a-zA-Z0-9._-]+\.html)"', html))
 
 
-def main():
+def previous_lastmods(sitemap):
+    """Preserve published dates; a local checkout's mtime is not a release date."""
+    if not sitemap.exists():
+        return {}
+    root = ET.parse(sitemap).getroot()
+    dates = {}
+    for row in root.findall('s:url', SITEMAP_NS):
+        loc = row.findtext('s:loc', namespaces=SITEMAP_NS)
+        lastmod = row.findtext('s:lastmod', namespaces=SITEMAP_NS)
+        if loc and lastmod:
+            # Validate the date instead of silently propagating malformed metadata.
+            dates[loc] = datetime.date.fromisoformat(lastmod)
+    return dates
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--updated', nargs='+', default=[], metavar='PAGE',
+                        help='Root .html pages whose substantive content changed')
+    parser.add_argument('--date', type=datetime.date.fromisoformat,
+                        help='Actual content release date (YYYY-MM-DD)')
+    parser.add_argument('--check', action='store_true',
+                        help='Validate the generated sitemap without writing')
+    args = parser.parse_args(argv)
+    if bool(args.updated) != bool(args.date):
+        parser.error('--updated and --date must be provided together')
+    sitemap = SITE / 'sitemap.xml'
+    old_lastmods = previous_lastmods(sitemap)
+    updated = set(args.updated)
     redirected = redirected_paths()
     pages, skipped = [], []
     link_targets = set()
@@ -81,9 +113,15 @@ def main():
         if not re.search(r'<link rel="canonical"', html):
             skipped.append((p.name, 'NO CANONICAL - fix before publishing')); continue
 
-        # lastmod from the file itself, so it reflects a real change
-        mtime = datetime.date.fromtimestamp(p.stat().st_mtime)
-        pages.append((p.name, mtime))
+        # Only a verified, substantive release may change lastmod. Asset
+        # fingerprint changes and checkout timestamps must not refresh dates.
+        loc = DOMAIN if p.name == 'index.html' else DOMAIN + p.name
+        lastmod = args.date if p.name in updated else old_lastmods.get(loc)
+        pages.append((p.name, lastmod))
+
+    unknown = updated - {name for name, _ in pages}
+    if unknown:
+        parser.error('updated pages must be indexable sitemap entries: ' + ', '.join(sorted(unknown)))
 
     # ---- orphan check -----------------------------------------------------
     orphans = [n for n, _ in pages if n != 'index.html' and n not in link_targets]
@@ -91,16 +129,19 @@ def main():
     # ---- write ------------------------------------------------------------
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for name, mtime in pages:
+    for name, lastmod in pages:
         loc = DOMAIN if name == 'index.html' else DOMAIN + name
         priority = '1.0' if name == 'index.html' else ('0.9' if name in HUBS else '0.7')
-        lines.append(f'  <url><loc>{loc}</loc><lastmod>{mtime}</lastmod>'
+        date_tag = f'<lastmod>{lastmod}</lastmod>' if lastmod else ''
+        lines.append(f'  <url><loc>{loc}</loc>{date_tag}'
                      f'<priority>{priority}</priority></url>')
     lines.append('</urlset>')
-    (SITE / 'sitemap.xml').write_text('\n'.join(lines) + '\n', encoding='utf-8')
+    previous = sitemap.read_bytes() if sitemap.exists() else b''
+    newline = '\r\n' if b'\r\n' in previous else '\n'
+    generated = (newline.join(lines) + newline).encode('utf-8')
 
     # ---- report -----------------------------------------------------------
-    print(f'sitemap.xml written: {len(pages)} URLs')
+    print(f'sitemap.xml generated: {len(pages)} URLs')
     print(f'  excluded: {len(skipped)}')
     for name, why in skipped:
         marker = '  !! ' if 'NO CANONICAL' in why else '     '
@@ -114,6 +155,19 @@ def main():
         return 1
 
     print('\n  no orphans: every page is linked from at least one other page')
+    if any(why.startswith('NO CANONICAL') for _, why in skipped):
+        print('Refusing to publish while a page has a missing canonical.', file=sys.stderr)
+        return 1
+    if args.check:
+        if previous != generated:
+            print('Sitemap is stale; review and regenerate it.', file=sys.stderr)
+            return 1
+        print('Sitemap is up to date.')
+    elif previous != generated:
+        sitemap.write_bytes(generated)
+        print('Sitemap written; unchanged lastmod dates preserved.')
+    else:
+        print('Sitemap already up to date.')
     return 0
 
 
