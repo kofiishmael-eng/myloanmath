@@ -13,11 +13,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
-<title>Financial Calendar: Tax &amp; Contribution Deadlines</title>
+<title>2026–2027 Financial Calendar: US &amp; Canada Tax Deadlines</title>
 <meta name="description" content="US and Canadian tax filing dates, quarterly payment deadlines, and IRA, 401(k), RRSP and TFSA contribution cutoffs — with a live countdown to the next one.">
 <link rel="canonical" href="https://myloanmath.com/financial-calendar.html">
 <meta property="og:title" content="Financial Calendar — Key Tax &amp; Contribution Deadlines (US &amp; Canada)">
-<meta property="og:description" content="Every deadline that matters: tax filing dates, quarterly estimated payments, IRA/401(k)/RRSP/TFSA contribution cutoffs, and when your W-2 and T4 slips arrive.">
+<meta property="og:description" content="Key dates for planning: tax filing dates, quarterly estimated payments, IRA/401(k)/RRSP/TFSA contribution cutoffs, and when your W-2 and T4 slips arrive.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://myloanmath.com/financial-calendar.html">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -61,7 +61,12 @@
     padding:15px 0; border-bottom:1px solid var(--line);
   }
   .cal-item:last-child{border-bottom:none;}
-  .cal-item.is-past{opacity:0.45;}
+  .cal-item.is-past .cal-count{font-style:italic;}
+  #calendarCard [hidden], #nextUp[hidden], #calendarControls[hidden]{display:none !important;}
+  .cal-past-toggle{display:flex;align-items:center;gap:7px;padding:8px 4px;font-size:14px;}
+  .cal-source{font-size:12.5px;margin:7px 0 0;overflow-wrap:anywhere;}
+  .cal-source a{text-decoration:underline;}
+  .cal-date span{display:block;}
   .cal-item.is-next{background:var(--accent-soft); margin:0 -14px; padding:15px 14px; border-radius:6px; border-bottom-color:transparent;}
 
   .cal-date{text-align:center; border-right:1px solid var(--line); padding-right:12px;}
@@ -69,8 +74,8 @@
   .cal-date .m{font-family:var(--font-mono); font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--brass); margin-top:4px;}
   .cal-date .y{font-family:var(--font-mono); font-size:10px; color:var(--ink-soft); margin-top:2px;}
 
-  .cal-title{font-weight:600; font-size:15.5px; line-height:1.4; margin-bottom:4px;}
-  .cal-detail{font-size:13.5px; color:var(--ink-soft); line-height:1.6;}
+  .cal-title{margin:0;font-weight:600; font-size:15.5px; line-height:1.4; margin-bottom:4px;}
+  .cal-detail{margin:0;font-size:13.5px; color:var(--ink-soft); line-height:1.6;}
   .cal-meta{margin-top:7px; display:flex; gap:8px; flex-wrap:wrap; align-items:center;}
   .cal-flag{
     display:inline-block; font-family:var(--font-mono); font-size:10px; font-weight:700;
@@ -89,7 +94,7 @@
     .next-up .days{font-size:28px;}
   }
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What happens if a tax deadline falls on a weekend?", "acceptedAnswer": {"@type": "Answer", "text": "It moves to the next day that isn't a Saturday, Sunday, or legal holiday. That's why the W-2 deadline is February 1, 2027 rather than January 31 \u2014 January 31, 2027 is a Sunday."}}, {"@type": "Question", "name": "Does an extension give me more time to pay?", "acceptedAnswer": {"@type": "Answer", "text": "No. An extension moves the filing deadline only. Any balance owed is still due on the original April date in the US, and April 30 in Canada, with interest and penalties running from the day after."}}, {"@type": "Question", "name": "When is the last day to contribute to an IRA for a given tax year?", "acceptedAnswer": {"@type": "Answer", "text": "The tax filing deadline for that year, not including extensions \u2014 so April 15, 2027 for the 2026 tax year. This differs from 401(k) contributions, which must come out of payroll by December 31."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What happens if a tax deadline falls on a weekend?", "acceptedAnswer": {"@type": "Answer", "text": "It moves to the next day that isn't a Saturday, Sunday, or legal holiday. That's why the W-2 deadline is February 1, 2027 rather than January 31 \u2014 January 31, 2027 is a Sunday."}}, {"@type": "Question", "name": "Does an extension give me more time to pay?", "acceptedAnswer": {"@type": "Answer", "text": "No. An extension moves the filing deadline only. Any balance owed is still due on the original April date in the US, and April 30 in Canada, with interest and penalties running from the day after."}}, {"@type": "Question", "name": "When is the last day to contribute to an IRA for a given tax year?", "acceptedAnswer": {"@type": "Answer", "text": "The tax filing deadline for that year, not including extensions \u2014 so April 15, 2027 for the 2026 tax year. Typical 401(k) employee salary deferrals must be processed within the tax year; employer and certain self-employed contributions follow different rules."}}]}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calendar", "item": "https://myloanmath.com/financial-calendar.html"}]}</script>
 </head>
@@ -173,26 +178,366 @@
 </nav>
 <header class="page-head">
   <div class="eyebrow">// myloanmath reference</div>
-  <h1 id="main-heading">Financial Calendar</h1>
-  <p class="sub">Tax filing dates, quarterly payment deadlines, contribution cutoffs, and when your paperwork actually shows up — for the United States and Canada.</p>
+  <h1 id="main-heading">2026–2027 Financial Calendar</h1>
+  <p class="sub">Tax filing dates, quarterly payment deadlines, contribution cutoffs, and when your paperwork actually shows up — for the United States and Canada. Includes key filing, payment and contribution dates, not every tax obligation.</p>
 </header>
 
-<div class="next-up" id="nextUp">
+<div class="next-up" id="nextUp" role="status" aria-live="polite" hidden>
   <div class="result-label">Next deadline</div>
-  <div class="days" id="nextUpDays">Loading&hellip;</div>
+  <div class="days" id="nextUpDays"></div>
   <div class="what" id="nextUpWhat"></div>
   <div class="when" id="nextUpWhen"></div>
 </div>
 
-<div class="cal-filter" role="group" aria-label="Filter deadlines by country">
+<div class="cal-filter" id="calendarControls" role="group" hidden aria-label="Filter deadlines by country">
   <button type="button" data-region="all" aria-pressed="true">Show all</button>
   <button type="button" data-region="us" aria-pressed="false">United States</button>
   <button type="button" data-region="ca" aria-pressed="false">Canada</button>
+  <label class="cal-past-toggle"><input type="checkbox" id="showPast"> Include past dates</label>
 </div>
 
+<noscript><p class="note">All dates are shown below. Enable JavaScript for country filters and countdowns.</p></noscript>
 <div class="card" id="calendarCard">
-  <div id="calendarList"></div>
-  <p class="note" id="calNote">Dates shown are the statutory deadlines for filing and paying. Where a deadline lands on a weekend it has already been shifted to the next business day — the shift is called out on the entry itself.</p>
+  <div id="calendarList">
+  <section class="cal-month-group">
+    <h2 class="cal-month">September 2026</h2>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2026-09-15"><span class="d">15</span><span class="m">Sep</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q3 estimated tax payment due (2026 tax year)</h3>
+        <p class="cal-detail">Third of four Form 1040-ES payments, for income that has no withholding — self-employment, freelance work, investments, rental income.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-estimated">IRS Form 1040-ES — 2026 estimated tax</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2026-09-15"><span class="d">15</span><span class="m">Sep</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q3 tax instalment due</h3>
+        <p class="cal-detail">For individuals who pay by instalment because too little tax is withheld at source.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-dates">CRA 2027 deadlines for businesses and self-employed individuals</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">October 2026</h2>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2026-10-15"><span class="d">15</span><span class="m">Oct</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Extended deadline to file your 2025 return</h3>
+        <p class="cal-detail">Applies only if you requested an extension by April 15, 2026. Anything you owed was still due back in April.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-calendar">IRS Publication 509 — 2027 tax calendar</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2026-10-15"><span class="d">15</span><span class="m">Oct</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Medicare open enrollment opens</h3>
+        <p class="cal-detail">Runs through December 7, 2026. This is the annual window to change Medicare Advantage and Part D coverage for 2027.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-medicare">Medicare enrollment periods</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">November 2026</h2>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2026-11-01"><span class="d">1</span><span class="m">Nov</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">ACA Marketplace open enrollment opens (2027 coverage)</h3>
+        <p class="cal-detail">Marketplace enrollment for 2027 coverage began November 1. Check the official exchange for the applicable end date and coverage start date.</p>
+        <p class="cal-note">The federal website currently gives conflicting closing-date information. State-run exchanges may have different deadlines. Confirm directly rather than relying on a countdown.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-marketplace">HealthCare.gov enrollment guidance</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">December 2026</h2>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2026-12-07"><span class="d">7</span><span class="m">Dec</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Medicare open enrollment closes</h3>
+        <p class="cal-detail">Last day to change Medicare Advantage or Part D coverage for the 2027 plan year.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-medicare">Medicare enrollment periods</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2026-12-15"><span class="d">15</span><span class="m">Dec</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q4 tax instalment due</h3>
+        <p class="cal-detail">The final instalment for the 2026 tax year.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-dates">CRA 2027 deadlines for businesses and self-employed individuals</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2026-12-31"><span class="d">31</span><span class="m">Dec</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Last day for 2026 401(k) and 403(b) contributions</h3>
+        <p class="cal-detail">For typical employee salary deferrals, payroll must process the contribution in the tax year. Employer contributions and some self-employed plan rules differ; check your plan and payroll cutoff.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-plans">IRS workplace retirement contributions</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2026-12-31"><span class="d">31</span><span class="m">Dec</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Required minimum distributions due for 2026</h3>
+        <p class="cal-detail">Generally applies to traditional IRAs and eligible retirement plans after reaching the applicable age. Roth IRAs and designated Roth accounts have no lifetime owner RMD; some workplace plans permit a delay until retirement. A first RMD for 2026 may be delayed until April 1, 2027, which can mean two taxable distributions in 2027.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-rmd">IRS RMD rules and exceptions</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2026-12-31"><span class="d">31</span><span class="m">Dec</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Last day for charitable gifts deductible on your 2026 return</h3>
+        <p class="cal-detail">The gift has to be made by year end to count toward the 2026 tax year.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-gifts">IRS Publication 526 — charitable contributions</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2026-12-31"><span class="d">31</span><span class="m">Dec</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Final RRSP contribution if you turned 71 in 2026</h3>
+        <p class="cal-detail">Anyone turning 71 in 2026 must mature their own RRSP by December 31. Options include transfer to a RRIF, purchase of an annuity or withdrawal; contributions to a younger spouse’s RRSP may still be possible if eligible.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-rrsp">CRA RRSP and FHSA dates</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2026-12-31"><span class="d">31</span><span class="m">Dec</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Last day for RESP contributions counting toward 2026</h3>
+        <p class="cal-detail">Contributions made by year end are what qualify for the Canada Education Savings Grant for that year, subject to grant eligibility, limits and provider processing.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-resp">Canada Education Savings Grant</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2026-12-31"><span class="d">31</span><span class="m">Dec</span><span class="y">2026</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">2026 FHSA contribution cutoff</h3>
+        <p class="cal-detail">Unlike an RRSP, contributions in early 2027 cannot be deducted for 2026. Check your available FHSA room and the financial institution’s processing cutoff.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-rrsp">CRA RRSP and FHSA dates</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">January 2027</h2>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-01-01"><span class="d">1</span><span class="m">Jan</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">New TFSA contribution room becomes available</h3>
+        <p class="cal-detail">Eligible Canadian residents aged 18 or older accumulate annual room. Unused room carries forward; withdrawals restore room on January 1 of the following year. Check your personal records before contributing.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-tfsa">CRA TFSA contribution room</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-01-15"><span class="d">15</span><span class="m">Jan</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q4 estimated tax payment due (2026 tax year)</h3>
+        <p class="cal-detail">If you owe estimated tax, the fourth installment is generally due today. You can skip this payment if you file your 2026 return and pay the full balance by February 1, 2027. Earlier underpayments can still incur penalties.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-estimated">IRS Form 1040-ES — 2026 estimated tax</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">February 2027</h2>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-02-01"><span class="d">1</span><span class="m">Feb</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">W-2 and 1099-NEC due to you</h3>
+        <p class="cal-detail">Employers must send Form W-2 and businesses must send Form 1099-NEC by this date. If yours has not arrived within a week or so of it, chase the payer before the filing deadline.</p>
+        <p class="cal-note">Moved from January 31, which is a Sunday in 2027.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-calendar">IRS Publication 509 — 2027 tax calendar</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">March 2027</h2>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-03-01"><span class="d">1</span><span class="m">Mar</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">RRSP contribution deadline for the 2026 tax year</h3>
+        <p class="cal-detail">Contributions made in the first 60 days of 2027 can be deducted on your 2026 return. Also covers PRPP and SPP contributions.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-rrsp">CRA RRSP and FHSA dates</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-03-01"><span class="d">1</span><span class="m">Mar</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">T4, T4A and T5 slips due to you</h3>
+        <p class="cal-detail">Employers and financial institutions must issue slips by the last day of February.</p>
+        <p class="cal-note">Moved from February 28, which is a Sunday in 2027.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-dates">CRA 2027 deadlines for businesses and self-employed individuals</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-03-15"><span class="d">15</span><span class="m">Mar</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Partnership and S-corporation returns due (2026)</h3>
+        <p class="cal-detail">Forms 1065 and 1120-S, along with the Schedule K-1s partners and shareholders need to complete their own returns.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-calendar">IRS Publication 509 — 2027 tax calendar</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-03-15"><span class="d">15</span><span class="m">Mar</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q1 tax instalment due</h3>
+        <p class="cal-detail">First instalment for the 2027 tax year.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-dates">CRA 2027 deadlines for businesses and self-employed individuals</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">April 2027</h2>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-04-01"><span class="d">1</span><span class="m">Apr</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">First RMD for 2026 if deferred</h3>
+        <p class="cal-detail">If your first required distribution was for 2026 and you qualify for the April 1 deferral, take it by this date. The next RMD is generally still due December 31, 2027.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-rmd">IRS RMD rules and exceptions</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-04-15"><span class="d">15</span><span class="m">Apr</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">File your 2026 federal return and pay any balance</h3>
+        <p class="cal-detail">The main one. Requesting an extension with Form 4868 moves the filing date to October 15 but does not move the payment date.</p>
+        <p class="cal-note">DC Emancipation Day falls on Friday, April 16, 2027 — the day after. A holiday landing after the deadline does not shift it, so April 15 stands.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-calendar">IRS Publication 509 — 2027 tax calendar</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-04-15"><span class="d">15</span><span class="m">Apr</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Last day for 2026 IRA and HSA contributions</h3>
+        <p class="cal-detail">Traditional IRA, Roth IRA, and HSA contributions can be made up to the filing deadline and still counted toward the 2026 tax year. Extensions do not extend this.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-ira">IRS Publication 590-A — IRA contributions</a> · <a href="#source-irs-hsa">IRS Publication 969 — HSAs</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-04-15"><span class="d">15</span><span class="m">Apr</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q1 estimated tax payment due (2027 tax year)</h3>
+        <p class="cal-detail">Shares a date with the filing deadline, which catches out people writing one cheque and forgetting the other.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-calendar">IRS Publication 509 — 2027 tax calendar</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-04-30"><span class="d">30</span><span class="m">Apr</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">File your 2026 return and pay any balance owing</h3>
+        <p class="cal-detail">For most individuals, both filing and payment are due April 30, even if a self-employment filing extension applies. Special circumstances can change the applicable deadline.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-individual">CRA due dates for personal income tax</a> · <a href="#source-cra-dates">CRA 2027 deadlines for businesses and self-employed individuals</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">June 2027</h2>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-06-15"><span class="d">15</span><span class="m">Jun</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q2 estimated tax payment due (2027 tax year)</h3>
+        <p class="cal-detail">Second installment for calendar-year taxpayers. Certain US citizens and resident aliens living abroad also have an automatic two-month filing extension; interest on unpaid tax generally runs from April 15.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-calendar">IRS Publication 509 — 2027 tax calendar</a> · <a href="#source-irs-abroad">IRS deadline for taxpayers living abroad</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-06-15"><span class="d">15</span><span class="m">Jun</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Filing deadline if you or your spouse are self-employed</h3>
+        <p class="cal-detail">Applies to most self-employed individuals and their spouses or common-law partners. Tax still owed was generally payable April 30; exceptions include certain tax shelter businesses.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-dates">CRA 2027 deadlines for businesses and self-employed individuals</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-06-15"><span class="d">15</span><span class="m">Jun</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q2 tax instalment due</h3>
+        <p class="cal-detail">Second instalment for the 2027 tax year.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-dates">CRA 2027 deadlines for businesses and self-employed individuals</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-06-30"><span class="d">30</span><span class="m">Jun</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">TFSA return and payment deadline, if tax is owed</h3>
+        <p class="cal-detail">If TFSA tax applies due to excess contributions, non-resident contributions or prohibited/non-qualified investments or advantages, check the CRA’s RC243 filing and payment instructions.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-tfsatax">CRA tax on TFSAs</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">September 2027</h2>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-09-15"><span class="d">15</span><span class="m">Sep</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q3 estimated tax payment due (2027 tax year)</h3>
+        <p class="cal-detail">Third of four for the 2027 tax year.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-calendar">IRS Publication 509 — 2027 tax calendar</a></p>
+      </div>
+    </article>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-09-15"><span class="d">15</span><span class="m">Sep</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q3 tax instalment due</h3>
+        <p class="cal-detail">Third instalment for the 2027 tax year.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-dates">CRA 2027 deadlines for businesses and self-employed individuals</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">October 2027</h2>
+    <article class="cal-item" data-region="us">
+      <time class="cal-date" datetime="2027-10-15"><span class="d">15</span><span class="m">Oct</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Extended deadline to file your 2026 return</h3>
+        <p class="cal-detail">Only if you requested an extension by April 15, 2027.</p>
+        <div class="cal-meta"><span class="cal-flag flag-us">United States</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-irs-calendar">IRS Publication 509 — 2027 tax calendar</a></p>
+      </div>
+    </article>
+  </section>
+  <section class="cal-month-group">
+    <h2 class="cal-month">December 2027</h2>
+    <article class="cal-item" data-region="ca">
+      <time class="cal-date" datetime="2027-12-15"><span class="d">15</span><span class="m">Dec</span><span class="y">2027</span></time>
+      <div class="cal-body">
+        <h3 class="cal-title">Q4 tax instalment due</h3>
+        <p class="cal-detail">Final instalment for the 2027 tax year.</p>
+        <div class="cal-meta"><span class="cal-flag flag-ca">Canada</span><span class="cal-count"></span></div>
+        <p class="cal-source"><a href="#source-cra-dates">CRA 2027 deadlines for businesses and self-employed individuals</a></p>
+      </div>
+    </article>
+  </section>
+  </div>
+  <p class="note" id="calNote">Calendar-year planning dates for September 2026 through December 2027. Most tax due dates that fall on weekends or recognized holidays move to the next business day. Other dates are program or contribution cutoffs; check the linked agency for exceptions and your provider’s processing deadlines.</p>
 </div>
 
 <div class="ad-slot"><!-- AD SLOT: below the calendar. Once approved, paste your AdSense ad unit code here. --></div>
@@ -206,22 +551,39 @@
 <p>This is the single most expensive misunderstanding on the calendar. In the US, a Form 4868 extension moves your filing deadline from April to October, but any tax you owe is still due in April — interest and the failure-to-pay penalty start accruing the day after. In Canada, self-employed filers get until June 15 to file, but any balance owing is still due April 30. In both countries the practical move when you're not ready is the same: estimate what you owe, pay it by the earlier date, then take the extra time to finish the paperwork.</p>
 
 <h2>Contribution deadlines don't all work the same way</h2>
-<p>Retirement contribution cutoffs split into two groups, and mixing them up is common. Contributions that run through payroll — 401(k) and 403(b) employee deferrals — have to happen inside the calendar year, so December 31 is a hard stop. Contributions you make yourself get a grace period into the following year: IRA and HSA contributions count toward a tax year right up to that year's filing deadline in April, and Canadian RRSP contributions count for the prior tax year up to roughly 60 days into the new one. TFSA room is different again — new room simply appears every January 1 and unused room carries forward indefinitely, so there's no deadline to miss.</p>
+<p>Retirement contribution cutoffs split into two groups, and mixing them up is common. Employee salary deferrals into 401(k) and 403(b) plans generally need to happen in the calendar year; employer contributions and certain self-employed arrangements can have different deadlines. Contributions you make yourself get a grace period into the following year: IRA and HSA contributions count toward a tax year right up to that year's filing deadline in April, and Canadian RRSP contributions count for the prior tax year up to roughly 60 days into the new one. TFSA room is different again — new room simply appears every January 1 and unused room carries forward indefinitely, so there's no deadline to miss.</p>
 </section>
 
 <section class="content">
 <h2>Where these dates come from</h2>
-<p>US dates for 2026 follow IRS Publication 509 (Tax Calendars, for use in 2026) and the statutory due-date rules it sets out. US dates falling in 2027 are derived from those same statutory rules — the 15th day of the fourth month for individual returns, the 15th day of the 4th, 6th, and 9th months plus the month after year-end for estimated payments — with weekend and DC-holiday shifts applied. The IRS publishes its 2027 calendar in late 2026, so treat the 2027 rows as the rule correctly applied rather than as dates copied from a published IRS calendar, and re-check them once Publication 509 for 2027 is out.</p>
-<p>Canadian dates follow the CRA's published due dates for individuals and its RRSP and instalment deadline pages. As of this page's last update the CRA's own page still covers the 2025 tax year, so the 2026-tax-year rows here apply the same published rules — April 30 for filing and payment, June 15 for self-employed filing, 60 days into the new year for RRSP contributions — with weekend shifts applied.</p>
-<p>One date on this page is genuinely unsettled and is flagged as such in the calendar: the closing date of the ACA Marketplace open enrollment period for 2027 coverage. Sources currently disagree between December 15, 2026 and January 15, 2027, because a federal rule change shortening the window is under appeal. The opening date of November 1, 2026 is consistent across sources. Check HealthCare.gov for the current end date before relying on it — this calendar deliberately doesn't pick a side.</p>
-<p class="note">This is a reference for planning, not tax advice, and it doesn't cover state or provincial deadlines, estate and gift tax dates, trust returns, or business filings beyond the two entity deadlines listed. Deadlines can also shift for federally declared disaster areas. Confirm anything consequential against the IRS or CRA directly.</p>
+<p>Sources checked December 28, 2026. The IRS has published its 2027 tax calendar, and the CRA has published 2027 self-employment, instalment and slip deadlines, plus the 2026 RRSP contribution deadline. US 2026 estimated payment dates use the 2026 Form 1040-ES. Dates are for calendar-year taxpayers; they are not personalized filing advice.</p>
+<p>HealthCare.gov’s current enrollment notice and its general deadline list give different end dates for 2027 coverage. The calendar does not assign a closing date or countdown until the applicable deadline can be confirmed. Check your exchange now if you still need 2027 coverage. State exchanges can differ.</p>
+<ul class="cal-source-list">
+  <li id="source-irs-calendar"><a href="https://www.irs.gov/publications/p509">IRS Publication 509 — 2027 tax calendar</a></li>
+  <li id="source-irs-estimated"><a href="https://www.irs.gov/pub/irs-pdf/f1040es.pdf">IRS Form 1040-ES — 2026 estimated tax</a></li>
+  <li id="source-irs-rmd"><a href="https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs">IRS RMD rules and exceptions</a></li>
+  <li id="source-irs-plans"><a href="https://www.irs.gov/taxtopics/tc424">IRS workplace retirement contributions</a></li>
+  <li id="source-irs-ira"><a href="https://www.irs.gov/publications/p590a">IRS Publication 590-A — IRA contributions</a></li>
+  <li id="source-irs-hsa"><a href="https://www.irs.gov/publications/p969">IRS Publication 969 — HSAs</a></li>
+  <li id="source-irs-abroad"><a href="https://www.irs.gov/individuals/international-taxpayers/us-citizens-and-resident-aliens-abroad">IRS deadline for taxpayers living abroad</a></li>
+  <li id="source-irs-gifts"><a href="https://www.irs.gov/publications/p526">IRS Publication 526 — charitable contributions</a></li>
+  <li id="source-medicare"><a href="https://www.medicare.gov/health-drug-plans/open-enrollment">Medicare enrollment periods</a></li>
+  <li id="source-marketplace"><a href="https://www.healthcare.gov/quick-guide/dates-and-deadlines/">HealthCare.gov enrollment guidance</a></li>
+  <li id="source-cra-dates"><a href="https://www.canada.ca/en/services/taxes/resources-for-small-and-medium-businesses/2026-tax-deadlines-canadian-businesses-self-employed-individuals.html">CRA 2027 deadlines for businesses and self-employed individuals</a></li>
+  <li id="source-cra-individual"><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/important-dates-individuals.html">CRA due dates for personal income tax</a></li>
+  <li id="source-cra-rrsp"><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/rrsps-related-plans/important-dates-rrsp-rrif-rdsp.html">CRA RRSP and FHSA dates</a></li>
+  <li id="source-cra-tfsa"><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing.html">CRA TFSA contribution room</a></li>
+  <li id="source-cra-tfsatax"><a href="https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/owing-tax/pay.html">CRA tax on TFSAs</a></li>
+  <li id="source-cra-resp"><a href="https://www.canada.ca/en/services/benefits/education/education-savings/estimating-amounts.html">Canada Education Savings Grant</a></li>
+</ul>
+<p class="note">Confirm dates directly, especially if you are affected by disaster relief, a fiscal-year return, a state or provincial rule, or a special tax situation. For contributions, check personal eligibility, available room and provider processing times.</p>
 </section>
 
 <section class="content">
 <h2>Frequently asked questions</h2>
 <div class="faq-item"><h3>What happens if a tax deadline falls on a weekend?</h3><p>It moves to the next day that isn't a Saturday, Sunday, or legal holiday. That's why the W-2 deadline is February 1, 2027 rather than January 31 — January 31, 2027 is a Sunday.</p></div>
 <div class="faq-item"><h3>Does an extension give me more time to pay?</h3><p>No. An extension moves the filing deadline only. Any balance owed is still due on the original April date in the US, and April 30 in Canada, with interest and penalties running from the day after.</p></div>
-<div class="faq-item"><h3>When is the last day to contribute to an IRA for a given tax year?</h3><p>The tax filing deadline for that year, not including extensions — so April 15, 2027 for the 2026 tax year. This differs from 401(k) contributions, which must come out of payroll by December 31.</p></div>
+<div class="faq-item"><h3>When is the last day to contribute to an IRA for a given tax year?</h3><p>The tax filing deadline for that year, not including extensions — so April 15, 2027 for the 2026 tax year. Typical 401(k) employee salary deferrals must be processed within the tax year; employer and certain self-employed contributions follow different rules.</p></div>
 <div class="faq-item"><h3>Why do the quarterly estimated tax dates look unevenly spaced?</h3><p>Because they are. The US quarters run April 15, June 15, September 15, and January 15 — a two-month gap, then three, then four. They follow the 15th day of the 4th, 6th, and 9th months of the tax year plus the month after it ends, which doesn't produce even quarters.</p></div>
 </section>
 
@@ -257,181 +619,68 @@
 <script>if (window.RecentTools) window.RecentTools.recordVisit("financial-calendar.html", "Financial Calendar");</script>
 <script>
 (function(){
-  // Each date is the deadline as it actually falls, with weekend/holiday shifts
-  // already applied. "shift" documents any move so the reader can see why a
-  // date isn't the one they half-remember.
-  var EVENTS = [
-    // ---------- United States ----------
-    { date:'2026-09-15', region:'us', title:'Q3 estimated tax payment due (2026 tax year)',
-      detail:'Third of four Form 1040-ES payments, for income that has no withholding — self-employment, freelance work, investments, rental income.' },
-    { date:'2026-10-15', region:'us', title:'Extended deadline to file your 2025 return',
-      detail:'Applies only if you requested an extension by April 15, 2026. Anything you owed was still due back in April.' },
-    { date:'2026-10-15', region:'us', title:'Medicare open enrollment opens',
-      detail:'Runs through December 7, 2026. This is the annual window to change Medicare Advantage and Part D coverage for 2027.' },
-    { date:'2026-11-01', region:'us', title:'ACA Marketplace open enrollment opens (2027 coverage)',
-      detail:'The opening date is consistent across sources. The closing date is not.',
-      note:'Unsettled: sources disagree between December 15, 2026 and January 15, 2027 because a rule change shortening the window is under appeal. Confirm at HealthCare.gov.' },
-    { date:'2026-12-07', region:'us', title:'Medicare open enrollment closes',
-      detail:'Last day to change Medicare Advantage or Part D coverage for the 2027 plan year.' },
-    { date:'2026-12-31', region:'us', title:'Last day for 2026 401(k) and 403(b) contributions',
-      detail:'Employee deferrals run through payroll, so they must land inside the calendar year — unlike IRA contributions, there is no grace period into next year.' },
-    { date:'2026-12-31', region:'us', title:'Required minimum distributions due for 2026',
-      detail:'For anyone aged 73 or older. If 2026 is your first RMD year you may delay that first one to April 1, 2027, but you would then take two distributions in one tax year.' },
-    { date:'2026-12-31', region:'us', title:'Last day for charitable gifts deductible on your 2026 return',
-      detail:'The gift has to be made by year end to count toward the 2026 tax year.' },
-    { date:'2027-01-15', region:'us', title:'Q4 estimated tax payment due (2026 tax year)',
-      detail:'The final estimated payment for 2026. Paying enough here is what avoids an underpayment penalty calculated on Form 2210.' },
-    { date:'2027-02-01', region:'us', title:'W-2 and 1099-NEC due to you',
-      detail:'Employers must send Form W-2 and businesses must send Form 1099-NEC by this date. If yours has not arrived within a week or so of it, chase the payer before the filing deadline.',
-      shift:'Moved from January 31, which is a Sunday in 2027.' },
-    { date:'2027-03-15', region:'us', title:'Partnership and S-corporation returns due (2026)',
-      detail:'Forms 1065 and 1120-S, along with the Schedule K-1s partners and shareholders need to complete their own returns.' },
-    { date:'2027-04-15', region:'us', title:'File your 2026 federal return and pay any balance',
-      detail:'The main one. Requesting an extension with Form 4868 moves the filing date to October 15 but does not move the payment date.',
-      note:'DC Emancipation Day falls on Friday, April 16, 2027 — the day after. A holiday landing after the deadline does not shift it, so April 15 stands.' },
-    { date:'2027-04-15', region:'us', title:'Last day for 2026 IRA and HSA contributions',
-      detail:'Traditional IRA, Roth IRA, and HSA contributions can be made up to the filing deadline and still counted toward the 2026 tax year. Extensions do not extend this.' },
-    { date:'2027-04-15', region:'us', title:'Q1 estimated tax payment due (2027 tax year)',
-      detail:'Shares a date with the filing deadline, which catches out people writing one cheque and forgetting the other.' },
-    { date:'2027-06-15', region:'us', title:'Q2 estimated tax payment due (2027 tax year)',
-      detail:'Also the automatic filing deadline for US citizens and resident aliens living abroad, for their 2026 returns.' },
-    { date:'2027-09-15', region:'us', title:'Q3 estimated tax payment due (2027 tax year)',
-      detail:'Third of four for the 2027 tax year.' },
-    { date:'2027-10-15', region:'us', title:'Extended deadline to file your 2026 return',
-      detail:'Only if you requested an extension by April 15, 2027.' },
-
-    // ---------- Canada ----------
-    { date:'2026-09-15', region:'ca', title:'Q3 tax instalment due',
-      detail:'For individuals who pay by instalment because too little tax is withheld at source.' },
-    { date:'2026-12-15', region:'ca', title:'Q4 tax instalment due',
-      detail:'The final instalment for the 2026 tax year.' },
-    { date:'2026-12-31', region:'ca', title:'Final RRSP contribution if you turned 71 in 2026',
-      detail:'December 31 of the year you turn 71 is the last day you can contribute to your own RRSP. After that it must be converted to a RRIF or an annuity, or cashed out.' },
-    { date:'2026-12-31', region:'ca', title:'Last day for RESP contributions counting toward 2026',
-      detail:'Contributions made by year end are what qualify for the Canada Education Savings Grant for that year.' },
-    { date:'2027-01-01', region:'ca', title:'New TFSA contribution room becomes available',
-      detail:'Fresh annual room appears automatically. There is no deadline to miss — unused room carries forward indefinitely.' },
-    { date:'2027-03-01', region:'ca', title:'RRSP contribution deadline for the 2026 tax year',
-      detail:'Contributions made in the first 60 days of 2027 can be deducted on your 2026 return. Also covers PRPP and SPP contributions.' },
-    { date:'2027-03-01', region:'ca', title:'T4, T4A and T5 slips due to you',
-      detail:'Employers and financial institutions must issue slips by the last day of February.',
-      shift:'Moved from February 28, which is a Sunday in 2027.' },
-    { date:'2027-03-15', region:'ca', title:'Q1 tax instalment due',
-      detail:'First instalment for the 2027 tax year.' },
-    { date:'2027-04-30', region:'ca', title:'File your 2026 return and pay any balance owing',
-      detail:'The payment deadline applies to everyone, including self-employed filers who get until June to file.' },
-    { date:'2027-06-15', region:'ca', title:'Filing deadline if you or your spouse are self-employed',
-      detail:'Filing only. Any balance owing was still due April 30, and interest runs from May 1.' },
-    { date:'2027-06-15', region:'ca', title:'Q2 tax instalment due',
-      detail:'Second instalment for the 2027 tax year.' },
-    { date:'2027-06-30', region:'ca', title:'TFSA return and payment deadline, if tax is owed',
-      detail:'Only relevant if you over-contributed or held a non-qualified investment in a TFSA during 2026.' },
-    { date:'2027-09-15', region:'ca', title:'Q3 tax instalment due',
-      detail:'Third instalment for the 2027 tax year.' },
-    { date:'2027-12-15', region:'ca', title:'Q4 tax instalment due',
-      detail:'Final instalment for the 2027 tax year.' }
-  ];
-
-  var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
-  var SHORT  = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-
+  // Static HTML is the only deadline data source. JS adds local-day countdowns
+  // and filters; visitors and crawlers can still read every date without it.
+  var groups = Array.from(document.querySelectorAll('.cal-month-group'));
+  var items = Array.from(document.querySelectorAll('#calendarList .cal-item'));
+  var buttons = Array.from(document.querySelectorAll('#calendarControls button'));
+  var pastToggle = document.getElementById('showPast');
+  var region = 'all';
   function el(id){ return document.getElementById(id); }
-
-  /** Parse 'YYYY-MM-DD' as a local date at noon, so no timezone can shift the day. */
-  function parseDate(iso){
-    var p = iso.split('-');
-    return new Date(+p[0], +p[1] - 1, +p[2], 12, 0, 0, 0);
+  function dayNumber(iso){
+    var p = iso.split('-').map(Number);
+    return Date.UTC(p[0], p[1] - 1, p[2]) / 86400000;
   }
-  function todayLocal(){
+  function localToday(){
     var n = new Date();
-    return new Date(n.getFullYear(), n.getMonth(), n.getDate(), 12, 0, 0, 0);
+    return Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()) / 86400000;
   }
-  function daysBetween(from, to){
-    return Math.round((to - from) / 86400000);
-  }
-  function escapeHtml(s){
-    return String(s).replace(/[&<>"']/g, function(c){
-      return ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' })[c];
-    });
-  }
-
-  var today = todayLocal();
-  var enriched = EVENTS.map(function(ev){
-    var d = parseDate(ev.date);
-    return { ev: ev, when: d, days: daysBetween(today, d) };
-  }).sort(function(a, b){
-    if (a.when - b.when !== 0) return a.when - b.when;
-    return a.ev.region === b.ev.region ? 0 : (a.ev.region === 'us' ? -1 : 1);
-  });
-
-  function countdownText(days){
+  function countText(days){
     if (days < 0) return 'passed';
     if (days === 0) return 'today';
     if (days === 1) return 'tomorrow';
     return 'in ' + days + ' days';
   }
-
-  function render(region){
-    var list = el('calendarList');
-    var visible = enriched.filter(function(x){ return region === 'all' || x.ev.region === region; });
-    var upcoming = visible.filter(function(x){ return x.days >= 0; });
-    var nextOne = upcoming.length ? upcoming[0] : null;
-
-    // --- countdown hero ---
-    if (nextOne) {
-      var d = nextOne.days;
-      el('nextUpDays').innerHTML = (d === 0 ? 'Today' : (d === 1 ? '1 <small>day</small>' : d + ' <small>days</small>'));
-      el('nextUpWhat').textContent = nextOne.ev.title;
-      el('nextUpWhen').textContent = MONTHS[nextOne.when.getMonth()] + ' ' + nextOne.when.getDate() + ', ' +
-        nextOne.when.getFullYear() + ' — ' + (nextOne.ev.region === 'us' ? 'United States' : 'Canada');
-    } else {
-      el('nextUpDays').textContent = 'Nothing upcoming';
-      el('nextUpWhat').textContent = 'Every date listed for this filter has already passed.';
-      el('nextUpWhen').textContent = 'This page needs its next annual update.';
-    }
-
-    // --- grouped list ---
-    var html = '';
-    var lastGroup = '';
-    visible.forEach(function(x){
-      var group = MONTHS[x.when.getMonth()] + ' ' + x.when.getFullYear();
-      if (group !== lastGroup) {
-        html += '<div class="cal-month">' + escapeHtml(group) + '</div>';
-        lastGroup = group;
-      }
-      var classes = 'cal-item';
-      if (x.days < 0) classes += ' is-past';
-      if (nextOne && x === nextOne) classes += ' is-next';
-      html += '<div class="' + classes + '">' +
-        '<div class="cal-date">' +
-          '<div class="d">' + x.when.getDate() + '</div>' +
-          '<div class="m">' + SHORT[x.when.getMonth()] + '</div>' +
-          '<div class="y">' + x.when.getFullYear() + '</div>' +
-        '</div>' +
-        '<div class="cal-body">' +
-          '<div class="cal-title">' + escapeHtml(x.ev.title) + '</div>' +
-          '<div class="cal-detail">' + escapeHtml(x.ev.detail) + '</div>' +
-          (x.ev.shift ? '<div class="cal-note">' + escapeHtml(x.ev.shift) + '</div>' : '') +
-          (x.ev.note  ? '<div class="cal-note">' + escapeHtml(x.ev.note)  + '</div>' : '') +
-          '<div class="cal-meta">' +
-            '<span class="cal-flag ' + (x.ev.region === 'us' ? 'flag-us">United States' : 'flag-ca">Canada') + '</span>' +
-            '<span class="cal-count">' + countdownText(x.days) + '</span>' +
-          '</div>' +
-        '</div>' +
-      '</div>';
+  function render(){
+    var today = localToday();
+    var upcoming = [];
+    items.forEach(function(item){
+      var time = item.querySelector('time');
+      var days = dayNumber(time.getAttribute('datetime')) - today;
+      var matches = region === 'all' || item.getAttribute('data-region') === region;
+      item.hidden = !matches || (days < 0 && !pastToggle.checked);
+      item.classList.toggle('is-past', days < 0);
+      item.classList.remove('is-next');
+      item.querySelector('.cal-count').textContent = countText(days);
+      if (matches && days >= 0) upcoming.push({item:item, days:days, iso:time.getAttribute('datetime')});
     });
-    list.innerHTML = html;
+    groups.forEach(function(group){
+      group.hidden = !Array.from(group.querySelectorAll('.cal-item')).some(function(item){ return !item.hidden; });
+    });
+    var first = upcoming[0];
+    if (first) {
+      var next = upcoming.filter(function(entry){ return entry.days === first.days; });
+      next.forEach(function(entry){ entry.item.classList.add('is-next'); });
+      el('nextUpDays').textContent = first.days === 0 ? 'Today' : first.days === 1 ? '1 day' : first.days + ' days';
+      el('nextUpWhat').textContent = next.length === 1 ? first.item.querySelector('.cal-title').textContent : next.length + ' deadlines and planning dates on this day';
+      el('nextUpWhen').textContent = new Date(dayNumber(first.iso) * 86400000).toLocaleDateString('en-US', {timeZone:'UTC', year:'numeric',month:'long',day:'numeric'});
+    } else {
+      el('nextUpDays').textContent = 'No upcoming dates listed';
+      el('nextUpWhat').textContent = 'The published calendar has no future dates for this filter. Select Include past dates to see the archive.';
+      el('nextUpWhen').textContent = 'Check the official sources below for new deadlines.';
+    }
   }
-
-  var buttons = document.querySelectorAll('.cal-filter button');
-  Array.prototype.forEach.call(buttons, function(btn){
-    btn.addEventListener('click', function(){
-      Array.prototype.forEach.call(buttons, function(b){ b.setAttribute('aria-pressed', String(b === btn)); });
-      render(btn.getAttribute('data-region'));
+  buttons.forEach(function(btn){
+    btn.addEventListener('click',function(){
+      region = btn.getAttribute('data-region');
+      buttons.forEach(function(b){ b.setAttribute('aria-pressed',String(b === btn)); });
+      render();
     });
   });
-
-  render('all');
+  pastToggle.addEventListener('change',render);
+  render();
+  el('calendarControls').hidden = false;
+  el('nextUp').hidden = false;
 })();
 </script>
 </body>
