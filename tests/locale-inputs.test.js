@@ -92,3 +92,21 @@ test('scenario URLs preserve localized inputs when read back',()=>{
  assert.equal(window.ShareState.init({fields}).applied,2);
  assert.equal(F.readInput(nodes.rate),6.5);assert.equal(F.readInput(nodes.amount),25000.5);
 });
+test('savings calculator displays its default result immediately and accepts localized rates',()=>{
+ const html=read('savings-goal-calculator.html'),nodes={};
+ function get(id){
+  if(!nodes[id]){
+   const tag=html.match(new RegExp('<input[^>]*id="'+id+'"[^>]*>'))?.[0]||'';
+   const attr=name=>tag.match(new RegExp('\\b'+name+'="([^"]*)"'))?.[1];
+   nodes[id]={value:attr('value')||'',dataset:{numberKind:attr('data-number-kind')},classList:{add(){},remove(){}},addEventListener(name,fn){this[name]=fn;}};
+  }
+  return nodes[id];
+ }
+ const source=html.split('<script>').map(x=>x.split('</script>')[0]).find(x=>x.includes('var lastResult')&&x.includes('goalOutput'));
+ vm.runInNewContext(source,{window:{FinanceTools:F},document:{getElementById:get}});
+ const initial=get('goalOutput').textContent;
+ assert.match(initial,/260\.57 \/ month/);
+ get('goalRate').value='4,5%';get('goalRate').input();
+ get('goalTarget').value='20 000,00';get('goalTarget').input();
+ assert.equal(get('goalOutput').textContent,initial);
+});

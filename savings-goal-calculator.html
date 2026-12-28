@@ -275,6 +275,7 @@
     el('goalStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
     copyToClipboard(lines.join('\n'), el('goalCopyBtn'));
   });
+  compute();
 
 })();
 function copyToClipboard(text, btn){
