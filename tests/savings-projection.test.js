@@ -56,6 +56,9 @@ test('payday planner without extras uses identical base result, including every 
  assert.deepEqual(g.rows.map(r=>r.slice(0,3)),p.rows);
  assert.match(g.summary,/83\.34/);
  assert.match(g.summary,/1,000\.08/);
+ const funded=model('save',{amount:10000,current:20000,years:1,rate:5,extra:0,cost:0,reserve:0,inflation:0,skip:0,step:0});
+ assert.match(funded.summary,/Set aside \$0\.00 every two weeks or \$0\.00 weekly/);
+ assert.doesNotMatch(funded.summary,/-\$0\.00/);
 });
 test('embedded snapshot preserves exact forward schedule and can be read by root tracker',()=>{
  const start=new Date(2026,11,29,12);

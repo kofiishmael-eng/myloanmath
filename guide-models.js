@@ -45,7 +45,7 @@ function model(kind,x){
     const base=F.savingsDepositSchedule(args),plan=F.savingsDepositSchedule({...args,skipMonths:x.skip});
     const due=plan.monthlyContribution;
     const rows=plan.rows.map(row=>[...row,Math.min(100,100*row[2]/target).toFixed(1)+'%']);
-    const perPay=periods=>Math.ceil(due*1200/periods-1e-8)/100;
+    const perPay=periods=>Math.max(0,Math.ceil(due*1200/periods-1e-8))/100;
     return pack('Target '+money(target)+'. Starting monthly budget '+money(due)+' ('+money(base.monthlyContribution)+' without skipped months). Set aside '+money(perPay(26))+' every two weeks or '+money(perPay(52))+' weekly. Projected balance '+money(plan.projectedBalance)+'.',['Month','Deposit','Balance','Progress'],rows,2);
   }
   if(kind==='move'){
