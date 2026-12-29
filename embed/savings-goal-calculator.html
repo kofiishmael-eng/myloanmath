@@ -53,21 +53,22 @@
   </div>
   <p class="note" id="goalMetNote"></p>
   <div class="actions"><button class="action" id="goalCopyBtn" type="button">Copy result</button><button class="action" id="goalShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
-  <p class="note">Assumes interest compounds monthly, and every contribution is made on schedule for the full time period.</p>
+  <p class="note">Assumes a constant nominal annual rate divided by 12, interest compounded monthly, and deposits at month-end. Deposits round up to cents; excludes taxes, fees and changing rates. Use whole-month terms (e.g. 0.5 or 1.5 years).</p>
 </div>
 
 <div class="card" id="trackingCard">
   <div class="result-label" style="color:var(--accent);">Track your progress</div>
+  <p class="note">Each month counts on the day you saved the plan, or the last day of a shorter month.</p><p id="trackingMessage" role="status" class="note"></p>
   <div id="trackingSetup">
-    <p class="note" style="margin-top:6px; margin-bottom:14px;">Save this goal to check your progress against it later — nothing leaves your browser, it's stored only on this device.</p>
+    <p class="note" style="margin-top:6px; margin-bottom:14px;">Save this month-end deposit schedule on this device. An existing saved schedule is preserved until you choose to clear it.</p>
     <button class="action" id="savePlanBtn" type="button">Save this goal</button>
   </div>
-  <div id="trackingActive" style="display:none;">
+  <div id="trackingActive" hidden>
     <div class="stat-grid" id="trackingStats" style="margin-bottom:14px;"></div>
     <div class="row">
-      <div class="field"><label for="actualSaved" data-help="What you have actually put aside so far, if you want to check progress against the plan.">Your actual amount saved so far</label><input type="text" id="actualSaved" inputmode="decimal" placeholder="Enter what you've saved today" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
+      <div class="field"><label for="actualSaved" data-help="What you have actually put aside so far, if you want to check progress against the plan.">Current balance including interest</label><input type="text" id="actualSaved" inputmode="decimal" placeholder="Enter what you've saved today" data-number-kind="amount" aria-describedby="numberFormatHint"></div>
     </div>
-    <p class="note" id="trackingResult" style="margin-top:8px;"></p>
+    <p class="note" id="trackingResult" role="status" style="margin-top:8px;"></p>
     <div class="actions" style="margin-top:10px;">
       <button class="action" id="clearPlanBtn" type="button">Clear saved goal</button>
     </div>
@@ -77,10 +78,11 @@
 </div>
 
 <script src="../numberToWords.js?v=a2080f3262"></script>
-<script src="../finance.js?v=f4154b6f40"></script>
+<script src="../finance.js?v=347f429c76"></script>
 <script src="../charts.js?v=0b2bdf3dba"></script>
 <script src="../recentTools.js?v=6570ab093f"></script>
 <script src="../shareState.js?v=c98086db67"></script>
+<script defer src="../savings-tracker.js?v=23a12b6c20"></script>
 <script src="../tooltips.js?v=d7fdbffcb8"></script>
 <script>if (window.RecentTools) window.RecentTools.recordVisit("savings-goal-calculator.html", "Savings Goal Calculator");</script>
 <script>
@@ -104,10 +106,11 @@
       lastResult = r;
       out.textContent = fmtMoney(r.monthlyContribution) + ' / month'; out.classList.remove('error');
       stats.innerHTML =
-        '<div class="stat"><div class="stat-label">Total you\'ll contribute</div><div class="stat-value">' + fmtMoney(r.totalContributed) + '</div></div>' +
-        '<div class="stat"><div class="stat-label">Interest earned</div><div class="stat-value">' + fmtMoney(r.totalInterestEarned) + '</div></div>';
+        '<div class="stat"><div class="stat-label">New deposits over term</div><div class="stat-value">' + fmtMoney(r.totalNewDeposits) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Interest earned</div><div class="stat-value">' + fmtMoney(r.totalInterestEarned) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Projected ending balance</div><div class="stat-value">' + fmtMoney(r.projectedBalance) + '</div></div>';
       note.textContent = r.goalAlreadyMetByGrowth
-        ? 'Your existing savings alone are on track to reach this goal through interest growth by your deadline — no additional monthly contribution is required.'
+        ? 'Your existing savings are projected to meet or exceed your goal by your deadline — no additional monthly contribution is required.'
         : '';
     } catch(e) {
       out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; note.textContent=''; lastResult = null;
@@ -116,82 +119,12 @@
   ['goalTarget','goalCurrent','goalRate','goalYears'].forEach(function(id){ el(id).addEventListener('input', compute); });
   el('goalCopyBtn').addEventListener('click', function(){
     if (!lastResult) return;
-    var lines = ['Savings Goal Calculator — myloanmath.com', '', 'Goal: ' + el('goalTarget').value, 'Already saved: ' + el('goalCurrent').value, 'Time: ' + el('goalYears').value + ' years', ''];
+    var lines = ['Savings Goal Calculator — myloanmath.com', '', 'Goal: ' + el('goalTarget').value, 'Already saved: ' + el('goalCurrent').value, 'Annual interest rate: ' + el('goalRate').value, 'Time: ' + el('goalYears').value + ' years', ''];
     lines.push('Monthly savings needed: ' + el('goalOutput').textContent);
     el('goalStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
     copyToClipboard(lines.join('\n'), el('goalCopyBtn'));
   });
 
-  var STORAGE_KEY = 'myloanmath_savings_goal';
-  function loadPlan(){
-    try { var raw = localStorage.getItem(STORAGE_KEY); return raw ? JSON.parse(raw) : null; }
-    catch(e) { return null; }
-  }
-  function savePlan(plan){
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(plan)); return true; }
-    catch(e) { return false; }
-  }
-  function clearPlan(){ try { localStorage.removeItem(STORAGE_KEY); } catch(e) {} }
-  function monthsElapsed(startDateStr){
-    var start = new Date(startDateStr);
-    var now = new Date();
-    var months = (now.getFullYear() - start.getFullYear()) * 12 + (now.getMonth() - start.getMonth());
-    return Math.max(0, months);
-  }
-  // Replays the same monthly-compounding formula requiredMonthlyContribution is built on,
-  // to produce a month-by-month expected-balance schedule for progress tracking.
-  function expectedBalanceAtMonth(currentSavings, monthlyContribution, annualRatePercent, monthsElapsed){
-    var r = annualRatePercent / 100 / 12;
-    var balance = currentSavings;
-    for (var i = 0; i < monthsElapsed; i++) { balance = balance * (1 + r) + monthlyContribution; }
-    return balance;
-  }
-  function renderTrackingView(){
-    var plan = loadPlan();
-    if (!plan) {
-      el('trackingSetup').style.display = 'block';
-      el('trackingActive').style.display = 'none';
-      return;
-    }
-    el('trackingSetup').style.display = 'none';
-    el('trackingActive').style.display = 'block';
-    var elapsed = monthsElapsed(plan.startDate);
-    var expectedBalance = expectedBalanceAtMonth(plan.currentSavings, plan.monthlyContribution, plan.rate, elapsed);
-    el('trackingStats').innerHTML =
-      '<div class="stat"><div class="stat-label">Goal started</div><div class="stat-value">' + new Date(plan.startDate).toLocaleDateString() + '</div></div>' +
-      '<div class="stat"><div class="stat-label">Months since start</div><div class="stat-value">' + elapsed + '</div></div>' +
-      '<div class="stat"><div class="stat-label">Expected saved by now</div><div class="stat-value">' + fmtMoney(expectedBalance) + '</div></div>';
-
-    function updateComparison(){
-      var actual = parseNum(el('actualSaved'));
-      var resultEl = el('trackingResult');
-      if (isNaN(actual)) { resultEl.textContent = ''; return; }
-      var diff = actual - expectedBalance;
-      if (Math.abs(diff) < 0.5) {
-        resultEl.textContent = 'You are exactly on schedule.';
-      } else if (diff > 0) {
-        resultEl.innerHTML = 'You are <strong style="color:var(--accent);">' + fmtMoney(diff) + ' ahead of schedule</strong> — you have saved more than the original plan projected for this point.';
-      } else {
-        resultEl.innerHTML = 'You are <strong style="color:var(--error);">' + fmtMoney(Math.abs(diff)) + ' behind schedule</strong> — you have saved less than the original plan projected for this point.';
-      }
-    }
-    el('actualSaved').removeEventListener('input', updateComparison);
-    el('actualSaved').addEventListener('input', updateComparison);
-  }
-  el('savePlanBtn').addEventListener('click', function(){
-    if (!lastResult) { return; }
-    var currentSavings = parseNum(el('goalCurrent'));
-    var rate = parseNum(el('goalRate'));
-    var monthlyContribution = lastResult.monthlyContribution;
-    if ([currentSavings, rate].some(isNaN)) return;
-    savePlan({ currentSavings: currentSavings, monthlyContribution: monthlyContribution, rate: rate, startDate: new Date().toISOString() });
-    renderTrackingView();
-  });
-  el('clearPlanBtn').addEventListener('click', function(){
-    clearPlan();
-    renderTrackingView();
-  });
-  renderTrackingView();
   compute();
 })();
 function copyToClipboard(text, btn){
@@ -242,12 +175,9 @@ document.addEventListener('click', function(e){
       if([t,c,r,y].some(isNaN)||y<=0) throw 0;
       var need=F.requiredMonthlyContribution({targetAmount:t,currentSavings:c,
         annualRatePercent:r,years:y});
-      var monthly = (typeof need==='number') ? need : (need.monthlyContribution||need.required||0);
-      var res=F.investmentProjection({initialAmount:c,monthlyContribution:monthly,
-        annualReturnPercent:r,years:y,inflationPercent:0});
-      var step=Math.max(1,Math.ceil(res.yearRows.length/12));
-      var rows=res.yearRows.filter(function(_,i){return i%step===0||i===res.yearRows.length-1;})
-        .map(function(x){return {label:'Yr '+x.year,parts:[x.contributed,Math.max(0,x.growth)]};});
+      var step=Math.max(1,Math.ceil(need.yearRows.length/12));
+      var rows=need.yearRows.filter(function(_,i){return i%step===0||i===need.yearRows.length-1;})
+        .map(function(x){return {label:x.month%12===0?'Yr '+x.month/12:'Month '+x.month,parts:[x.contributed,Math.max(0,x.growth)]};});
       box.innerHTML = C.stackedColumns(rows,['What you save','Interest earned'],{title:'Progress to your goal'});
     }catch(e){ box.innerHTML=''; }
   }

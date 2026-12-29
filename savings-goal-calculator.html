@@ -24,12 +24,12 @@
 <link rel="preconnect" href="https://pagead2.googlesyndication.com">
 <link rel="stylesheet" href="style.css?v=8f0de1e362">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "Savings Goal Calculator", "applicationCategory": "FinanceApplication", "operatingSystem": "Any", "offers": {"@type": "Offer", "price": "0"}}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does it say I don't need to save anything?", "acceptedAnswer": {"@type": "Answer", "text": "This happens when the interest your current savings will earn on its own, by the time your deadline arrives, already meets or exceeds your goal — no additional monthly contribution is needed."}}, {"@type": "Question", "name": "Does this account for interest on my monthly contributions too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — each monthly contribution starts earning its own interest from the month it's added, not just your starting balance. This is the same compounding math used in our compound interest calculator."}}, {"@type": "Question", "name": "What interest rate should I use?", "acceptedAnswer": {"@type": "Answer", "text": "Use the actual rate on the account you're saving in — a high-yield savings account, a CD, or an investment account's expected return."}}, {"@type": "Question", "name": "Why does a longer time horizon change the monthly amount so much?", "acceptedAnswer": {"@type": "Answer", "text": "A longer timeline spreads your goal across more contributions and gives each contribution more time to compound — both push the required monthly amount down."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Why does it say I don't need to save anything?", "acceptedAnswer": {"@type": "Answer", "text": "This happens when your current savings, including projected interest by the deadline, already meet or exceed your goal — no additional monthly contribution is needed."}}, {"@type": "Question", "name": "Does this account for interest on my monthly contributions too?", "acceptedAnswer": {"@type": "Answer", "text": "Yes — each month-end deposit starts earning interest in the following month, not just your starting balance. This is the same compounding math used in our compound interest calculator."}}, {"@type": "Question", "name": "What interest rate should I use?", "acceptedAnswer": {"@type": "Answer", "text": "Use a nominal annual rate compounded monthly. If your account quotes APY, convert it as shown in the worked example. For investments use a cautious assumption; actual returns can vary."}}, {"@type": "Question", "name": "Why does a longer time horizon change the monthly amount so much?", "acceptedAnswer": {"@type": "Answer", "text": "A longer timeline spreads your goal across more contributions and gives each contribution more time to compound — both push the required monthly amount down."}}]}</script>
 
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Financial Calculators", "item": "https://myloanmath.com/financial-calculators.html"}, {"@type": "ListItem", "position": 3, "name": "Savings Goal Calculator", "item": "https://myloanmath.com/savings-goal-calculator.html"}]}</script>
 <link rel="stylesheet" href="guide.css?v=299be7e188">
-<script defer src="guide-models.js?v=f9b64186fb"></script><script defer src="guide-ui.js?v=0a30df8bb0"></script>
-<script defer src="savings-tracker.js?v=4320832cc9"></script>
+<script defer src="guide-models.js?v=64b2e52af1"></script><script defer src="guide-ui.js?v=0a30df8bb0"></script>
+<script defer src="savings-tracker.js?v=23a12b6c20"></script>
 </head>
 <body>
 <a href="#main-heading" class="skip-link">Skip to content</a>
@@ -115,7 +115,7 @@
 <header class="page-head">
   <div class="eyebrow">// myloanmath</div>
   <h1 id="main-heading">Savings Goal Calculator</h1>
-  <p class="sub">Find the exact monthly amount you need to save to hit a target — interest included.</p>
+  <p class="sub">Estimate a monthly deposit to reach a savings target, with a projected ending balance and interest.</p>
 </header>
 
 <div class="card">
@@ -136,13 +136,13 @@
   </div>
   <p class="note" id="goalMetNote"></p>
   <div class="actions"><button class="action" id="goalCopyBtn" type="button">Copy result</button><button class="action" id="goalShareBtn" type="button">Copy link to this scenario</button><button class="print-btn" data-print type="button">Print</button></div>
-  <p class="note">Assumes interest compounds monthly, and every contribution is made on schedule for the full time period.</p>
+  <p class="note">Assumes a constant nominal annual rate divided by 12, interest compounded monthly, and deposits at month-end. Deposits round up to cents; excludes taxes, fees and changing rates. Use whole-month terms (e.g. 0.5 or 1.5 years).</p>
 </div>
 
 
 <section data-guide="save" data-states="" id="try-it" aria-labelledby="guide-title">
 <h2 id="guide-title">Plan deposits around your paydays</h2>
-<p>Uses the goal, savings, rate and term above. Adds a second goal and emergency reserve, then adjusts the combined target for inflation. Contributions grow every 12 months from the start of the plan. Weekly and biweekly budgets fund month-end deposits. Amounts are rounded for display.</p>
+<p>Uses the goal, savings, rate and term above. Adds a second goal and emergency reserve, then adjusts the combined target for inflation. Contributions grow every 12 months from the start of the plan. Weekly and biweekly budgets fund month-end deposits. Monthly deposits round up to cents (including annual increases). Payday budgets are average amounts rounded up; adjust for your actual pay dates.</p>
 <div class="guide-fields"><label>Second goal ($)<input data-key="extra" type="number" min="0" max="2000000" value="0" step="any" required></label><label>Essential spending per month ($)<input data-key="cost" type="number" min="0" max="2000000" value="0" step="any" required></label><label>Emergency fund (months)<input data-key="reserve" type="number" min="0" max="36" value="3" step="1" required></label><label>Annual inflation (%)<input data-key="inflation" type="number" min="0" max="20" value="0" step="any" required></label><label>Annual deposit increase (%)<input data-key="step" type="number" min="0" max="25" value="0" step="any" required></label><label>Initial missed months<input data-key="skip" type="number" min="0" max="719" value="0" step="1" required></label></div>
 <noscript>Enable JavaScript for custom results. The worked example remains available on this page.</noscript>
 <output aria-live="polite"></output>
@@ -179,6 +179,9 @@
 <p>Three things determine your required monthly contribution, and small changes to any one of them shift the number more than intuition suggests. A longer time horizon doesn't just spread the same total across more months — it also lets each contribution compound for longer, so doubling your timeline can cut the required monthly amount by more than half. A higher interest rate has a similar compounding effect: the difference between a 2% and a 5% savings account isn't a small edge, it's the difference between needing meaningfully more or less of your own money to hit the same number.</p>
 <p>Your starting balance matters too, and not in a simple linear way. Money you've already saved has the maximum possible time to compound before your deadline, so an extra $1,000 in your starting balance today is worth more toward your goal than an extra $1,000 contributed near the end — which is part of why the calculator can sometimes tell you no further contribution is needed at all, if your existing savings are already on track to grow into the goal on their own.</p>
 
+<h2>A worked example you can verify</h2>
+<p>For a $1,000 goal in 12 months with no interest and nothing saved, $83.33 per month falls four cents short. The calculator now recommends $83.34: twelve deposits total $1,000.08. The projected ending balance includes your starting savings, new deposits and interest. If you already have enough savings, the tool can show zero new deposits while still reporting interest earned.</p>
+<p>The model is comparable to the <a href="https://www.investor.gov/financial-tools-calculators/calculators/savings-goal-calculator">SEC Investor.gov savings goal calculator</a> with monthly compounding. If your bank quotes an effective annual yield (APY), convert it to a nominal monthly-compounded rate before entering it: 12 × [(1 + APY/100)<sup>1/12</sup> − 1] × 100. Results are projections, not guaranteed returns.</p>
 <h2>A practical way to use this tool</h2>
 <p>Try running the same goal with a few different time horizons — say, 3 years, 5 years, and 10 years — to see how dramatically the required monthly amount changes. This is often more useful than fixating on a single answer, since it shows you directly what an extra year or two of patience is actually worth in dollars saved per month, which can make a stretch goal feel achievable once you see the more realistic monthly number a longer timeline produces.</p>
 </section>
@@ -189,15 +192,15 @@
 <p><strong>Setting the target in today’s money for a distant goal.</strong> A sum that covers something now will not cover the same thing in fifteen years. For long horizons, check what the target is worth after inflation with our <a href="inflation-calculator.html">inflation calculator</a> before committing to it.</p>
 <p><strong>Assuming a savings rate above inflation.</strong> Cash earning less than prices rise loses purchasing power every year even though the balance grows. That is a real loss, and it compounds.</p>
 <h2>Frequently asked questions</h2>
-<div class="faq-item"><h3>Why does it say I don't need to save anything?</h3><p>This happens when the interest your current savings will earn on its own, by the time your deadline arrives, already meets or exceeds your goal — no additional monthly contribution is needed.</p></div>
-<div class="faq-item"><h3>Does this account for interest on my monthly contributions too?</h3><p>Yes — each monthly contribution starts earning its own interest from the month it's added, not just your starting balance. This is the same compounding math used in our compound interest calculator.</p></div>
-<div class="faq-item"><h3>What interest rate should I use?</h3><p>Use the actual rate on the account you're saving in — a high-yield savings account, a CD, or an investment account's expected return. A more conservative (lower) rate gives a more cautious, dependable monthly target.</p></div>
+<div class="faq-item"><h3>Why does it say I don't need to save anything?</h3><p>This happens when your current savings, including projected interest by the deadline, already meet or exceed your goal — no additional monthly contribution is needed.</p></div>
+<div class="faq-item"><h3>Does this account for interest on my monthly contributions too?</h3><p>Yes — each month-end deposit starts earning interest in the following month, not just your starting balance. This is the same compounding math used in our compound interest calculator.</p></div>
+<div class="faq-item"><h3>What interest rate should I use?</h3><p>Use a nominal annual rate compounded monthly. If your account quotes APY, convert it as shown in the worked example. For investments use a cautious assumption; actual returns can vary. A more conservative (lower) rate gives a more cautious, dependable monthly target.</p></div>
 <div class="faq-item"><h3>Why does a longer time horizon change the monthly amount so much?</h3><p>A longer timeline does two things at once: it spreads your goal across more contributions, and it gives each contribution more time to compound. Both effects push the required monthly amount down, which is why patience is often the cheapest way to reach a savings goal.</p></div>
 </section>
 
 
 <p class="note" style="text-align:center; margin-top:22px;"><a href="embed-calculator.html">Get this calculator for your website</a> &mdash; free, one line of HTML, no sign-up.</p>
-<p class="note" style="text-align:center; margin-top:26px;">Calculations last verified 2026-08-02 against the sources listed in our <a href="methodology.html">methodology</a>. Every correction we have made is public in the <a href="changelog.html">corrections log</a>.</p>
+<p class="note" style="text-align:center; margin-top:26px;">Calculations last verified 2026-12-29 against the sources listed in our <a href="methodology.html">methodology</a>. Every correction we have made is public in the <a href="changelog.html">corrections log</a>.</p>
 <div class="related">
   <p class="label">Related tools</p>
   <div class="related-list">
@@ -230,7 +233,7 @@
   <p style="margin-top:8px; max-width:62ch; margin-left:auto; margin-right:auto;">Built and maintained by <a href="about.html">Ishmael</a>. Educational information only &mdash; not financial, tax, or accounting advice. See <a href="terms-of-use.html">Terms &amp; Disclaimer</a>.</p>
 </footer>
 <script src="numberToWords.js?v=a2080f3262"></script>
-<script src="finance.js?v=f4154b6f40"></script>
+<script src="finance.js?v=347f429c76"></script>
 <script src="charts.js?v=0b2bdf3dba"></script>
 <script src="recentTools.js?v=6570ab093f"></script>
 <script src="usage.js?v=cbc758eb9d"></script>
@@ -258,10 +261,11 @@
       lastResult = r;
       out.textContent = fmtMoney(r.monthlyContribution) + ' / month'; out.classList.remove('error');
       stats.innerHTML =
-        '<div class="stat"><div class="stat-label">Total you\'ll contribute</div><div class="stat-value">' + fmtMoney(r.totalContributed) + '</div></div>' +
-        '<div class="stat"><div class="stat-label">Interest earned</div><div class="stat-value">' + fmtMoney(r.totalInterestEarned) + '</div></div>';
+        '<div class="stat"><div class="stat-label">New deposits over term</div><div class="stat-value">' + fmtMoney(r.totalNewDeposits) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Interest earned</div><div class="stat-value">' + fmtMoney(r.totalInterestEarned) + '</div></div>' +
+        '<div class="stat"><div class="stat-label">Projected ending balance</div><div class="stat-value">' + fmtMoney(r.projectedBalance) + '</div></div>';
       note.textContent = r.goalAlreadyMetByGrowth
-        ? 'Your existing savings alone are on track to reach this goal through interest growth by your deadline — no additional monthly contribution is required.'
+        ? 'Your existing savings are projected to meet or exceed your goal by your deadline — no additional monthly contribution is required.'
         : '';
     } catch(e) {
       out.textContent = e.message; out.classList.add('error'); stats.innerHTML=''; note.textContent=''; lastResult = null;
@@ -270,7 +274,7 @@
   ['goalTarget','goalCurrent','goalRate','goalYears'].forEach(function(id){ el(id).addEventListener('input', compute); });
   el('goalCopyBtn').addEventListener('click', function(){
     if (!lastResult) return;
-    var lines = ['Savings Goal Calculator — myloanmath.com', '', 'Goal: ' + el('goalTarget').value, 'Already saved: ' + el('goalCurrent').value, 'Time: ' + el('goalYears').value + ' years', ''];
+    var lines = ['Savings Goal Calculator — myloanmath.com', '', 'Goal: ' + el('goalTarget').value, 'Already saved: ' + el('goalCurrent').value, 'Annual interest rate: ' + el('goalRate').value, 'Time: ' + el('goalYears').value + ' years', ''];
     lines.push('Monthly savings needed: ' + el('goalOutput').textContent);
     el('goalStats').querySelectorAll('.stat').forEach(function(s){ lines.push(s.querySelector('.stat-label').textContent + ': ' + s.querySelector('.stat-value').textContent); });
     copyToClipboard(lines.join('\n'), el('goalCopyBtn'));
@@ -326,12 +330,9 @@ document.addEventListener('click', function(e){
       if([t,c,r,y].some(isNaN)||y<=0) throw 0;
       var need=F.requiredMonthlyContribution({targetAmount:t,currentSavings:c,
         annualRatePercent:r,years:y});
-      var monthly = (typeof need==='number') ? need : (need.monthlyContribution||need.required||0);
-      var res=F.investmentProjection({initialAmount:c,monthlyContribution:monthly,
-        annualReturnPercent:r,years:y,inflationPercent:0});
-      var step=Math.max(1,Math.ceil(res.yearRows.length/12));
-      var rows=res.yearRows.filter(function(_,i){return i%step===0||i===res.yearRows.length-1;})
-        .map(function(x){return {label:'Yr '+x.year,parts:[x.contributed,Math.max(0,x.growth)]};});
+      var step=Math.max(1,Math.ceil(need.yearRows.length/12));
+      var rows=need.yearRows.filter(function(_,i){return i%step===0||i===need.yearRows.length-1;})
+        .map(function(x){return {label:x.month%12===0?'Yr '+x.month/12:'Month '+x.month,parts:[x.contributed,Math.max(0,x.growth)]};});
       box.innerHTML = C.stackedColumns(rows,['What you save','Interest earned'],{title:'Progress to your goal'});
     }catch(e){ box.innerHTML=''; }
   }

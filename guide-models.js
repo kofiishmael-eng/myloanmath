@@ -39,24 +39,14 @@ function model(kind,x){
       ['Deal','At checkout','After rewards','Per item'],[['A',checkout,net,net/units],['B',other,other,other/x.count]],3);
   }
   if(kind==='save'){
-    const periods=Math.round(x.years*12);
-    if(!periods||Math.abs(periods-x.years*12)>0.0001)throw Error('Use a term in whole months, such as 1.5 years.');
-    if(x.skip>=periods)throw Error('Leave at least one deposit month.');
-    const target=(p+x.extra+x.cost*x.reserve)*Math.pow(1+x.inflation/100,x.years);
-    const growth=1+r/1200,step=i=>Math.pow(1+x.step/100,Math.floor((i-1)/12));
-    function required(skip){
-      let factor=0;
-      for(let i=1;i<=periods;i++)factor=factor*growth+(i>skip?step(i):0);
-      return Math.max(0,(target-x.current*growth**periods)/factor);
-    }
-    const base=required(0),due=required(x.skip);
-    let balance=x.current,rows=[];
-    for(let i=1;i<=periods;i++){
-      const contribution=i>x.skip?due*step(i):0;
-      balance=balance*growth+contribution;
-      rows.push([i,contribution,balance,Math.min(100,100*balance/target).toFixed(1)+'%']);
-    }
-    return pack('Target '+money(target)+'. Starting monthly budget '+money(due)+' ('+money(base)+' without skipped months). Set aside '+money(due*12/26)+' every two weeks or '+money(due*12/52)+' weekly.',['Month','Deposit','Balance','Progress'],rows,2);
+    if(![p,x.current,r,x.years,x.extra,x.cost,x.reserve,x.inflation,x.step,x.skip].every(Number.isFinite)||p<=0||x.extra<0||x.cost<0||x.reserve<0||x.inflation<0||x.inflation>20)throw Error('Check your goal and planner inputs.');
+    const target=F.round2((p+x.extra+x.cost*x.reserve)*Math.pow(1+x.inflation/100,x.years));
+    const args={targetAmount:target,currentSavings:x.current,annualRatePercent:r,years:x.years,annualDepositIncreasePercent:x.step};
+    const base=F.savingsDepositSchedule(args),plan=F.savingsDepositSchedule({...args,skipMonths:x.skip});
+    const due=plan.monthlyContribution;
+    const rows=plan.rows.map(row=>[...row,Math.min(100,100*row[2]/target).toFixed(1)+'%']);
+    const perPay=periods=>Math.max(0,Math.ceil(due*1200/periods-1e-8))/100;
+    return pack('Target '+money(target)+'. Starting monthly budget '+money(due)+' ('+money(base.monthlyContribution)+' without skipped months). Set aside '+money(perPay(26))+' every two weeks or '+money(perPay(52))+' weekly. Projected balance '+money(plan.projectedBalance)+'.',['Month','Deposit','Balance','Progress'],rows,2);
   }
   if(kind==='move'){
     const [a,b]=x.states.split('-'),one=wages(p,s,a),two=wages(x.offer,s,b);

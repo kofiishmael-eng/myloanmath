@@ -55,8 +55,8 @@ test('federal tax options replace deductions and preserve bracket boundaries',()
 });
 test('savings plan accommodates a delayed start, reserves and annual step-ups',()=>{
  const x={amount:1200,current:0,rate:0,years:2,skip:2,cost:100,reserve:3,extra:500,inflation:2,step:10};
- const r=model('save',x);near(r.rows[1][1],0);near(r.rows[12][1],r.rows[2][1]*1.1);
- near(r.rows.at(-1)[2],2080.8);assert.throws(()=>model('save',{...x,skip:24}));
+ const r=model('save',x);near(r.rows[1][1],0);near(r.rows[2][1],89.69);near(r.rows[12][1],98.66);
+ near(r.rows.at(-1)[2],2080.82);assert.throws(()=>model('save',{...x,skip:24}));
 });
 test('odd BOGO basket includes free item in per-unit cost and pre-tax cashback',()=>{
  const r=model('discount',{amount:100,units:3,count:3,other:150,first:20,second:10,region:'13',bogo:1,coupon:4,rebate:10});

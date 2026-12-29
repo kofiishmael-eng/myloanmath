@@ -105,7 +105,7 @@ test('savings calculator displays its default result immediately and accepts loc
  const source=html.split('<script>').map(x=>x.split('</script>')[0]).find(x=>x.includes('var lastResult')&&x.includes('goalOutput'));
  vm.runInNewContext(source,{window:{FinanceTools:F},document:{getElementById:get}});
  const initial=get('goalOutput').textContent;
- assert.match(initial,/260\.57 \/ month/);
+ assert.match(initial,/260\.58 \/ month/);
  get('goalRate').value='4,5%';get('goalRate').input();
  get('goalTarget').value='20 000,00';get('goalTarget').input();
  assert.equal(get('goalOutput').textContent,initial);

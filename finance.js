@@ -444,36 +444,68 @@ function compoundInterest(input) {
  *   PMT = (FV - P(1+r)^n) * r / ((1+r)^n - 1)
  */
 function requiredMonthlyContribution(input) {
-  const { targetAmount, currentSavings = 0, annualRatePercent, years } = input;
+  return savingsDepositSchedule(input);
+}
+
+/**
+ * Month-end savings deposits in whole cents. The base calculator and the
+ * payday planner share this schedule, so quoted deposits, actual projected
+ * balances, exported rows and saved plans agree. No taxes/fees or rate changes.
+ */
+function savingsDepositSchedule(input) {
+  const { targetAmount, currentSavings = 0, annualRatePercent, years,
+    skipMonths = 0, annualDepositIncreasePercent = 0 } = input;
+  if (![targetAmount, currentSavings, annualRatePercent, years, skipMonths,
+    annualDepositIncreasePercent].every(Number.isFinite)) throw new Error('Enter valid numbers for all fields.');
   if (!(targetAmount > 0)) throw new Error('Target amount must be greater than zero.');
   if (currentSavings < 0) throw new Error('Current savings cannot be negative.');
-  if (!(years > 0)) throw new Error('Time period must be greater than zero.');
-  if (annualRatePercent < 0) throw new Error('Interest rate cannot be negative.');
-
-  const r = annualRatePercent / 100 / 12;
-  const n = years * 12;
-  const principalGrowth = currentSavings * Math.pow(1 + r, n);
-  const remainingNeeded = targetAmount - principalGrowth;
-
-  let monthlyContribution;
-  if (remainingNeeded <= 0) {
-    // Current savings alone will already reach (or exceed) the goal by growth.
-    monthlyContribution = 0;
-  } else if (r === 0) {
-    monthlyContribution = remainingNeeded / n;
-  } else {
-    monthlyContribution = (remainingNeeded * r) / (Math.pow(1 + r, n) - 1);
+  if (!(years > 0 && years <= 60)) throw new Error('Choose a term greater than zero and up to 60 years.');
+  if (annualRatePercent < 0 || annualRatePercent > 50) throw new Error('Enter an annual interest rate from 0 to 50%.');
+  if (annualDepositIncreasePercent < 0 || annualDepositIncreasePercent > 25) throw new Error('Enter an annual deposit increase from 0 to 25%.');
+  const n = Math.round(years * 12);
+  if (n < 1 || Math.abs(years * 12 - n) > 0.0001) throw new Error('Use a term in whole months, such as 0.5 or 1.5 years.');
+  if (!Number.isInteger(skipMonths) || skipMonths < 0 || skipMonths >= n) throw new Error('Leave at least one deposit month.');
+  const r = annualRatePercent / 1200;
+  const step = m => (1 + annualDepositIncreasePercent / 100) ** Math.floor((m - 1) / 12);
+  let startingGrowth = currentSavings, factor = 0;
+  for (let m = 1; m <= n; m++) {
+    startingGrowth += startingGrowth * r;
+    factor = factor + factor * r + (m > skipMonths ? step(m) : 0);
   }
-
-  const totalContributed = round2(currentSavings + monthlyContribution * n);
-  const totalInterestEarned = round2(targetAmount - totalContributed);
-
-  return {
-    monthlyContribution: round2(monthlyContribution),
-    totalContributed,
-    totalInterestEarned: Math.max(0, totalInterestEarned),
-    goalAlreadyMetByGrowth: remainingNeeded <= 0,
-  };
+  // Round the budget upwards, not to nearest: a displayed $83.33 deposit
+  // twelve times is only $999.96. Tolerance avoids an extra cent from
+  // binary floating point at an exact cent boundary.
+  const upCents = value => value > 0 ? Math.max(1, Math.ceil(value * 100 - 1e-8)) : 0;
+  const necessary = Math.max(0, (targetAmount - startingGrowth) / factor);
+  let cents = upCents(necessary);
+  function project(baseCents) {
+    let balance = currentSavings, depositsCents = 0;
+    const rows = [], yearRows = [];
+    for (let m = 1; m <= n; m++) {
+      const depositCents = m > skipMonths ? upCents(baseCents / 100 * step(m)) : 0;
+      depositsCents += depositCents;
+      const payment = depositCents / 100;
+      balance += balance * r + payment;
+      if (!Number.isSafeInteger(depositsCents) || !Number.isSafeInteger(Math.round(balance * 100))) {
+        throw new Error('These inputs produce a balance too large to calculate reliably.');
+      }
+      const contributed = round2(currentSavings + depositsCents / 100);
+      const projected = round2(balance);
+      rows.push([m, payment, projected]);
+      if (m % 12 === 0 || m === n) yearRows.push({month:m, balance:projected, contributed, growth:round2(projected - contributed)});
+    }
+    const projectedBalance = round2(balance);
+    const totalContributed = round2(currentSavings + depositsCents / 100);
+    return { monthlyContribution: baseCents / 100, totalNewDeposits: depositsCents / 100,
+      totalContributed, totalInterestEarned: round2(projectedBalance - totalContributed),
+      projectedBalance, months: n, goalAlreadyMetByGrowth: necessary === 0, rows, yearRows };
+  }
+  let result = project(cents);
+  // Guard against a tiny numerical difference between the inverse and the
+  // forward projection, at cent precision, without endlessly increasing budgets.
+  if (result.projectedBalance < round2(targetAmount)) result = project(++cents);
+  if (result.projectedBalance < round2(targetAmount)) throw new Error('Unable to calculate a reliable deposit for these inputs.');
+  return result;
 }
 
 // ---------------------------------------------------------------------
@@ -3044,7 +3076,7 @@ function renewalPayment(balance, annualRatePercent, remainingYears, compounding)
     : balance * monthly / -Math.expm1(-12 * remainingYears * Math.log1p(monthly)));
 }
 
-const FinanceTools = { vehicleLoan, renewalPayment, calculateCanadianMortgage, calculateCanadianAffordability, CANADA_STRESS_TEST, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateChildTaxCredit, CHILD_TAX_CREDIT_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
+const FinanceTools = { vehicleLoan, renewalPayment, calculateCanadianMortgage, calculateCanadianAffordability, CANADA_STRESS_TEST, canadaMinimumDownPayment, cmhcPremiumRate, CMHC_PREMIUM_BANDS, CANADA_PAYMENT_FREQUENCIES, SUPPORTED_TAX_YEARS, defaultTaxYear, STANDARD_DEDUCTION_2027, TAX_BRACKETS_2027, STANDARD_DEDUCTION_BY_YEAR, TAX_BRACKETS_BY_YEAR, CRA_FEDERAL_BRACKETS_2027, CRA_BPA_2027, CRA_FEDERAL_BRACKETS_BY_YEAR, CRA_BPA_BY_YEAR, FICA_2027, FICA_BY_YEAR, CPP_EI_2027, CPP_EI_BY_YEAR, CONTRIB_401K_2027, CONTRIB_401K_BY_YEAR, calculateLoan, amortizationScheduleByYear, calculateMortgage, compoundInterest, requiredMonthlyContribution, savingsDepositSchedule, calculateFederalIncomeTax, TAX_BRACKETS_2026, STANDARD_DEDUCTION_2026, FILING_STATUS_LABELS, calculateFederalIncomeTaxCRA, CRA_FEDERAL_BRACKETS_2026, CRA_BPA_2026, calculateStateTax, STATE_TAX_2026, getProvinceTaxStatus, PROVINCE_TAX_2026, PROVINCE_TAX_2027, PROVINCE_TAX_BY_YEAR, calculateChildTaxCredit, CHILD_TAX_CREDIT_BY_YEAR, calculateRRSPRefund, canadaTotalIncomeTax, RRSP_DOLLAR_LIMITS, calculateTfsaVsRrsp, TFSA_DOLLAR_LIMITS, calculateFICA, FICA_2026, calculateCPPEI, CPP_EI_2026, monthsToPayoff, typicalMinimumPayment, calculateDiscount, findDiscountPercent, calculate401kProjection, employee401kLimit, CONTRIB_401K_2026, calculateTip, PercentageTools, round2, calculateExtraPayment, calculateRefinanceBreakEven, calculateRentVsBuy, rentVsBuyBreakEvenAppreciation, calculateSalesTax, calculateInflation, solveInterestRate, amortizationScheduleMonthly, investmentProjection, retirementProjection, calculateMortgageDetailed, MONTH_NAMES, MONTH_SHORT };
 
 // ---------------------------------------------------------------------------
 // Never show a visitor "NaN" or "Infinity". Extreme inputs (a 1,000,000% rate,
