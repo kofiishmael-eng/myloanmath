@@ -15,7 +15,8 @@ test('saved projection follows the displayed schedule through step-ups and infla
  const saved=snapshot(model,x,start);
  assert.equal(saved.balances[0],50);
  assert.deepEqual(saved.balances.slice(1),model('save',x).rows.map(row=>row[2]));
- assert.ok(Math.abs(saved.balances[24]-2200*1.03**2)<1e-7);
+ assert.ok(saved.balances[24]>=Math.round(2200*1.03**2*100)/100);
+ assert.ok(saved.balances[24]-2200*1.03**2<.30);
 });
 test('full calendar months work across short months and leap years',()=>{
  const p=snapshot(model,inputs,start);

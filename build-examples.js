@@ -10,7 +10,7 @@ const studies=[
 ['auto-loan','What does a longer car loan cost?','Same $30,000 financed at 6% with no fees. Compare total interest before choosing the smallest monthly payment. Totals use unrounded monthly payments.',['Months','Monthly','Total interest'],[48,60,72,84].map(n=>{
  const m=G.payment(30000,6,n);return [n,m,n*m-30000];
 })],
-['retirement','What would it take to save $1 million by age 50?','Start from zero. Monthly deposits earn a hypothetical 4% nominal annual return compounded monthly. The target is a balance, not a test of retirement readiness. No fees, taxes or inflation.',['Start age','Monthly','Interest earned'],[20,25,30,35,40,45].map(age=>{
+['retirement','What would it take to save $1 million by age 50?','Start from zero. Monthly deposits round up to cents and earn a hypothetical 4% nominal annual return compounded monthly. The target is a balance, not a test of retirement readiness. No fees, taxes or inflation.',['Start age','Monthly','Interest earned'],[20,25,30,35,40,45].map(age=>{
  const r=F.requiredMonthlyContribution({targetAmount:1000000,annualRatePercent:4,years:50-age});return [age,r.monthlyContribution,r.totalInterestEarned];
 })],
 ['extra-payment','What happens with an extra $100 each month?','Fixed $250,000 loan over 25 years. Monthly interest equals the annual rate divided by 12. Extra payments start immediately, with no penalty. Use the Canadian mortgage tool for semiannual compounding.',['Rate','Regular payment','Interest saved','Months saved'],[3,4,5,6,7].map(rate=>{

@@ -10,6 +10,11 @@ function snapshot(model,inputs,start=new Date()){
   if(!rows.length||!balances.every(finite))throw Error('Check the deposit amounts.');
   return {version:2,startDate:start.toISOString(),balances};
 }
+function snapshotFlat(F,inputs,start=new Date()){
+  const plan=F.requiredMonthlyContribution({targetAmount:inputs.amount,currentSavings:inputs.current,
+    annualRatePercent:inputs.rate,years:inputs.years});
+  return {version:2,startDate:start.toISOString(),balances:[inputs.current,...plan.rows.map(row=>row[2])]};
+}
 function progress(plan,now=new Date()){
   const start=new Date(plan.startDate);
   if(!Number.isFinite(start.getTime()))throw Error('Invalid start date.');
@@ -30,7 +35,7 @@ function progress(plan,now=new Date()){
   if(!finite(expected))throw Error('Invalid previous balance.');
   return {months,expected};
 }
-if(typeof module!=='undefined'&&module.exports){module.exports={snapshot,progress};return;}
+if(typeof module!=='undefined'&&module.exports){module.exports={snapshot,snapshotFlat,progress};return;}
 const el=id=>document.getElementById(id);
 const fmt=n=>n.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2});
 const actual=el('actualSaved'),message=el('trackingMessage'),result=el('trackingResult');
@@ -75,7 +80,8 @@ function render(){
   }catch{actual.disabled=true;message.textContent='Could not read the saved plan. It has been kept on this device.';}
 }
 save.addEventListener('click',()=>{
-  if(document.querySelector('[data-guide="save"] button').disabled||el('goalOutput').classList.contains('error')){
+  const guide=document.querySelector('[data-guide="save"]');
+  if((guide&&guide.querySelector('button').disabled)||el('goalOutput').classList.contains('error')){
     message.textContent='Correct the calculator and payday planner inputs before saving.';return;
   }
   const x={};
@@ -83,7 +89,7 @@ save.addEventListener('click',()=>{
     x[name]=window.FinanceTools.readInput(el(id));
   for(const f of document.querySelectorAll('[data-guide="save"] [data-key]'))x[f.dataset.key]=f.valueAsNumber;
   let plan;
-  try{plan=snapshot(window.guideModel,x);}
+  try{plan=guide?snapshot(window.guideModel,x):snapshotFlat(window.FinanceTools,x);}
   catch{message.textContent='Check the planner inputs before saving.';return;}
   try{
     if(localStorage.getItem(key)!==null){render();return;}
