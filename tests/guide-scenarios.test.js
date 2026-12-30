@@ -65,3 +65,37 @@ test('odd BOGO basket includes free item in per-unit cost and pre-tax cashback',
 test('six published studies and CSVs stay synchronized',()=>{
  require('node:child_process').execFileSync(process.execPath,['build-examples.js','--check'],{cwd:dir});
 });
+
+test('2026 eligible cash gifts can flip the modeled deduction choice',()=>{
+ const x={amount:100000,status:'single',item:16500};
+ const old=model('itemize',x);
+ assert.equal(old.rows[0][2]-old.rows[1][2],88);
+ assert.match(old.summary,/Itemizing costs less/);
+ const next=model('itemize',{...x,cashGift:1000});
+ assert.deepEqual(next.rows,[['Standard + eligible cash gifts',17100,12950],['Itemized',16500,13082]]);
+ assert.match(next.summary,/\$132\.00/);
+ assert.match(next.summary,/standard deduction option costs less/);
+ assert.deepEqual(model('itemize',{...x,cashGift:1500}).rows,next.rows);
+ assert.equal(model('itemize',{...x,status:'marriedJointly',cashGift:5000}).rows[0][1],34200);
+ assert.equal(model('itemize',{...x,status:'headOfHousehold',cashGift:5000}).rows[0][1],25150);
+ assert.equal(model('itemize',{...x,status:'marriedSeparately',cashGift:5000}).rows[0][1],17100);
+ assert.match(model('itemize',{...x,status:'marriedSeparately'}).summary,/Both spouses must use the same deduction method/);
+});
+test('separate filer whose spouse itemizes gets no unavailable deduction option',()=>{
+ const x={amount:100000,status:'marriedSeparatelySpouseItemizes',item:16500,cashGift:1000};
+ const r=model('itemize',x);
+ assert.deepEqual(r.rows,[['Itemized only',16500,13082]]);
+ assert.match(r.summary,/Standard deduction unavailable/);
+ assert.match(r.summary,/non-itemizer gift deduction does not apply/);
+ assert.equal(model('itemize',{...x,item:0}).rows[0][2],16712);
+ assert.equal(model('itemize',{...x,amount:1000,item:1600}).rows[0][2],0);
+ for(const bad of [{cashGift:-1},{item:NaN},{amount:Infinity},{status:'unknown'}])assert.throws(()=>model('itemize',{...x,...bad}));
+});
+test('itemizing article exposes eligibility, gift input, source and limitations',()=>{
+ const html=fs.readFileSync(path.join(dir,'blog-standard-deduction-vs-itemizing.html'),'utf8');
+ assert.match(html,/data-key="cashGift"/);
+ assert.match(html,/value="marriedSeparatelySpouseItemizes"/);
+ assert.match(html,/https:\/\/www\.irs\.gov\/taxtopics\/tc501/);
+ assert.match(html,/https:\/\/www\.irs\.gov\/taxtopics\/tc506/);
+ assert.match(html,/Excludes state taxes, payroll taxes, AMT/);
+});
