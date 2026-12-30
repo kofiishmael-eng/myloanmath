@@ -64,13 +64,25 @@ function model(kind,x){
     const a=wages(p,s),b=wages(p+x.raise,s);
     return pack('Extra net pay per check before state deductions: '+money((b.net-a.net)/x.checks),['Annual','Before','After'],[['Gross',p,p+x.raise],['Federal tax',a.fed.totalTax,b.fed.totalTax],['FICA',a.fica,b.fica],['Net',a.net,b.net]],2);
   }
-  if(kind==='brackets'||kind==='itemize'){
+  if(kind==='itemize'){
+    // 2026 regular federal income tax on wages: IRS Topics 501/506/551,
+    // Pub. 505, and Form 1040-ES. Enter the final allowable Schedule A amount.
+    const mustItemize=s==='marriedSeparatelySpouseItemizes';
+    const status=mustItemize?'marriedSeparately':s;
+    const brackets=F.TAX_BRACKETS_2026[status];
+    const cash=x.cashGift??0;
+    if(!brackets||![p,x.item,cash].every(v=>Number.isFinite(v)&&v>=0))throw Error('Check wages, filing status and eligible deductions.');
+    const calc=deduction=>F.round2(brackets.reduce((a,b,i,all)=>a+Math.max(0,Math.min(p-deduction,b.upTo)-(i?all[i-1].upTo:0))*b.rate,0));
+    const itemTax=calc(x.item),columns=['Choice','Total modeled deduction','Estimated federal tax'];
+    if(mustItemize)return pack('Standard deduction unavailable when filing separately with an itemizing spouse. Estimated regular federal income tax when itemizing: '+money(itemTax)+'. The non-itemizer gift deduction does not apply.',columns,[['Itemized only',x.item,itemTax]],2);
+    const gift=Math.min(cash,status==='marriedJointly'?2000:1000);
+    const std=F.STANDARD_DEDUCTION_2026[status];
+    const stdTax=calc(std+gift),delta=F.round2(Math.abs(itemTax-stdTax));
+    const choice=delta===0?'Both options give the same estimate.':itemTax<stdTax?'Itemizing costs less in this model.':'The standard deduction option costs less in this model.';
+    return pack('Estimated federal tax difference: '+money(delta)+'. '+choice+' Standard option includes '+money(gift)+' of eligible cash gifts.'+(status==='marriedSeparately'?' Both spouses must use the same deduction method; compare the combined tax before choosing.':''),columns,[[gift?'Standard + eligible cash gifts':'Standard',std+gift,stdTax],['Itemized',x.item,itemTax]],2);
+  }
+  if(kind==='brackets'){
     const f=wages(p,s).fed;
-    if(kind==='itemize'){
-      const calc=deduction=>F.TAX_BRACKETS_2026[s].reduce((a,b,i,all)=>a+Math.max(0,Math.min(p-deduction,b.upTo)-(i?all[i-1].upTo:0))*b.rate,0);
-      const t=calc(x.item);
-      return pack('Estimated federal tax difference: '+money(Math.abs(t-f.totalTax))+'. '+(Math.abs(t-f.totalTax)<.005?'Both options give the same estimate.':t<f.totalTax?'Itemizing costs less.':'The standard deduction costs less.'),['Choice','Deduction','Tax'],[['Standard',f.standardDeduction,f.totalTax],['Itemized',x.item,t]],2);
-    }
     const next=F.calculateFederalIncomeTax({grossIncome:p+1,filingStatus:s,taxYear:2026}).totalTax-f.totalTax;
     return pack('Federal income tax '+money(f.totalTax)+' · effective '+f.effectiveRatePercent+'% · on the next dollar '+money(next),['Band','Taxable slice','Tax'],f.breakdown.length?f.breakdown.map(b=>[b.ratePercent+'%',b.amountTaxed,b.taxOwed]):[['Below threshold',0,0]]);
   }
