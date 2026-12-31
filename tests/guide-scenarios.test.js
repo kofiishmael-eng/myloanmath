@@ -99,3 +99,17 @@ test('itemizing article exposes eligibility, gift input, source and limitations'
  assert.match(html,/https:\/\/www\.irs\.gov\/taxtopics\/tc506/);
  assert.match(html,/Excludes state taxes, payroll taxes, AMT/);
 });
+
+test('mortgage stress test distinguishes a re-amortized payment from fixed-payment interest allocation',()=>{
+  const x={amount:300000,years:20,rate:4,next:6};
+  const r=model('rates',x);
+  assert.deepEqual(r.rows,[['4.00%',1812.74,0,991.77,820.97],['6.00%',2136.57,323.83,1481.59,331.15],['7.00%',2307.93,495.19,1725.01,87.73],['8.00%',2485.07,672.33,1967.46,-154.72]]);
+  assert.match(r.summary,/\$331\.15 reduces principal/);
+  assert.match(model('rates',{...x,next:8}).summary,/Interest shortfall \$154\.72/);
+  for(const row of r.rows)near(row[3]+row[4],1812.74);
+  const zero=model('rates',{amount:120000,years:10,rate:0,next:0});
+  assert.deepEqual(zero.rows[0],['0.00%',1000,0,0,1000]);
+  assert.ok(model('rates',{...x,next:2}).rows[1][4]>r.rows[0][4]);
+  const threshold=200*(Math.pow(1+1812.74/300000,6)-1);
+  assert.match(model('rates',{...x,next:threshold}).summary,/covers interest only/);
+});
