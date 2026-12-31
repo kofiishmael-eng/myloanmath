@@ -14,10 +14,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#1F5C43">
 <title>Fixed vs. Floating Interest Rates | MyLoanMath</title>
-<meta name="description" content="The real tradeoffs between fixed and floating (variable) interest rates on a loan, and how to think about which one fits your situation.">
+<meta name="description" content="Compare fixed and variable mortgage rates, payment resets, and fixed-payment interest risk with worked examples and an interactive stress test.">
 <link rel="canonical" href="https://myloanmath.com/blog-fixed-vs-floating-interest-rates.html">
 <meta property="og:title" content="Fixed vs. Floating Interest Rates: Which Should You Choose?">
-<meta property="og:description" content="The real tradeoffs between fixed and floating (variable) interest rates on a loan, and how to think about which one fits your situation.">
+<meta property="og:description" content="Compare fixed and variable mortgage rates, payment resets, and fixed-payment interest risk with worked examples and an interactive stress test.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://myloanmath.com/blog-fixed-vs-floating-interest-rates.html">
 <meta property="og:image" content="https://myloanmath.com/assets/og-image.png">
@@ -34,12 +34,12 @@
   .article-body ul{padding-left:20px;}
   .article-meta{font-size:12px;color:var(--ink-soft);margin-bottom:20px;}
 </style>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Fixed vs. Floating Interest Rates: Which Should You Choose?", "description": "The real tradeoffs between fixed and floating (variable) interest rates on a loan, and how to think about which one fits your situation.", "datePublished": "2026-07-19", "dateModified": "2026-12-26", "author": {"@type": "Person", "name": "Ishmael", "url": "https://myloanmath.com/about.html"}, "publisher": {"@type": "Organization", "name": "MyLoanMath"}, "mainEntityOfPage": "https://myloanmath.com/blog-fixed-vs-floating-interest-rates.html", "image": "https://myloanmath.com/assets/guides/fixed-vs-floating-interest-rates.svg"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Fixed vs. Floating Interest Rates: Which Should You Choose?", "description": "Compare fixed and variable mortgage rates, payment resets, and fixed-payment interest risk with worked examples and an interactive stress test.", "datePublished": "2026-07-19", "dateModified": "2026-12-31", "author": {"@type": "Person", "name": "Ishmael", "url": "https://myloanmath.com/about.html"}, "publisher": {"@type": "Organization", "name": "MyLoanMath"}, "mainEntityOfPage": "https://myloanmath.com/blog-fixed-vs-floating-interest-rates.html", "image": "https://myloanmath.com/assets/guides/fixed-vs-floating-interest-rates.svg"}</script>
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9412143347948347" crossorigin="anonymous"></script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://myloanmath.com/"}, {"@type": "ListItem", "position": 2, "name": "Guides", "item": "https://myloanmath.com/blog.html"}, {"@type": "ListItem", "position": 3, "name": "Fixed vs. Floating Interest Rates", "item": "https://myloanmath.com/blog-fixed-vs-floating-interest-rates.html"}]}</script>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are the caps on an adjustable rate loan?", "acceptedAnswer": {"@type": "Answer", "text": "Most carry three: an initial adjustment cap, a periodic cap on each later change, and a lifetime cap setting the maximum rate. Calculate the payment at the lifetime cap before signing \u2014 that is your genuine worst case."}}, {"@type": "Question", "name": "Can I switch from floating to fixed later?", "acceptedAnswer": {"@type": "Answer", "text": "Usually by refinancing, which means closing costs and often a reset term. Leaving a fixed rate early can carry a prepayment penalty depending on the loan and jurisdiction, so ask rather than assume."}}, {"@type": "Question", "name": "Which should I choose if I do not know how long I will keep the loan?", "acceptedAnswer": {"@type": "Answer", "text": "Assume longer than you expect and check affordability at the lifetime cap. People are systematically over-confident about short horizons, and the rate resets on schedule whether the plan changed or not."}}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "What are the caps on an adjustable rate loan?", "acceptedAnswer": {"@type": "Answer", "text": "US ARMs typically have an initial adjustment cap, a subsequent adjustment cap and a lifetime cap. Check the actual contract; other variable-rate loans may not have these caps."}}, {"@type": "Question", "name": "Can I switch from floating to fixed later?", "acceptedAnswer": {"@type": "Answer", "text": "Some mortgage contracts allow conversion to fixed. Others require refinancing, which can carry fees or change your term. Ask your lender about conversion and any prepayment penalties."}}, {"@type": "Question", "name": "Which should I choose if I do not know how long I will keep the loan?", "acceptedAnswer": {"@type": "Answer", "text": "Compare costs including exit penalties at more than one possible sale or refinance date. Stress-test a higher rate or delayed exit, including any fixed-payment interest shortfall."}}, {"@type": "Question", "name": "Can my variable mortgage payment stay the same when rates go up?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, some variable mortgages have fixed payments. More of the payment goes to interest as rates rise. At the trigger rate it covers only interest; the lender may require higher payments or other action according to the contract."}}]}</script>
 <link rel="stylesheet" href="guide.css?v=299be7e188">
-<script defer src="finance.js?v=347f429c76"></script><script defer src="guide-models.js?v=cba1903cc9"></script><script defer src="guide-ui.js?v=0a30df8bb0"></script>
+<script defer src="finance.js?v=347f429c76"></script><script defer src="guide-models.js?v=3e74c24b9b"></script><script defer src="guide-ui.js?v=0a30df8bb0"></script>
 </head>
 <body>
 <a href="#main-heading" class="skip-link">Skip to content</a>
@@ -124,18 +124,18 @@
 <header class="page-head">
   <div class="eyebrow">// myloanmath blog</div>
   <h1 id="main-heading">Fixed vs. Floating Interest Rates: Which Should You Choose?</h1>
-  <p class="article-meta">By <a href="about.html">Ishmael</a> &middot; Published 2026-07-19 &middot; Updated 2026-12-26</p>
+  <p class="article-meta">By <a href="about.html">Ishmael</a> &middot; Published 2026-07-19 &middot; Updated 2026-12-31</p>
 </header>
 
 <div class="card article-body">
 <figure style="margin:0 0 1.4rem"><img style="width:100%;height:auto;display:block" width="1200" height="600" src="assets/guides/fixed-vs-floating-interest-rates.svg" alt="Renewing a $300,000 balance. 4% rate $1,812.74, 6% rate $2,136.57."></figure>
 <section data-guide="rates" data-states="" id="try-it" aria-labelledby="guide-title">
-<h2 id="guide-title">Stress-test your next renewal</h2>
-<p>Enter years remaining. Compare monthly principal and interest at renewal, then add one or two percentage points. Canadian nominal rates compounded twice yearly. This models a reset, not a forecast.</p>
-<div class="guide-fields"><label>Balance at renewal (CAD)<input data-key="amount" type="number" min="1" max="10000000" value="300000" step="any" required></label><label>Years<input data-key="years" type="number" min="1" max="60" value="20" step="1" required></label><label>Reference rate (%)<input data-key="rate" type="number" min="0" max="60" value="4" step="any" required></label><label>Proposed rate (%)<input data-key="next" type="number" min="0" max="25" value="5" step="any" required></label></div>
+<h2 id="guide-title">Stress-test a rate change</h2>
+<p>Enter your balance, remaining amortization and two hypothetical annual rates. Compare a fully amortizing payment reset with holding the calculated reference payment fixed. The last column shows what goes toward principal in the first month; a negative number is an interest shortfall. All amounts are CAD. Both cases assume nominal rates compounded twice yearly, monthly payments and the same opening balance. Check your contract: variable rates may use different compounding, and lenders may require payment changes.</p>
+<div class="guide-fields"><label>Balance (CAD)<input data-key="amount" type="number" min="1" max="10000000" value="300000" step="any" required></label><label>Years remaining<input data-key="years" type="number" min="1" max="60" value="20" step="1" required></label><label>Reference rate (%)<input data-key="rate" type="number" min="0" max="60" value="4" step="any" required></label><label>Proposed rate (%)<input data-key="next" type="number" min="0" max="25" value="5" step="any" required></label></div>
 <noscript>Enable JavaScript for custom results. The worked example remains available on this page.</noscript>
 <output aria-live="polite"></output>
-<div class="guide-results" tabindex="0" role="region" aria-label="Scenario results"></div>
+<div class="guide-results" tabindex="0" role="region" aria-label="Scenario results, scroll horizontally for more columns"></div>
 <button class="action" type="button" disabled>Download comparison (CSV)</button>
 <p><a href="methodology.html#scenarios">How calculations are checked</a> · <a href="contact.html">Report a discrepancy</a></p>
 </section>
@@ -144,11 +144,21 @@
 <p>When you take out a loan, one of the first choices you'll face is fixed versus floating (also called variable) interest. It's a genuine tradeoff, not a settled question — the right answer depends on what you value and how much risk you can tolerate.</p>
 
 <h2>Fixed rate: predictability, at a price</h2>
-<p>A fixed interest rate stays exactly the same for the entire loan term. Your payment never changes, which makes budgeting simple and protects you completely from rising interest rates. The tradeoff: fixed rates are usually set somewhat higher than a starting floating rate, since the lender is pricing in the risk that rates could rise over the loan's life and they're locked into today's rate regardless.</p>
+<p>A fixed interest rate stays the same during the agreed term. On a standard level-payment mortgage, the principal and interest payment is predictable during that term; taxes, insurance and fees can still change. In Canada, a five-year fixed term on a 25-year amortization does not lock the rate for 25 years. At renewal, the payment can rise or fall with the new rate. Compare actual offers rather than assuming fixed rates always cost more.</p>
 
 <h2>Floating rate: potentially cheaper, genuinely uncertain</h2>
-<p>A floating rate moves with the broader market — commonly tied to a benchmark rate that adjusts periodically. If market rates fall, your payment can fall with it. If they rise, so does your payment, sometimes substantially. Floating rates often start lower than fixed rates for an equivalent loan, which is the appeal — but that starting rate is not a guarantee of what you'll pay two or five years in.</p>
+<p>A floating (variable) rate changes according to the loan agreement, often with a benchmark or lender prime rate. A Canadian variable-rate mortgage may have <strong>adjustable payments</strong>, where the payment changes as rates change, or <strong>fixed payments</strong>, where the payment may initially stay the same while the interest/principal split changes. A fixed payment is not the same as a fixed rate. The starting rate does not guarantee the payment or total borrowing cost over the term.</p>
 
+<h2 id="fixed-payment">When a variable rate rises but the payment stays fixed</h2>
+<p>Suppose your balance is $300,000 and your reference payment is $1,812.74 per month (4%, 20 years remaining). Compare the following possible rates at the same opening balance. The reset column is a new level payment over 20 years; the other columns show the first month if the original payment amount stays unchanged.</p>
+<div class="compare-box" role="region" aria-label="Fixed-payment interest sensitivity, scroll horizontally for more columns" tabindex="0">
+<table><caption>Illustration in CAD, fixed reference payment of $1,812.74</caption>
+<thead><tr><th scope="col">Rate</th><th scope="col">Reset payment</th><th scope="col">Interest</th><th scope="col">Principal paid if fixed</th></tr></thead>
+<tbody><tr><th scope="row">4%</th><td>$1,812.74</td><td>$991.77</td><td>$820.97</td></tr>
+<tr><th scope="row">6%</th><td>$2,136.57</td><td>$1,481.59</td><td>$331.15</td></tr>
+<tr><th scope="row">8%</th><td>$2,485.07</td><td>$1,967.46</td><td>−$154.72</td></tr></tbody></table></div>
+<p>At 6%, the unchanged payment pays down $489.82 less principal in that month than at 4%. At 8%, it falls $154.72 short of the interest due. If the lender permits unpaid interest to be added to the balance, your debt grows (negative amortization). Your lender may instead require higher payments or another action. A trigger rate is where the payment covers interest only; your contractual trigger point or required action can differ. See the <a href="https://www.canada.ca/en/financial-consumer-agency/services/mortgages/interest-on-mortgages.html">Financial Consumer Agency of Canada's explanation of fixed and adjustable variable payments</a>.</p>
+<p><strong>Reproduce the numbers:</strong> use the <a href="#try-it">stress test above</a> with reference 4% and proposed 6% (the 8% row is two points above the proposed rate). The monthly rate is (1 + annual rate ÷ 200)<sup>1/6</sup> − 1 when the annual rate is entered as a percentage. First-month interest equals balance times monthly rate, rounded to cents; subtract this from the rounded reference payment. This is a sensitivity illustration, not a prediction of the future rate path or a lender's contractual trigger calculation. No fees or extra payments are modeled.</p>
 <h2 id="renewal">What a two-point rate increase costs at renewal</h2>
 <p>Suppose you owe $300,000 and have 20 years left. At 4%, the monthly principal and interest payment is $1,812.74. At 6%, it rises to $2,136.57. That is $323.83 more each month, or $3,885.96 across 12 payments. The balance you bring to renewal matters as much as the rate you compare.</p>
 <div class="compare-box" role="region" aria-label="Monthly mortgage payment table, scroll horizontally for more rates" tabindex="0">
@@ -161,9 +171,9 @@
 <h2>How to actually decide</h2>
 <p>A few genuine signals worth weighing:</p>
 <ul>
-<li><strong>How long you'll hold the loan.</strong> The shorter your expected time with the loan (for example, planning to sell a home or refinance within a few years), the less time a floating rate has to work against you — this favors floating for short holds and fixed for long ones.</li>
+<li><strong>How long you'll hold the loan.</strong> Compare payments, expected remaining balance, and any exit penalties at the date you may sell or refinance. Test a delayed sale as well; a short expected hold alone does not make a variable loan safer.</li>
 <li><strong>Your tolerance for payment uncertainty.</strong> If a meaningfully higher payment would strain your budget, that's a strong argument for fixed, regardless of the math — certainty has real value beyond what a rate comparison captures.</li>
-<li><strong>The current rate environment.</strong> When floating rates are only marginally lower than fixed, the potential savings often aren't worth the added risk. When the gap is large, floating becomes more tempting — but large gaps usually exist because the market expects rates to move.</li>
+<li><strong>The current rate environment.</strong> A lower initial variable rate can save interest, but it is not a guaranteed saving. Stress-test several rates and check the benchmark, margin, adjustment schedule and any contractual limits before comparing offers.</li>
 </ul>
 
 <h2>Where this fits with our calculators</h2>
@@ -172,9 +182,9 @@
 
 </div>
 
-<h2>The caps that decide how risky a floating rate really is</h2>
-<p>"Floating" is not one thing, and the terms attached to it matter more than the headline rate. Most adjustable loans carry three separate limits, and a loan is only as risky as its worst-case combination of them.</p>
-<p>The <strong>initial adjustment cap</strong> limits how far the rate can move at the first reset. The <strong>periodic cap</strong> limits each subsequent adjustment. The <strong>lifetime cap</strong> sets the maximum rate over the whole term. Together these define your true worst case, and it is worth calculating the payment at the lifetime cap before signing rather than at the introductory rate. If that payment is unaffordable, the loan is unaffordable &mdash; the introductory period is simply a delay.</p>
+<h2>US adjustable-rate mortgage (ARM) caps</h2>
+<p>"Floating" is not one thing, and the terms attached to it matter more than the headline rate. US adjustable-rate mortgages often have three separate rate limits. Other variable-rate loans, including Canadian mortgages, may use different contractual features.</p>
+<p>The <strong>initial adjustment cap</strong> limits how far the rate can move at the first reset. The <strong>periodic cap</strong> limits each subsequent adjustment. The <strong>lifetime cap</strong> limits the total increase over the life of the loan. Check the payment at the lifetime cap before signing rather than relying on the introductory rate. If that payment would strain your budget, reconsider the offer.</p>
 <p>Two further details are easy to miss. Many adjustable loans also carry a <strong>floor</strong>, below which the rate will not fall however far the index drops, which caps your upside. And the rate is tied to a specific published index plus a fixed margin, so it is worth knowing which index, since they do not all move together.</p>
 
 <h2>A worked example: $400,000 over 30 years</h2>
@@ -196,24 +206,26 @@
 <p>Third, the useful question is not "which is cheaper?" but "could I make the $3,532 payment?" If the answer is no, the lower starting rate is a gamble on your plans going exactly as expected. You can check these figures, or your own offer, in the <a href="loan-calculator.html?amount=400000&amp;rate=6.5&amp;term=30&amp;unit=years">loan calculator with the fixed-rate example</a> and the <a href="loan-calculator.html?amount=400000&amp;rate=10.75&amp;term=30&amp;unit=years">same loan at the lifetime cap</a> (the second link prices the whole loan at 10.75%, a slightly harsher test than the table, which reaches that rate only in year 9).</p>
 
 <h2>The cost of changing your mind</h2>
-<p>Neither choice is permanent, but exiting is not free in either direction. Moving from floating to fixed usually means refinancing, which carries closing costs and resets the loan term &mdash; our <a href="refinance-calculator.html">refinance calculator</a> reports both the break-even month and the lifetime cost, because those two frequently disagree.</p>
+<p>Neither choice is permanent, but exiting is not free in either direction. Moving from floating to fixed may require refinancing, which can carry closing costs and change the repayment term; some contracts allow conversion without a full refinance &mdash; our <a href="refinance-calculator.html">refinance calculator</a> reports both the break-even month and the lifetime cost, because those two frequently disagree.</p>
 <p>Moving out of a fixed rate early can carry a prepayment penalty or break cost, depending on the loan type and jurisdiction. These are uncommon on modern US mortgages and more common elsewhere and on other loan types, so it is a question to ask directly rather than assume. A fixed rate you cannot leave without penalty is a genuinely different product from one you can.</p>
 
 <h2>How long you will actually hold it</h2>
-<p>The single most useful input to this decision is not a rate forecast &mdash; which nobody has &mdash; but your own expected horizon. If you are confident of selling or refinancing within the introductory period, a floating rate's later behaviour is largely irrelevant and the lower initial rate is close to a free saving.</p>
-<p>The trap is that people are systematically over-confident about that horizon. Plans change, sales fall through, and the rate resets on schedule regardless. A reasonable discipline is to assume you will hold the loan longer than you expect, check the payment at the lifetime cap, and treat any saving from the introductory period as a bonus rather than the basis of the decision.</p>
+<p>The single most useful input to this decision is not a rate forecast &mdash; which nobody has &mdash; but your own expected horizon. A US ARM with an initial fixed period may offer savings if you sell before the first adjustment, but compare exit costs and remaining balances. Canadian variable rates can change during the term without an introductory fixed period.</p>
+<p>The trap is that people are systematically over-confident about that horizon. Plans change, sales fall through, and the rate resets on schedule regardless. A reasonable discipline is to assume you will hold the loan longer than you expect, check the payment at the lifetime cap if applicable (or test a substantial rate increase if not), and treat any saving from a lower introductory rate as uncertain.</p>
 
 <h2>Sources</h2>
 <ul>
+  <li>Financial Consumer Agency of Canada, <a href="https://www.canada.ca/en/financial-consumer-agency/services/mortgages/interest-on-mortgages.html">Interest on mortgages</a> and <a href="https://www.canada.ca/en/financial-consumer-agency/services/mortgages/choose-mortgage.html">Choosing a mortgage</a>: fixed and variable rates, payment types and negative-amortization risk.</li>
   <li>Consumer Financial Protection Bureau, <a href="https://www.consumerfinance.gov/ask-cfpb/what-are-rate-caps-with-an-adjustable-rate-mortgage-arm-and-how-do-they-work-en-1951/" target="_blank" rel="noopener">What are rate caps with an adjustable-rate mortgage (ARM), and how do they work?</a> (reviewed January 2025): the three kinds of caps and their common levels.</li>
   <li>Consumer Financial Protection Bureau, <a href="https://files.consumerfinance.gov/f/201603_cfpb_booklet_charm.pdf" target="_blank" rel="noopener">Consumer Handbook on Adjustable-Rate Mortgages</a>: how caps are quoted (for example 2/1/5) and how payments are recalculated.</li>
   <li>Payments and totals in the example were computed with the same amortization formula as this site&rsquo;s <a href="loan-calculator.html">loan calculator</a>, which is tested against published payment tables (see the <a href="methodology.html">methodology</a>).</li>
 </ul>
 
 <h2>Frequently asked questions</h2>
-<div class="faq-item"><h3>What are the caps on an adjustable rate loan?</h3><p>Most carry three: an initial adjustment cap, a periodic cap on each later change, and a lifetime cap setting the maximum rate. Calculate the payment at the lifetime cap before signing — that is your genuine worst case.</p></div>
-<div class="faq-item"><h3>Can I switch from floating to fixed later?</h3><p>Usually by refinancing, which means closing costs and often a reset term. Leaving a fixed rate early can carry a prepayment penalty depending on the loan and jurisdiction, so ask rather than assume.</p></div>
-<div class="faq-item"><h3>Which should I choose if I do not know how long I will keep the loan?</h3><p>Assume longer than you expect and check affordability at the lifetime cap. People are systematically over-confident about short horizons, and the rate resets on schedule whether the plan changed or not.</p></div>
+<div class="faq-item"><h3>What are the caps on an adjustable rate loan?</h3><p>US ARMs typically have an initial adjustment cap, a subsequent adjustment cap and a lifetime cap. Check the actual contract; other variable-rate loans may not have these caps.</p></div>
+<div class="faq-item"><h3>Can I switch from floating to fixed later?</h3><p>Some mortgage contracts allow conversion to fixed. Others require refinancing, which can carry fees or change your term. Ask your lender about conversion and any prepayment penalties.</p></div>
+<div class="faq-item"><h3>Which should I choose if I do not know how long I will keep the loan?</h3><p>Compare costs including exit penalties at more than one possible sale or refinance date. Stress-test a higher rate or delayed exit, including any fixed-payment interest shortfall.</p></div>
+<div class="faq-item"><h3>Can my variable mortgage payment stay the same when rates go up?</h3><p>Yes, some variable mortgages have fixed payments. More of the payment goes to interest as rates rise. At the trigger rate it covers only interest; the lender may require higher payments or other action according to the contract.</p></div>
 
 <div class="ad-slot"><!-- AD SLOT: below article. Paste your AdSense ad unit code here once approved. --></div>
 

@@ -97,8 +97,17 @@ function model(kind,x){
   }
   if(kind==='rates'){
     const quote=rate=>F.renewalPayment(p,rate,x.years,'semiAnnual');
-    const base=quote(r),rows=[r,x.next,x.next+1,x.next+2].map(rate=>[rate.toFixed(2)+'%',quote(rate),quote(rate)-base]);
-    return pack('Monthly change at your proposed rate: '+money(rows[1][2]),['Annual rate','Payment','Change'],rows);
+    const base=quote(r),rows=[r,x.next,x.next+1,x.next+2].map(rate=>{
+      const reset=quote(rate);
+      const interest=F.round2(p*Math.expm1(Math.log1p(rate/200)/6));
+      return [rate.toFixed(2)+'%',reset,F.round2(reset-base),interest,F.round2(base-interest)];
+    });
+    const principal=rows[1][4];
+    const fixedNote=principal<0?'Interest shortfall '+money(-principal)+' if the payment stays fixed.':
+      principal===0?'The fixed payment covers interest only.':
+        money(principal)+' reduces principal if the payment stays fixed.';
+    return pack('Reference payment '+money(base)+'. Reset payment change '+money(rows[1][2])+'. '+fixedNote,
+      ['Annual rate','Reset payment','Change at reset','First-month interest','Principal paid if fixed'],rows);
   }
   if(kind==='card'||kind==='schedule'){
     const due=kind==='card'?x.due:payment(p,r,n);
